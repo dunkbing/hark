@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "dictation",
+      "version": "0.1.0",
+      "path": "ext/dictation",
+      "module": "dictation"
+    }
+  ]
+}

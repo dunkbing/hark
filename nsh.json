@@ -1,0 +1,16 @@
+{
+  "name": "Hark",
+  "id": "io.github.dunkbing.Hark",
+  "version": "0.1.0",
+  "icon": "icons/app.png",
+  "theme": "theme.json",
+  "singleInstance": true,
+  "application": { "quitMode": "explicit" },
+  "window": {
+    "title": "Hark",
+    "defaultSize": { "width": 1180, "height": 760 },
+    "minSize": { "width": 380, "height": 520 },
+    "closeOnPress": false
+  },
+  "dependencies": { "dictation": { "path": "ext/dictation" } }
+}

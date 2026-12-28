@@ -1,0 +1,127 @@
+import { computed, List, signal, Text, View } from "nsh";
+import { Button as Base, TitleBar } from "nsh/base";
+import type { Note } from "dictation";
+import { clock, notes, select, selected, createNote, titleOf } from "../store/notes";
+import { recordingNote } from "../store/recorder";
+import { Button, IconButton } from "../ui/button";
+import { SearchField } from "../ui/fields";
+import { RecordBar } from "./RecordBar";
+import { inSettings } from "./route";
+
+type Row = { kind: "day"; id: string; label: string } | { kind: "note"; id: string; note: Note };
+
+const DAY = 86_400_000;
+
+function dayLabel(time: number) {
+  const start = new Date().setHours(0, 0, 0, 0);
+  if (time >= start) return "Today";
+  if (time >= start - DAY) return "Yesterday";
+  if (time >= start - 6 * DAY) return new Date(time).toLocaleDateString(undefined, { weekday: "long" });
+  return new Date(time).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+}
+
+const query = signal("");
+
+const rows = computed<Row[]>(() => {
+  const words = query().toLowerCase().split(/\s+/).filter(Boolean);
+  const out: Row[] = [];
+  let day = "";
+  for (const note of notes()) {
+    if (words.length) {
+      const text = [note.title, note.body, ...note.segments.map((s) => s.text), ...note.replies.map((r) => r.text)]
+        .join("\n")
+        .toLowerCase();
+      if (!words.every((w) => text.includes(w))) continue;
+    }
+    const label = dayLabel(note.created);
+    if (label !== day) out.push({ kind: "day", id: `day:${label}`, label });
+    day = label;
+    out.push({ kind: "note", id: note.id, note });
+  }
+  return out;
+});
+
+export function open(id: string) {
+  inSettings.set(false);
+  select(id);
+}
+
+export function Sidebar(props: { fill?: boolean }) {
+  return (
+    <View class={`bg-sidebar ${props.fill ? "flex-1" : "w-72 border-r border-sidebar-border"}`}>
+      <TitleBar class="h-12">
+        <View class="flex-1 flex-row items-center justify-between pl-4 pr-2">
+          <Text role="header" class="text-sm font-semibold text-sidebar-foreground">Hark</Text>
+          <View class="flex-row">
+            <IconButton icon="settings" label="Settings" onPress={() => inSettings.set(true)} />
+            <IconButton icon="plus" label="New note" onPress={() => open(createNote().id)} />
+          </View>
+        </View>
+      </TitleBar>
+      <View class="px-3 pb-2">
+        <SearchField value={query()} onChange={query.set} label="Search notes" />
+      </View>
+      <If
+        when={rows().length}
+        else={
+          <View class="flex-1 gap-3 px-4 pt-6">
+            <Text class="text-[13px] leading-5 text-muted-foreground">
+              {query() ? "No note has these words." : "Your notes will be listed here."}
+            </Text>
+            <If when={query()}>
+              <Button label="Clear search" onPress={() => query.set("")} class="self-start" />
+            </If>
+          </View>
+        }
+      >
+        <List each={rows()} keyExtractor={(row) => row.id} estimatedItemSize={56} class="flex-1" contentClass="px-2 pb-4">
+          {(row) => {
+            const kind = computed(() => row().kind);
+            return (
+              <View>
+                {kind() === "day" ? (
+                  <Text class="px-2 pb-1 pt-4 text-xs font-medium text-muted-foreground">
+                    {(row() as Row & { kind: "day" }).label}
+                  </Text>
+                ) : (
+                  <NoteRow note={() => (row() as Row & { kind: "note" }).note} />
+                )}
+              </View>
+            );
+          }}
+        </List>
+      </If>
+      <If when={props.fill}>
+        <RecordBar />
+      </If>
+    </View>
+  );
+}
+
+function NoteRow(props: { note: () => Note }) {
+  const current = () => selected()?.id === props.note().id && !inSettings();
+  const recording = () => recordingNote() === props.note().id;
+  const meta = () => {
+    const n = props.note();
+    const time = new Date(n.created).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    return n.seconds ? `${time} · ${clock(n.seconds)}` : time;
+  };
+  return (
+    <Base
+      onPress={() => open(props.note().id)}
+      accessibilityState={{ selected: current() }}
+      class="gap-0.5 rounded-(--radius) px-2 py-2 transition-colors duration-150 hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+      classList={{ "bg-accent": current() }}
+    >
+      <Text class="text-[13px] font-medium text-sidebar-foreground" style={{ numberOfLines: 1 }}>{titleOf(props.note())}</Text>
+      <View class="flex-row items-center gap-1.5">
+        <If when={recording()}>
+          <View class="size-2 rounded-full bg-record" />
+        </If>
+        <Text class={`text-xs tabular-nums ${recording() ? "text-record" : "text-muted-foreground"}`}>
+          {recording() ? "Recording" : meta()}
+        </Text>
+      </View>
+    </Base>
+  );
+}

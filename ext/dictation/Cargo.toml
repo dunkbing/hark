@@ -1,0 +1,36 @@
+[package]
+name = "dictation"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Hark's engine: recording, tinyasr, model downloads, notes on disk, agents and text insertion"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+nsh-core = "0.11.1"
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
+# PulseAudio's protocol, which PipeWire speaks too: it also offers what the
+# computer plays ("monitors"), which plain ALSA does not.
+cpal = { version = "0.18", features = ["pulseaudio"] }
+enigo = { version = "0.6", default-features = false, features = ["x11rb", "wayland"] }
+flate2 = "1"
+handy-keys = "0.3.6"
+libc = "0.2"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+# The models are read by the library of the same revision: move both together
+# (src/catalog.json `source`).
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "39021c5372df3d311c9968583c60331e03ab097b" }
+tokio = { version = "1", features = ["sync"] }
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
+
+# Recognition is a tight numeric loop: a debug build could not keep up.
+[profile.dev.package.tinyasr]
+opt-level = 3

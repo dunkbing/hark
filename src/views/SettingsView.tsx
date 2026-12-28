@@ -1,0 +1,146 @@
+import type { JSX } from "nsh";
+import { resource, Scroll, signal, Text, View } from "nsh";
+import { ShortcutInput, TitleBar } from "nsh/base";
+import { Application } from "nsh/desktop";
+import { Recorder } from "dictation";
+import { agent, agents, findAgents } from "../store/agents";
+import { change, settings } from "../store/settings";
+import { shortcutMode } from "../store/shortcut";
+import { Button, IconButton } from "../ui/button";
+import { Select, SettingRow, Switch, TextArea, TextField } from "../ui/fields";
+import { notify } from "../ui/overlays";
+import { Languages } from "./Languages";
+import { inSettings } from "./route";
+
+const SHORTCUT_HELP = {
+  off: "Starts and stops a recording from any app.",
+  hold: "Press to start and again to stop, or hold it while you talk.",
+  press: "Press to start and again to stop.",
+  taken: "The desktop did not give Hark this shortcut. Try another, or bind the command “Hark --toggle” in your desktop's keyboard settings.",
+};
+
+export function SettingsView() {
+  return (
+    <View class="min-w-0 flex-1 bg-background">
+      <TitleBar class="h-12">
+        <View class="flex-1 flex-row items-center gap-1 px-3">
+          <IconButton icon="arrowLeft" label="Back" onPress={() => inSettings.set(false)} />
+          <Text role="header" class="text-sm font-semibold text-foreground">Settings</Text>
+        </View>
+      </TitleBar>
+      <Scroll class="flex-1" contentClass="w-full max-w-[640px] self-center gap-10 px-6 pb-16 pt-6">
+        <Section title="Languages" help="Pick the ones you speak. With several, Hark can tell which one it hears.">
+          <Languages />
+        </Section>
+        <Section title="Recording">
+          <Recording />
+        </Section>
+        <Section title="Quick capture" help="Talk from any app without opening Hark. Every capture is kept as a note.">
+          <QuickCapture />
+        </Section>
+        <Section title="Agent" help="Hark runs the agent you already use, with your own sign-in. A note leaves this computer only when you ask your agent to work on it.">
+          <AgentSettings />
+        </Section>
+      </Scroll>
+    </View>
+  );
+}
+
+function Section(props: { title: string; help?: string; children?: JSX.Element }) {
+  return (
+    <View class="gap-3">
+      <View class="gap-1">
+        <Text role="header" class="text-lg font-semibold text-foreground">{props.title}</Text>
+        <If when={props.help}>
+          <Text class="text-[13px] leading-5 text-muted-foreground">{props.help}</Text>
+        </If>
+      </View>
+      <View>{props.children}</View>
+    </View>
+  );
+}
+
+function Recording() {
+  const devices = resource(() => Recorder.microphones());
+  const hears = resource(() => Recorder.canHearComputer());
+  const items = () => [
+    { value: "", title: "System default" },
+    ...(devices() ?? []).map((d) => ({ value: d.id, title: d.name })),
+  ];
+  return (
+    <View>
+      <SettingRow title="Microphone" help={devices() && !devices()?.length ? "No microphone is connected." : undefined}>
+        <Select
+          label="Microphone"
+          items={items()}
+          value={items().some((i) => i.value === settings().microphone) ? settings().microphone : ""}
+          onChange={(microphone) => change({ microphone })}
+          class="w-56"
+        />
+      </SettingRow>
+      <SettingRow
+        title="Computer audio"
+        help={hears() === false ? "Needs PipeWire or PulseAudio, which was not found here." : "Also transcribe what the computer plays: the other people in a call. Tell them you are recording."}
+      >
+        <Switch label="Computer audio" checked={settings().computer} disabled={hears() === false} onChange={(computer) => change({ computer })} />
+      </SettingRow>
+      <SettingRow title="Keep the sound" help="Lets you play back any line of a transcript. An hour takes about 115 MB; it is deleted with the note.">
+        <Switch label="Keep the sound" checked={settings().keepSound} onChange={(keepSound) => change({ keepSound })} />
+      </SettingRow>
+      <SettingRow wide title="Names and terms" help="One per line. Hark listens for them, so it spells them right.">
+        <TextArea label="Names and terms" placeholder={"Kubernetes\nAnaïs Moreau"} value={settings().vocabulary} onChange={(value) => change({ vocabulary: value })} class="h-24" />
+      </SettingRow>
+    </View>
+  );
+}
+
+function QuickCapture() {
+  const login = signal(false);
+  const read = () => Application.launchAtLogin().then(login.set, () => undefined);
+  void read();
+  return (
+    <View>
+      <SettingRow title="Shortcut" help={SHORTCUT_HELP[shortcutMode()]}>
+        <ShortcutInput
+          value={settings().shortcut}
+          onChange={({ value }) => change({ shortcut: value })}
+          placeholder="Press keys"
+          accessibilityLabel="Quick capture shortcut"
+          class="h-8 min-w-40 items-center justify-center rounded-(--radius) border border-input px-3 text-[13px] text-foreground focus:border-ring focus:ring-2 focus:ring-ring data-empty:text-muted-foreground"
+        />
+      </SettingRow>
+      <SettingRow title="When it stops" help="Pasting goes through the clipboard and puts back the text that was on it.">
+        <Select
+          label="When it stops"
+          items={[
+            { value: "paste", title: "Paste where I am" },
+            { value: "pasteShift", title: "Paste with Ctrl+Shift+V" },
+            { value: "off", title: "Only keep the note" },
+          ]}
+          value={settings().insert}
+          onChange={(insert) => change({ insert: insert as "off" | "paste" | "pasteShift" })}
+          class="w-56"
+        />
+      </SettingRow>
+      <SettingRow title="Open at login" help="Hark waits in the tray, ready for the shortcut.">
+        <Switch label="Open at login" checked={login()} onChange={(on) => void Application.setLaunchAtLogin(on).catch(notify).then(read)} />
+      </SettingRow>
+    </View>
+  );
+}
+
+function AgentSettings() {
+  const names = () => agents().map((a) => ({ value: a.id, title: a.name }));
+  return (
+    <View>
+      <SettingRow title="Agent" help={agent() ? undefined : "None found. Install Claude Code, Codex or Gemini CLI, sign in once in a terminal, then look again."}>
+        <If when={agent()} else={<Button label="Look again" onPress={() => void findAgents()} />}>
+          <Select label="Agent" items={names()} value={agent()?.id ?? ""} onChange={(id) => change({ agent: id })} class="w-56" />
+        </If>
+      </SettingRow>
+      <SettingRow wide title="My command" help="Any shell command that reads the request on standard input and prints the answer. A local model works too, and keeps everything here.">
+        <TextField mono label="My command" placeholder="ollama run llama3.2" value={settings().agentCommand} onChange={(agentCommand) => change({ agentCommand })} />
+      </SettingRow>
+    </View>
+  );
+}

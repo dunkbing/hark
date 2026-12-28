@@ -1,0 +1,59 @@
+// The user's choices, kept in the app's storage.
+import { signal, Storage } from "nsh";
+
+export interface Settings {
+  /** The languages the user speaks, by code; the first wins when unclear. */
+  languages: string[];
+  /** The one to recognize, or `"auto"` to detect among `languages`. */
+  language: string;
+  /** The microphone's id; `""` for the system's default one. */
+  microphone: string;
+  /** Record what the computer plays as well. */
+  computer: boolean;
+  /** Keep the sound next to the transcript. */
+  keepSound: boolean;
+  /** The global shortcut, as `keymap` writes it; `""` for none. */
+  shortcut: string;
+  /** What a recording started with the shortcut does with its text, besides the note. */
+  insert: "off" | "paste" | "pasteShift";
+  /** Names and terms, one per line. */
+  vocabulary: string;
+  /** The agent's id, or `"custom"`. */
+  agent: string;
+  /** The shell command of the custom agent. */
+  agentCommand: string;
+}
+
+const DEFAULTS: Settings = {
+  languages: [],
+  language: "auto",
+  microphone: "",
+  computer: false,
+  keepSound: true,
+  shortcut: "ctrl+shift+space",
+  insert: "paste",
+  vocabulary: "",
+  agent: "",
+  agentCommand: "",
+};
+
+const KEY = "settings";
+const stored = signal<Settings>(DEFAULTS);
+
+export const settings = () => stored();
+
+export async function loadSettings() {
+  const text = await Storage.getItem(KEY);
+  if (text) stored.set({ ...DEFAULTS, ...(JSON.parse(text) as Partial<Settings>) });
+}
+
+export function change(some: Partial<Settings>) {
+  stored.set({ ...stored(), ...some });
+  void Storage.setItem(KEY, JSON.stringify(stored()));
+}
+
+export const vocabulary = () =>
+  settings()
+    .vocabulary.split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);

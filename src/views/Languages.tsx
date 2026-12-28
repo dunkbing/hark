@@ -1,0 +1,65 @@
+import { signal, Text, View } from "nsh";
+import { Progress } from "nsh/base";
+import { addLanguage, cancelDownload, downloadSize, isMine, LANGUAGES, megabytes, progress, removeLanguage, type Language } from "../store/languages";
+import { busy } from "../store/recorder";
+import { Button, IconButton } from "../ui/button";
+import { SearchField } from "../ui/fields";
+import { notify } from "../ui/overlays";
+
+/** Shown before the user searches: the widest spoken ones there are. */
+const COMMON = ["en", "es", "fr", "de", "pt", "it", "zh-Hans", "ja"];
+
+const matches = (query: string) => {
+  const q = query.trim().toLowerCase();
+  if (q) return LANGUAGES.filter((l) => l.name.toLowerCase().includes(q));
+  const mine = LANGUAGES.filter((l) => isMine(l) || progress(l) !== null);
+  const common = COMMON.flatMap((code) => LANGUAGES.filter((l) => l.code === code && !mine.includes(l)));
+  return [...mine, ...common];
+};
+
+/** The languages to choose from, with their downloads. */
+export function Languages() {
+  const query = signal("");
+  return (
+    <View class="gap-2">
+      <SearchField value={query()} onChange={query.set} label={`Search ${LANGUAGES.length} languages`} />
+      <View>
+        <Each of={matches(query())} key={(l) => l.code}>{(language) => <Row language={language()} />}</Each>
+        <If when={!matches(query()).length}>
+          <Text class="py-3 text-[13px] text-muted-foreground">There is no model for this language yet.</Text>
+        </If>
+      </View>
+    </View>
+  );
+}
+
+function Row(props: { language: Language }) {
+  const share = () => progress(props.language);
+  const size = () => downloadSize(props.language);
+  const add = () => addLanguage(props.language).catch(notify);
+  const remove = () => (busy() ? notify("Stop the recording first.") : removeLanguage(props.language).catch(notify));
+  return (
+    <View class="h-12 flex-row items-center gap-3 border-b border-border">
+      <Text class="min-w-0 flex-1 text-sm text-foreground" style={{ numberOfLines: 1 }}>{props.language.name}</Text>
+      <If
+        when={share() !== null}
+        else={
+          <If when={isMine(props.language)} else={<Button icon={size() ? "download" : "plus"} label={size() ? megabytes(size()) : "Add"} onPress={add} />}>
+            <Text class="text-[13px] text-primary">Ready</Text>
+            <IconButton icon="trash" label={`Remove ${props.language.name}`} onPress={remove} />
+          </If>
+        }
+      >
+        <Progress
+          value={(share() ?? 0) * 100}
+          accessibilityLabel={`Downloading ${props.language.name}`}
+          class="w-28"
+          trackClass="h-1.5 overflow-hidden rounded-full bg-muted"
+          indicatorClass="h-full rounded-full bg-primary"
+        />
+        <Text class="w-9 text-right text-xs tabular-nums text-muted-foreground">{`${Math.floor((share() ?? 0) * 100)}%`}</Text>
+        <IconButton icon="x" label="Cancel download" onPress={() => cancelDownload(props.language)} />
+      </If>
+    </View>
+  );
+}
