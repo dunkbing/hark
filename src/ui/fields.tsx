@@ -30,7 +30,7 @@ export function SearchField(props: { value: string; onChange: (value: string) =>
   let input: InputRef | undefined;
   return (
     <View class="h-8 flex-row items-center gap-2 rounded-(--radius) bg-hover px-2.5" onPress={() => input?.focus()}>
-      <Icon name="search" class="size-3.5 tint-muted-foreground" />
+      <Icon small name="search" class="tint-muted-foreground" />
       <Input
         ref={input}
         value={props.value}
@@ -99,7 +99,7 @@ export function Select(props: {
         >
           <If when={props.icon}>{(name) => <Icon name={name()} class="tint-muted-foreground" />}</If>
           <Text class="min-w-0 flex-1 text-[13px] text-foreground" style={{ numberOfLines: 1 }}>{title()}</Text>
-          <Icon name="chevronDown" class="size-3.5 tint-muted-foreground" />
+          <Icon small name="chevronDown" class="tint-muted-foreground" />
         </View>
       }
     />

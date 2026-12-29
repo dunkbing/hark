@@ -4,6 +4,7 @@ import { settings } from "../store/settings";
 import { shortcutMode } from "../store/shortcut";
 import { Languages } from "./Languages";
 import { RecordBar } from "./RecordBar";
+import { ShowList } from "./Sidebar";
 
 /** The first run: a language is all Hark needs. */
 export function Welcome() {
@@ -30,7 +31,9 @@ export function NothingOpen() {
   return (
     <View class="min-w-0 flex-1 bg-background">
       <TitleBar class="h-12">
-        <View class="flex-1" />
+        <View class="flex-1 flex-row items-center px-3">
+          <ShowList />
+        </View>
       </TitleBar>
       <View class="flex-1 justify-center gap-2 self-center px-6">
         <Text role="header" class="text-2xl font-semibold tracking-tight text-foreground">Press Record and talk.</Text>

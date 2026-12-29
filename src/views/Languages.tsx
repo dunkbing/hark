@@ -45,7 +45,7 @@ function Row(props: { language: Language }) {
         when={share() !== null}
         else={
           <If when={isMine(props.language)} else={<Button icon={size() ? "download" : "plus"} label={size() ? megabytes(size()) : "Add"} onPress={add} />}>
-            <Text class="text-[13px] text-primary">Ready</Text>
+            <Text class="text-[13px] text-muted-foreground">Ready</Text>
             <IconButton icon="trash" label={`Remove ${props.language.name}`} onPress={remove} />
           </If>
         }

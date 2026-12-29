@@ -2,13 +2,14 @@ import { computed, List, signal, Text, View } from "nsh";
 import { Button as Base, TitleBar } from "nsh/base";
 import type { Note } from "dictation";
 import { clock, notes, select, selected, createNote, titleOf } from "../store/notes";
+import { change, settings } from "../store/settings";
 import { access, daysLeft } from "../store/license";
 import { recordingNote } from "../store/recorder";
 import { Button, IconButton } from "../ui/button";
 import { SearchField } from "../ui/fields";
 import { days } from "./LicenseSettings";
 import { RecordBar } from "./RecordBar";
-import { inSettings } from "./route";
+import { inSettings, wide } from "./route";
 
 type Row = { kind: "day"; id: string; label: string } | { kind: "note"; id: string; note: Note };
 
@@ -57,6 +58,9 @@ export function Sidebar(props: { fill?: boolean }) {
           <View class="flex-row">
             <IconButton icon="settings" label="Settings" onPress={() => inSettings.set(true)} />
             <IconButton icon="plus" label="New note" onPress={() => open(createNote().id)} />
+            <If when={!props.fill}>
+              <IconButton icon="panelLeft" label="Hide sidebar" onPress={() => change({ showList: false })} />
+            </If>
           </View>
         </View>
       </TitleBar>
@@ -109,8 +113,17 @@ export function Sidebar(props: { fill?: boolean }) {
   );
 }
 
+/** Brings back a hidden list, from the title bar beside it. */
+export function ShowList() {
+  return (
+    <If when={wide() && !settings().showList}>
+      <IconButton icon="panelLeft" label="Show sidebar" onPress={() => change({ showList: true })} />
+    </If>
+  );
+}
+
 function NoteRow(props: { note: () => Note }) {
-  const current = () => selected()?.id === props.note().id && !inSettings();
+  const current = () => selected()?.id === props.note().id;
   const recording = () => recordingNote() === props.note().id;
   const meta = () => {
     const n = props.note();

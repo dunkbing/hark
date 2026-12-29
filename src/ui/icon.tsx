@@ -1,4 +1,5 @@
-import { Image } from "nsh";
+import { Image, platform } from "nsh";
+import { Symbols } from "dictation";
 import alert from "../../icons/circle-alert.svg";
 import arrowLeft from "../../icons/arrow-left.svg";
 import arrowUp from "../../icons/arrow-up.svg";
@@ -13,6 +14,8 @@ import listChecks from "../../icons/list-checks.svg";
 import mail from "../../icons/mail.svg";
 import mic from "../../icons/mic.svg";
 import notebook from "../../icons/notebook-pen.svg";
+import panelLeft from "../../icons/panel-left.svg";
+import panelRight from "../../icons/panel-right.svg";
 import pause from "../../icons/pause.svg";
 import play from "../../icons/play.svg";
 import plus from "../../icons/plus.svg";
@@ -28,12 +31,55 @@ import x from "../../icons/x.svg";
 
 const ICONS = {
   alert, arrowLeft, arrowUp, check, chevronDown, copy, download, ellipsis, fileDown, headphones, listChecks, mail,
-  mic, notebook, pause, play, plus, search, settings, sparkles, square, terminal, text, trash, wand, x,
+  mic, notebook, panelLeft, panelRight, pause, play, plus, search, settings, sparkles, square, terminal, text, trash, wand, x,
 };
 
 export type IconName = keyof typeof ICONS;
 
-/** A Lucide icon; `class` gives its tint and, when it is not 16 pt, its size. */
-export function Icon(props: { name: IconName; class?: string }) {
-  return <Image src={ICONS[props.name]} class={`size-4 shrink-0 ${props.class ?? "tint-foreground"}`} />;
+/** The same icons among SF Symbols, for macOS. */
+const SYMBOLS: Record<IconName, string> = {
+  alert: "exclamationmark.circle",
+  arrowLeft: "chevron.left",
+  arrowUp: "arrow.up",
+  check: "checkmark",
+  chevronDown: "chevron.down",
+  copy: "doc.on.doc",
+  download: "arrow.down.circle",
+  ellipsis: "ellipsis",
+  fileDown: "square.and.arrow.up",
+  headphones: "headphones",
+  listChecks: "checklist",
+  mail: "envelope",
+  mic: "mic.fill",
+  notebook: "note.text",
+  panelLeft: "sidebar.left",
+  panelRight: "sidebar.right",
+  pause: "pause.fill",
+  play: "play.fill",
+  plus: "square.and.pencil",
+  search: "magnifyingglass",
+  settings: "gearshape",
+  sparkles: "sparkles",
+  square: "stop.fill",
+  terminal: "terminal",
+  text: "text.alignleft",
+  trash: "trash",
+  wand: "wand.and.stars",
+  x: "xmark",
+};
+
+const drawn = new Map<IconName, string | null>();
+
+function symbol(name: IconName) {
+  if (platform.os !== "macos") return null;
+  if (!drawn.has(name)) drawn.set(name, Symbols.image(SYMBOLS[name]));
+  return drawn.get(name) ?? null;
+}
+
+/** An icon, 16 pt or `small`; `class` gives its tint. SF Symbols on macOS, Lucide elsewhere. */
+export function Icon(props: { name: IconName; small?: boolean; class?: string }) {
+  // Symbols differ in width, so they come centred in a larger square that takes the same room.
+  const size = () =>
+    symbol(props.name) ? (props.small ? "size-4 -m-px" : "size-[22px] -m-[3px]") : props.small ? "size-3.5" : "size-4";
+  return <Image src={symbol(props.name) ?? ICONS[props.name]} class={`${size()} shrink-0 ${props.class ?? "tint-foreground"}`} />;
 }

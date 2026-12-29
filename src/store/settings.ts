@@ -22,6 +22,10 @@ export interface Settings {
   agent: string;
   /** The shell command of the custom agent. */
   agentCommand: string;
+  /** The list beside the note, where there is room. */
+  showList: boolean;
+  /** The agent beside the note, where there is room. */
+  showAgent: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -35,6 +39,8 @@ const DEFAULTS: Settings = {
   vocabulary: "",
   agent: "",
   agentCommand: "",
+  showList: true,
+  showAgent: true,
 };
 
 const KEY = "settings";

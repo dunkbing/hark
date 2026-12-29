@@ -69,7 +69,7 @@ function Running() {
         disabled={!recording()}
         class={`${PILL} bg-foreground hover:bg-foreground/90 active:bg-foreground/80 disabled:opacity-50`}
       >
-        <Icon name="square" class="size-3.5 tint-background" />
+        <Icon small name="square" class="tint-background" />
         <Text class="text-sm font-semibold text-background">Stop</Text>
       </Base>
       <Text class="w-14 text-sm font-medium tabular-nums text-foreground">{clock(elapsed())}</Text>

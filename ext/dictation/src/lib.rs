@@ -11,6 +11,8 @@ mod notes;
 mod recognizer;
 mod resample;
 #[cfg(target_os = "macos")]
+mod symbol;
+#[cfg(target_os = "macos")]
 mod tap;
 mod wave;
 
@@ -33,7 +35,8 @@ fn native(registry: &mut Registry) {
         .module::<Agents>()
         .module::<Models>()
         .module::<Hotkey>()
-        .module::<Insert>();
+        .module::<Insert>()
+        .module::<Symbols>();
 }
 
 /// Where a recording is.
@@ -617,5 +620,24 @@ impl Insert {
         blocking(move || insert::copy(&text))
             .await
             .map_err(|e| e.to_string())?
+    }
+}
+
+/// The system's own icons.
+#[module]
+pub struct Symbols;
+
+#[module]
+impl Symbols {
+    /// The SF Symbol `name` as an image source to tint; `null` where the
+    /// system has none.
+    pub fn image(name: String) -> Option<String> {
+        #[cfg(target_os = "macos")]
+        return symbol::image(&name);
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = name;
+            None
+        }
     }
 }

@@ -8,8 +8,9 @@ import { loadModels, ready } from "./src/store/languages";
 import { loadLicense } from "./src/store/license";
 import { createNote, flushNotes, loadNotes, notes, selected } from "./src/store/notes";
 import { busy, discard, loadRecorder, record, stop, toggle } from "./src/store/recorder";
-import { loadSettings, settings } from "./src/store/settings";
+import { change, loadSettings, settings } from "./src/store/settings";
 import { followShortcut } from "./src/store/shortcut";
+import { followAccent } from "./src/ui/accent";
 import { Confirm, Notice, notify } from "./src/ui/overlays";
 import { NoteView } from "./src/views/NoteView";
 import { inSettings, wide } from "./src/views/route";
@@ -77,6 +78,15 @@ function App() {
             { label: busy() ? "Stop Recording" : "Record", shortcut: "mod+r", onSelect: startOrStop },
           ],
         },
+        {
+          label: "View",
+          submenu: [
+            { label: settings().showList ? "Hide Sidebar" : "Show Sidebar", shortcut: "ctrl+cmd+s", onSelect: () => change({ showList: !settings().showList }) },
+            { label: settings().showAgent ? "Hide Agent" : "Show Agent", shortcut: "alt+cmd+i", onSelect: () => change({ showAgent: !settings().showAgent }) },
+            { type: "separator" },
+            { role: "toggleFullScreen" },
+          ],
+        },
       ]);
     });
   }
@@ -117,10 +127,9 @@ function App() {
   const page = computed(() => {
     if (!loaded()) return "loading";
     if (!welcomed()) return "welcome";
-    if (inSettings()) return "settings";
     return selected() ? "note" : "none";
   });
-  const list = () => page() !== "loading" && page() !== "welcome" && (wide() || page() === "none");
+  const list = () => page() !== "loading" && page() !== "welcome" && (wide() ? settings().showList : page() === "none");
   return (
     <View class="flex-1 flex-row bg-background">
       <If when={list()}>
@@ -129,19 +138,20 @@ function App() {
       <If when={page() === "welcome"}>
         <Welcome />
       </If>
-      <If when={page() === "settings"}>
-        <SettingsView />
-      </If>
       <If when={page() === "note" ? selected() : null}>{(note) => <NoteView note={note()} />}</If>
       <If when={page() === "none" && wide()}>
         <NothingOpen />
       </If>
-      <Notice />
+      <If when={!inSettings()}>
+        <Notice />
+      </If>
+      <SettingsView />
       <Confirm />
     </View>
   );
 }
 
+followAccent();
 start().catch(notify);
 
 mount(() => (

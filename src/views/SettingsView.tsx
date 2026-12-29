@@ -1,6 +1,6 @@
 import type { JSX } from "nsh";
 import { platform, resource, Scroll, signal, Text, View } from "nsh";
-import { ShortcutInput, TitleBar } from "nsh/base";
+import { Dialog, ShortcutInput } from "nsh/base";
 import { Application } from "nsh/desktop";
 import { Recorder } from "dictation";
 import { agent, agents, findAgents } from "../store/agents";
@@ -8,7 +8,7 @@ import { change, settings } from "../store/settings";
 import { allowed, askToAllow, shortcutMode } from "../store/shortcut";
 import { Button, IconButton } from "../ui/button";
 import { Select, SettingRow, Switch, TextArea, TextField } from "../ui/fields";
-import { notify } from "../ui/overlays";
+import { Notice, notify } from "../ui/overlays";
 import { Languages } from "./Languages";
 import { licenseHelp, LicenseSettings } from "./LicenseSettings";
 import { inSettings } from "./route";
@@ -26,14 +26,20 @@ const SHORTCUT_HELP = {
 
 export function SettingsView() {
   return (
-    <View class="min-w-0 flex-1 bg-background">
-      <TitleBar class="h-12">
-        <View class="flex-1 flex-row items-center gap-1 px-3">
-          <IconButton icon="arrowLeft" label="Back" onPress={() => inSettings.set(false)} />
-          <Text role="header" class="text-sm font-semibold text-foreground">Settings</Text>
-        </View>
-      </TitleBar>
-      <Scroll class="flex-1" contentClass="w-full max-w-[640px] self-center gap-10 px-6 pb-16 pt-6">
+    <Dialog
+      open={inSettings()}
+      onOpenChange={({ open }) => inSettings.set(open)}
+      animation="fade"
+      autoFocus={false}
+      accessibilityLabel="Settings"
+      backdropClass="bg-scrim"
+      class="m-auto h-[640px] max-h-[90%] w-[680px] max-w-[94%] overflow-hidden rounded-(--radius-panel) border border-border bg-background shadow-lg"
+    >
+      <View class="h-12 flex-row items-center justify-between border-b border-border pl-6 pr-2">
+        <Text role="header" class="text-sm font-semibold text-foreground">Settings</Text>
+        <IconButton icon="x" label="Close settings" onPress={() => inSettings.set(false)} />
+      </View>
+      <Scroll class="min-h-0 flex-1" contentClass="gap-10 px-6 pb-10 pt-6">
         <Section title="License" help={licenseHelp()}>
           <LicenseSettings />
         </Section>
@@ -50,7 +56,8 @@ export function SettingsView() {
           <AgentSettings />
         </Section>
       </Scroll>
-    </View>
+      <Notice />
+    </Dialog>
   );
 }
 

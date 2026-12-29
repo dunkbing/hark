@@ -83,7 +83,7 @@ export function notify(message: unknown) {
   hide = setTimeout(() => problem.set(null), 9000);
 }
 
-/** Shows what `notify` says; once, in the window's root. */
+/** Shows what `notify` says, in the window's root and in a dialog that covers it. */
 export function Notice() {
   return (
     <If when={problem()}>
@@ -93,7 +93,7 @@ export function Notice() {
             role="alert"
             class="max-w-xl flex-row items-start gap-3 rounded-(--radius-panel) border border-border bg-popover py-3 pl-4 pr-3 shadow-lg"
         >
-            <Icon name="alert" class="mt-2 tint-destructive" />
+            <View class="mt-2"><Icon name="alert" class="tint-destructive" /></View>
             <Text class="min-w-0 shrink select-text py-1.5 text-[13px] leading-5 text-popover-foreground">{message()}</Text>
             <Button label="Dismiss" variant="ghost" onPress={() => problem.set(null)} />
           </View>

@@ -1,6 +1,6 @@
 import { signal, windowSize } from "nsh";
 
-/** Settings are shown in place of the note. */
+/** Settings are open, in a dialog. */
 export const inSettings = signal(false);
 
 /** The list and the note are side by side; otherwise one at a time. */

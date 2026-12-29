@@ -1,5 +1,6 @@
 import { expect, open, test } from "nsh/test";
 import { BENEFIT } from "./src/store/license";
+import { readableOn } from "./src/ui/accent";
 
 const NOW = Date.now();
 const base = { title: "", created: NOW, body: "", segments: [], seconds: 0, language: "", replies: [] };
@@ -187,4 +188,43 @@ test("keeps a license offline, and drops a refunded one", async () => {
     polar: { [`${POLAR}/validate`]: { status: 404, body: { error: "ResourceNotFound", detail: "Not found" } } },
   });
   await refunded.app.waitFor("text:Trial over. Get a license");
+});
+
+test("hides and shows the panes, and opens settings over the note", async () => {
+  const { app } = await start(WIDE);
+  await app.waitFor("text:Launch plan");
+  await app.press("text:Launch plan");
+  await app.press("label:Settings");
+  await app.waitFor("text:Quick capture");
+  expect(app.shows("text:Let's ship on Friday.")).toBe(true);
+  await app.press("label:Close settings");
+  await app.press("label:Hide sidebar");
+  expect(app.shows("label:Search notes")).toBe(false);
+  await app.press("label:Show sidebar");
+  expect(app.shows("label:Search notes")).toBe(true);
+  await app.press("label:Hide agent");
+  expect(app.shows("text:Summarize")).toBe(false);
+  await app.press("label:Show agent");
+  expect(app.shows("text:Summarize")).toBe(true);
+});
+
+test("writes on the system's accent in what reads on it", () => {
+  expect(readableOn("#ffc600")).toBe("#000000");
+  expect(readableOn("#007aff")).toBe("#ffffff");
+});
+
+test("corrects a line of the transcript, and removes a cleared one", async () => {
+  const { app, saved } = await start(WIDE);
+  await app.waitFor("text:Launch plan");
+  await app.press("text:Launch plan");
+  await app.clear("label:Said at 0:01");
+  await app.type("label:Said at 0:01", "Let's ship on Monday.");
+  await app.wait(600);
+  const texts = () => (saved.at(-1) as unknown as { segments: { text: string }[] }).segments.map((s) => s.text);
+  expect(texts()).toEqual(["Let's ship on Monday.", "I will write the release notes."]);
+  await app.clear("label:Said at 0:05");
+  // Leaving the line.
+  await app.press("text:My notes");
+  await app.wait(600);
+  expect(texts()).toEqual(["Let's ship on Monday."]);
 });

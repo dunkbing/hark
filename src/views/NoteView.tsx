@@ -1,4 +1,4 @@
-import { computed, linkedSignal, List, Text, untracked, View } from "nsh";
+import { computed, effect, linkedSignal, List, Text, untracked, View } from "nsh";
 import { Button as Base, Input, TitleBar } from "nsh/base";
 import { FileDialog } from "nsh/desktop";
 import { writeFile } from "fs/promises";
@@ -7,6 +7,7 @@ import { languageName } from "../store/languages";
 import { clock, hasOthers, markdown, noteById, removeNote, select, titleOf, transcriptText, updateNote } from "../store/notes";
 import { playFrom, playingNote, position } from "../store/player";
 import { openSegments, phase, recordingNote, settledSegments } from "../store/recorder";
+import { change, settings } from "../store/settings";
 import { IconButton } from "../ui/button";
 import { flash } from "../ui/fields";
 import { Icon } from "../ui/icon";
@@ -15,6 +16,7 @@ import { Segmented } from "../ui/segmented";
 import { AgentPanel } from "./AgentPanel";
 import { RecordBar } from "./RecordBar";
 import { roomy, wide } from "./route";
+import { ShowList } from "./Sidebar";
 
 type Tab = "transcript" | "notes" | "agent";
 
@@ -40,6 +42,7 @@ export function NoteView(props: { note: Note }) {
         <TitleBar class="h-12">
           <View class="flex-1 flex-row items-center justify-between gap-2 px-3">
             <View class="flex-row items-center gap-1">
+              <ShowList />
               <If when={!wide()}>
                 <IconButton icon="arrowLeft" label="All notes" onPress={() => select(null)} />
               </If>
@@ -47,7 +50,12 @@ export function NoteView(props: { note: Note }) {
                 <Segmented options={tabs()} value={tab()} onChange={chosen.set} />
               </If>
             </View>
-            <NoteMenu note={props.note} />
+            <View class="flex-row items-center">
+              <NoteMenu note={props.note} />
+              <If when={roomy() && !settings().showAgent}>
+                <IconButton icon="panelRight" label="Show agent" onPress={() => change({ showAgent: true })} />
+              </If>
+            </View>
           </View>
         </TitleBar>
         <Heading note={props.note} live={live()} />
@@ -69,10 +77,13 @@ export function NoteView(props: { note: Note }) {
           <RecordBar noteId={props.note.id} resumes={props.note.segments.length > 0} />
         </If>
       </View>
-      <If when={roomy()}>
+      <If when={roomy() && settings().showAgent}>
         <View class="w-[360px] border-l border-border bg-sidebar">
           <TitleBar class="h-12">
-            <Text role="header" class="px-5 text-sm font-semibold text-foreground">Agent</Text>
+            <View class="flex-1 flex-row items-center justify-between pl-5 pr-3">
+              <Text role="header" class="text-sm font-semibold text-foreground">Agent</Text>
+              <IconButton icon="panelRight" label="Hide agent" onPress={() => change({ showAgent: false })} />
+            </View>
           </TitleBar>
           <AgentPanel note={props.note} />
         </View>
@@ -121,6 +132,8 @@ function Writing(props: { note: Note }) {
 
 interface Line {
   id: string;
+  /** Its place among the note's segments. */
+  index: number;
   segment: Segment;
   open: boolean;
   /** Who speaks, when that changes. */
@@ -135,10 +148,24 @@ function Transcript(props: { note: Note; live: boolean }) {
     const named = hasOthers(all);
     return all.map((segment, i) => ({
       id: `${i < settled.length ? "s" : "o"}${i}`,
+      index: i,
       segment,
       open: i >= settled.length,
       speaker: named && all[i - 1]?.mine !== segment.mine ? (segment.mine ? "Me" : "Others") : null,
     }));
+  });
+  const edit = (index: number, text: string) =>
+    updateNote(props.note.id, (n) => ({ segments: n.segments.map((s, i) => (i === index ? { ...s, text } : s)) }));
+  // A line the user cleared goes once they leave it, or the transcript.
+  const tidy = (id = props.note.id) => {
+    if (noteById(id)?.segments.some((s) => !s.text.trim())) {
+      updateNote(id, (n) => ({ segments: n.segments.filter((s) => s.text.trim()) }));
+    }
+  };
+  const shown = computed(() => props.note.id);
+  effect(() => {
+    const id = shown();
+    return () => untracked(() => tidy(id));
   });
   const heard = (s: Segment) => playingNote() === props.note.id && position() >= s.start && position() < s.end;
   return (
@@ -154,7 +181,7 @@ function Transcript(props: { note: Note; live: boolean }) {
         {(line) => (
           <View class={`${COLUMN} gap-1 py-2`}>
             <If when={line().speaker}>
-              <Text class={`pl-14 pt-2 text-[13px] font-semibold ${line().segment.mine ? "text-primary" : "text-foreground"}`}>
+              <Text class={`pl-14 pt-2 text-[13px] font-semibold ${line().segment.mine ? "text-foreground" : "text-muted-foreground"}`}>
                 {line().speaker}
               </Text>
             </If>
@@ -165,15 +192,29 @@ function Transcript(props: { note: Note; live: boolean }) {
                 accessibilityLabel={`Play from ${clock(line().segment.start)}`}
                 class="mr-2 w-12 self-start rounded-sm pt-1 focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Text class={`text-xs tabular-nums hover:text-primary ${heard(line().segment) ? "font-semibold text-primary" : "text-muted-foreground"}`}>
+                <Text class={`text-xs tabular-nums hover:text-foreground ${heard(line().segment) ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
                   {clock(line().segment.start)}
                 </Text>
               </Base>
-              <Text
-                class={`min-w-0 flex-1 select-text text-[15px] leading-6 ${line().open ? "text-muted-foreground" : "text-foreground"}`}
+              <If
+                when={props.live}
+                else={
+                  <Input
+                    multiline
+                    scrollbar={false}
+                    submitBehavior="blurAndSubmit"
+                    value={line().segment.text}
+                    onChange={({ value }) => edit(line().index, value)}
+                    onBlur={() => tidy()}
+                    accessibilityLabel={`Said at ${clock(line().segment.start)}`}
+                    class="min-w-0 flex-1 text-[15px] leading-6 text-foreground"
+                  />
+                }
               >
-                {line().segment.text}
-              </Text>
+                <Text class={`min-w-0 flex-1 select-text text-[15px] leading-6 ${line().open ? "text-muted-foreground" : "text-foreground"}`}>
+                  {line().segment.text}
+                </Text>
+              </If>
             </View>
           </View>
         )}

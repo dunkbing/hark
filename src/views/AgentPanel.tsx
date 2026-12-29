@@ -125,7 +125,7 @@ function Working(props: { run: Run }) {
       <View class="flex-row items-center gap-2">
         <View class="min-w-0 flex-1">
           <Text class="text-sm font-semibold text-foreground" style={{ numberOfLines: 2 }}>{props.run.title}</Text>
-          <Text class="text-xs text-primary">{props.run.text ? `${props.run.agent} is writing…` : `${props.run.agent} is reading…`}</Text>
+          <Text class="text-xs text-muted-foreground">{props.run.text ? `${props.run.agent} is writing…` : `${props.run.agent} is reading…`}</Text>
         </View>
         <Button label="Cancel" onPress={() => cancelRun(props.run.id)} />
       </View>
