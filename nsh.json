@@ -21,6 +21,7 @@
     },
     "entitlements": { "com.apple.security.device.audio-input": true }
   },
+  "assets": ["licenses.txt"],
   "updater": { "github": "dunkbing/hark" },
   "dependencies": { "dictation": { "path": "ext/dictation" } },
   "store": {
@@ -29,7 +30,7 @@
         "name": "Hark",
         "subtitle": "Notes that listen",
         "description": "Record a thought or a whole call, read it as it is said, and hand it to your own agent.\n\nSpeech is recognized on your computer.",
-        "marketingUrl": "https://github.com/dunkbing/hark"
+        "marketingUrl": "https://hark.dunkbing.dev"
       }
     },
     "linux": {

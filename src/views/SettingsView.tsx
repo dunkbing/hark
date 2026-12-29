@@ -1,5 +1,5 @@
 import type { JSX } from "nsh";
-import { platform, resource, Scroll, signal, Text, View } from "nsh";
+import { openUrl, platform, resource, Scroll, signal, Text, View } from "nsh";
 import { Dialog, ShortcutInput } from "nsh/base";
 import { Application } from "nsh/desktop";
 import { Recorder } from "dictation";
@@ -15,6 +15,7 @@ import { licenseHelp, LicenseSettings } from "./LicenseSettings";
 import { inSettings } from "./route";
 
 const MAC = platform.os === "macos";
+const SITE = "https://hark.dunkbing.dev";
 
 const SHORTCUT_HELP = {
   off: "Starts and stops a recording from any app.",
@@ -56,13 +57,16 @@ export function SettingsView() {
         <Section title="Agent" help="Hark runs the agent you already use, with your own sign-in. A note leaves this computer only when you ask your agent to work on it.">
           <AgentSettings />
         </Section>
-        <If when={UPDATES}>
-          <Section title="Updates">
-            <SettingRow title={`Hark ${version()}`} help="Hark looks for a new version when it opens and once a day.">
+        <Section title="About">
+          <SettingRow title={`Hark ${version()}`} help={UPDATES ? "Hark looks for a new version when it opens and once a day." : "New versions are on the website."}>
+            <If when={UPDATES} else={<Button label="Website" onPress={() => void openUrl(SITE).catch(notify)} />}>
               <Button label="Check for updates" onPress={() => void checkForUpdate()} />
-            </SettingRow>
-          </Section>
-        </If>
+            </If>
+          </SettingRow>
+          <SettingRow title="Open source" help="The work of others that Hark is made with, and its licenses.">
+            <Button label="Show" onPress={() => void openUrl(`${SITE}/licenses.txt`).catch(notify)} />
+          </SettingRow>
+        </Section>
       </Scroll>
       <Notice />
     </Dialog>
