@@ -7,7 +7,7 @@ import { access, daysLeft } from "../store/license";
 import { chooseFiles, fileName, recordingNote } from "../store/recorder";
 import { Button, IconButton } from "../ui/button";
 import { SearchField } from "../ui/fields";
-import { focus } from "../ui/keys";
+import { focus, focusable } from "../ui/keys";
 import { notify } from "../ui/overlays";
 import { days } from "./LicenseSettings";
 import { RecordBar } from "./RecordBar";
@@ -83,7 +83,7 @@ export function Sidebar(props: { fill?: boolean }) {
         </View>
       </TitleBar>
       <View class="px-3 pb-2">
-        <SearchField value={query()} onChange={query.set} label="Search notes" onFocus={searching.set} />
+        <SearchField value={query()} onChange={query.set} label="Search notes" onFocus={searching.set} onRef={(input) => focusable("search", () => input.focus())} />
       </View>
       <If
         when={rows().length}

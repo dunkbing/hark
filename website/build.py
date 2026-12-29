@@ -1,0 +1,254 @@
+"""Writes the website into public/, from what the app is now: its version,
+languages, screenshots and licenses. Run it with `python3 website/build.py`."""
+import html, json, pathlib, shutil, subprocess, urllib.request
+
+R = pathlib.Path(__file__).resolve().parent.parent
+P = R / 'website/public'
+SITE = 'https://hark.dunkbing.dev'
+API = 'https://api.github.com/repos/dunkbing/hark/releases?per_page=20'
+
+# The newest version with a Mac download: the one in nsh.json may not be out yet.
+with urllib.request.urlopen(urllib.request.Request(API, headers={'User-Agent': 'hark-website'}), timeout=30) as r:
+    DMG, V = next((a['browser_download_url'], rel['tag_name'].removeprefix('v'))
+                  for rel in json.load(r) if not rel['draft'] for a in rel['assets'] if a['name'].endswith('.dmg'))
+
+for name in ('light', 'dark'):
+    shutil.copy(R / f'docs/{name}.png', P / f'hark-{name}.png')
+shutil.copy(R / 'licenses.txt', P / 'licenses.txt')
+langs = sorted({l['name'] for m in json.load(open(R/'ext/dictation/src/catalog.json'))['models'] for l in m['languages']})
+N = len(langs)
+FAQ = [
+ ("Does Hark send my recordings anywhere?", "No. Speech is recognized by a model that runs on your computer, and notes are files on your disk. Text leaves your computer only when you ask your agent to work on a note, and then it goes to the agent you chose."),
+ ("Does a bot join my call?", "No. Hark records your microphone and what your computer plays, so nobody new appears in the meeting. That works with Zoom, Google Meet, Teams, FaceTime or anything else you can hear. Tell people when you record them; in many places the law asks for it."),
+ ("What format are my notes in?", "Markdown. The transcript is written into the note, a line for each turn with its time and speaker, next to whatever you write yourself. Edit it as formatted text or as the Markdown itself, with Vim keys if you like, and copy or export it as it is."),
+ ("Does it work offline?", "Yes. Each language is one download of about 30 to 40 MB. After that, recording and transcription need no internet."),
+ ("Which AI agents can I use?", "Claude Code, Codex and Gemini CLI, with the sign-in you already have, or any command that reads text and prints an answer. With a local model, such as one run by Ollama, the summary stays on your computer too."),
+ ("Can it transcribe a file I already have?", "Yes. Drop in audio or video: MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV or WebM. Each file becomes a note."),
+ ("Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and Hark listens for them so that it spells them right."),
+ ("What does it cost?", "Everything is free for a week from your first recording. A license is one payment of $5.79 for up to 3 computers. Without one, Hark keeps working, but a recording ends after 10 minutes and leaves out the computer's audio. Your notes stay readable and exportable either way."),
+ ("What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."),
+]
+app = {"@context":"https://schema.org","@graph":[
+ {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"Hark","url":SITE+"/","description":"A notes app for Mac and Linux that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.","applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/hark-light.png","isAccessibleForFree":False,
+  "featureList":["On-device speech recognition in %d languages"%N,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with optional Vim keys","Shortcuts for everything","Exports Markdown and PDF"],
+  "offers":{"@type":"Offer","price":"5.79","priceCurrency":"USD","description":"One payment for up to 3 computers, after a free week"},
+  "author":{"@type":"Person","name":"dunkbing","url":"https://github.com/dunkbing"},"sameAs":["https://github.com/dunkbing/hark"]},
+ {"@type":"WebSite","@id":SITE+"/#site","name":"Hark","url":SITE+"/"},
+ {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ]}]}
+def head(title, desc, path, ld=None, kind='website'):
+    e=html.escape
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}{path}">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="{kind}">
+<meta property="og:site_name" content="Hark">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}{path}">
+<meta property="og:image" content="{SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hark. Notes that listen.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+''' + (f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("</","<\\/")}</script>\n' if ld else '') + '</head>\n'
+NAV = '''<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="name" href="/"><img src="/icon.svg" alt="" width="28" height="28">Hark</a>
+  <nav aria-label="Main">
+    <a href="/transcribe-calls-on-mac">Guide</a>
+    <a href="/#price">Price</a>
+    <a href="https://github.com/dunkbing/hark">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+'''
+FOOT = '''</main>
+<footer>
+  <p>Hark is made by <a href="https://github.com/dunkbing">dunkbing</a>.</p>
+  <nav aria-label="More">
+    <a href="/privacy">Privacy</a>
+    <a href="/licenses.txt">Open source</a>
+    <a href="https://github.com/dunkbing/hark/releases">Releases</a>
+    <a href="https://github.com/dunkbing/hark/issues">Help</a>
+  </nav>
+</footer>
+</body>
+</html>
+'''
+faq = '\n'.join(f'''      <div class="line">
+        <h3>{html.escape(q)}</h3>
+        <p>{html.escape(a)}</p>
+      </div>''' for q,a in FAQ)
+index = head('Hark: private call transcription and notes for Mac and Linux',
+ f'Record a call or a thought and read it as it is said. Hark transcribes {N} languages on your own computer and hands notes to Claude Code, Codex or any agent you use.', '/', app) + NAV + f'''  <section class="hero">
+    <div class="wave" aria-hidden="true">{"".join("<i></i>" for _ in range(5))}</div>
+    <h1>Notes that listen.</h1>
+    <p class="lead">Hark writes down your calls and your thoughts on your own computer, then hands them to the AI agent you already use.</p>
+    <p class="get">
+      <a class="button" href="{DMG}">Download for Mac</a>
+      <a class="quiet" href="#install">Install on Linux</a>
+    </p>
+    <p class="small">Free for a week, then $5.79 once. Beta {V}. macOS 14.6 or later, Apple silicon.</p>
+  </section>
+
+  <figure class="shot">
+    <picture>
+      <source srcset="/hark-dark.png" media="(prefers-color-scheme: dark)">
+      <img src="/hark-light.png" width="1180" height="760" alt="A call transcribed in Hark. The list of notes is on the left, who said what in the middle, and the agent's summary on the right." fetchpriority="high">
+    </picture>
+  </figure>
+
+  <section class="said" data-at="0:04">
+    <h2>It stays on your computer</h2>
+    <p>The speech model runs inside the app. There is no account and no server of ours, and it works with the internet off. Notes are plain files on your disk.</p>
+  </section>
+
+  <section class="said" data-at="0:11">
+    <h2>Both sides of a call, without a bot</h2>
+    <p>Hark hears your microphone and what your computer plays, and keeps them apart as <b>Me</b> and <b>Others</b>. Nothing joins the meeting, so it works with Zoom, Meet, Teams or a phone call on speaker. <a href="/transcribe-calls-on-mac">See how to transcribe a call on a Mac</a>.</p>
+  </section>
+
+  <section class="said" data-at="0:18">
+    <h2>One note, in Markdown</h2>
+    <p>What was said is written into the note, each turn with its time and speaker, next to what you type yourself. Edit it as formatted text or as plain Markdown, with Vim keys if you like them. Put the cursor on a line to hear it again.</p>
+  </section>
+
+  <section class="said" data-at="0:23">
+    <h2>Your agent does the rest</h2>
+    <p>Ask for a summary, action items, a clean copy or a follow-up email. Hark runs Claude Code, Codex, Gemini CLI or your own command with your sign-in, and sends a note only when you ask.</p>
+  </section>
+
+  <section class="said" data-at="0:31">
+    <h2>Talk into any app</h2>
+    <p>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Space</kbd>, say it, and the text is pasted where you were typing. Every capture is kept as a note too.</p>
+  </section>
+
+  <section class="said" data-at="0:38">
+    <h2>Files you already have</h2>
+    <p>Drop in a voice memo, a podcast or a video and get its text. Export any note as Markdown or PDF.</p>
+  </section>
+
+  <section class="said" data-at="0:42">
+    <h2>Hands on the keyboard</h2>
+    <p>Record, search, move between notes, ask your agent and switch editors without the mouse. Every shortcut is listed in the settings and shown on its button.</p>
+  </section>
+
+  <section class="said" data-at="0:45">
+    <h2>{N} languages</h2>
+    <p>Pick the ones you speak. With several, Hark tells which one it hears.</p>
+    <details>
+      <summary>All languages</summary>
+      <p class="langs">{html.escape(", ".join(langs))}</p>
+    </details>
+  </section>
+
+  <section class="said" id="price" data-at="0:52">
+    <h2>$5.79, once</h2>
+    <p>Everything is free for a week from your first recording. A license is one payment for up to 3 computers, and you buy it in the app's settings.</p>
+    <p>Without one, a recording ends after 10 minutes and leaves out the computer's audio. Your notes stay yours to read and export.</p>
+  </section>
+
+  <section class="said" id="install" data-at="0:58">
+    <h2>Install</h2>
+    <h3>Mac</h3>
+    <p><a href="{DMG}">Download Hark for Mac</a>, open it and drag Hark to Applications. It needs macOS 14.6 or later and Apple silicon.</p>
+    <h3>Linux</h3>
+    <p>On x86_64 with GTK 4.14 or later, such as Ubuntu 24.04:</p>
+    <pre tabindex="0"><code>curl -fsSL https://github.com/dunkbing/hark/releases/latest/download/install.sh | sh</code></pre>
+    <p>There is also a .deb and an AppImage among the <a href="https://github.com/dunkbing/hark/releases">releases</a>.</p>
+  </section>
+
+  <section class="said" id="faq" data-at="1:06">
+    <h2>Questions</h2>
+    <div class="talk">
+{faq}
+    </div>
+  </section>
+''' + FOOT
+(P/'index.html').write_text(index)
+STEPS=[("Install Hark and pick your language","Download Hark, open it and choose the language of the call. It downloads once, about 30 to 40 MB."),
+("Choose Mic + computer audio","Next to the Record button, choose Mic + computer audio. The microphone is you; the computer's audio is everyone else."),
+("Press Record and allow the audio","The first time, macOS asks whether Hark may use the microphone and record system audio. Allow both. The sound stays on your Mac."),
+("Have the call","The text appears as people speak, marked Me and Others. Write your own notes in the same place; what was said is added after them."),
+("Press Stop, then ask your agent","Ask for a summary, action items or a follow-up email, or export the note as Markdown or PDF.")]
+howto={"@context":"https://schema.org","@type":"HowTo","name":"How to transcribe a call on a Mac without a bot","description":"Record and transcribe a Zoom, Meet or Teams call on your Mac, on the device, with Hark.","image":SITE+"/og.png","step":[{"@type":"HowToStep","position":i+1,"name":a,"text":b} for i,(a,b) in enumerate(STEPS)]}
+guide=head('How to transcribe a call on a Mac without a bot','Transcribe Zoom, Google Meet, Teams or FaceTime calls on your Mac, on the device and without a bot in the meeting. Five steps, plus what to check when a voice is missing.','/transcribe-calls-on-mac',howto,'article')+NAV+f'''  <article class="page">
+    <h1>How to transcribe a call on a Mac without a bot</h1>
+    <p class="lead">Record what your Mac plays along with your microphone, and turn both into text on the Mac itself. Hark does this in five steps, and nobody new appears in the meeting.</p>
+    <ol class="steps">
+''' + '\n'.join(f'      <li><h2>{html.escape(a)}</h2><p>{html.escape(b)}</p></li>' for a,b in STEPS) + f'''
+    </ol>
+    <p><a class="button" href="{DMG}">Download for Mac</a></p>
+    <h2>Which apps does it work with?</h2>
+    <p>Any that you can hear: Zoom, Google Meet, Microsoft Teams, FaceTime, Slack, Discord, or a video in the browser. Hark listens to the Mac's sound, not to the app.</p>
+    <h2>The other people are missing from the transcript</h2>
+    <p>Open System Settings, Privacy &amp; Security, Screen &amp; System Audio Recording, and allow Hark there. Then check that Mic + computer audio is still chosen.</p>
+    <h2>My own voice is marked Others too</h2>
+    <p>Without headphones, your microphone hears the speakers. Wear headphones and the two stay apart.</p>
+    <h2>Do I have to tell people?</h2>
+    <p>Yes, tell them. In many places everyone on the call must agree to a recording, and it is good manners everywhere else.</p>
+    <h2>Can I do this for a recording I already have?</h2>
+    <p>Yes. Drop the audio or video file on Hark. A file has one track, so its speakers are not told apart.</p>
+  </article>
+'''+FOOT
+(P/'transcribe-calls-on-mac.html').write_text(guide)
+privacy=head('Privacy: what Hark keeps and what leaves your computer','Hark recognizes speech on your computer and keeps notes on your disk. This page lists every connection the app makes and what each one sends.','/privacy')+NAV+'''  <article class="page">
+    <h1>Privacy</h1>
+    <p class="lead">Your recordings and notes stay on your computer. Hark has no account, no analytics and no server that receives them.</p>
+    <h2>What Hark keeps</h2>
+    <p>Notes, transcripts and, if you leave that on, the sound are files in your user folder. Deleting a note deletes its sound with it.</p>
+    <h2>What connects to the internet</h2>
+    <ul>
+      <li><b>Languages.</b> Speech models are downloaded from their public hosts, GitHub and Hugging Face, when you pick a language.</li>
+      <li><b>Your agent.</b> When you ask, the note you chose, or all your notes if you say so, goes to the agent you picked. What happens to it there is covered by that agent's own terms.</li>
+      <li><b>Your license.</b> Activating a key, and checking it at most once a day, sends the key and a name for this computer to Polar, which sells Hark. Polar also handles your payment details; Hark never sees them.</li>
+      <li><b>Updates.</b> On Linux, Hark asks GitHub once a day whether there is a new version.</li>
+    </ul>
+    <h2>This website</h2>
+    <p>It sets no cookies and has no analytics. It is hosted by Cloudflare, which handles the requests your browser makes.</p>
+    <h2>Questions</h2>
+    <p>Ask in the <a href="https://github.com/dunkbing/hark/issues">issues on GitHub</a>. They are public, so leave out anything private.</p>
+  </article>
+'''+FOOT
+(P/'privacy.html').write_text(privacy)
+(P/'404.html').write_text(head('Page not found | Hark','This page does not exist.','/404').replace('<link rel="canonical" href="'+SITE+'/404">','<meta name="robots" content="noindex">')+NAV+'''  <article class="page"><h1>Nothing was said here</h1><p class="lead">This page does not exist. <a href="/">Go to the start</a>.</p></article>
+'''+FOOT)
+# When something the pages are made of last changed.
+D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.json', 'docs'], cwd=R, capture_output=True, text=True).stdout.strip() or '2026-12-30'
+(P/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITE}{p}</loc><lastmod>{D}</lastmod></url>\n' for p in ['/','/transcribe-calls-on-mac','/privacy'])+'</urlset>\n')
+(P/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+(P/'llms.txt').write_text(f'''# Hark
+
+> Hark is a notes app for Mac and Linux that records calls and thoughts, transcribes them on the user's computer, and hands notes to the user's own AI agent (Claude Code, Codex, Gemini CLI or any command).
+
+- Speech recognition: on the device, {N} languages, works offline after a download of about 30 to 40 MB per language
+- Calls: records the microphone and the computer's audio as two speakers, "Me" and "Others"; no bot joins the meeting
+- Notes: one Markdown document each, with the transcript in it as lines such as `- **[00:18] Others:** Agreed.`; formatted or Markdown editing, optional Vim keys, shortcuts for everything
+- Dictation: Ctrl+Shift+Space in any app, and the text is pasted there
+- Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM; exports Markdown and PDF
+- Price: free for a week, then $5.79 once for up to 3 computers; without a license a recording ends after 10 minutes and leaves out the computer's audio
+- Needs: macOS 14.6 or later on Apple silicon, or Linux x86_64 with GTK 4.14 or later
+- Status: beta, version {V}
+- Source: open to read and build for yourself under PolyForm Strict 1.0.0 (not an open source license)
+
+## Pages
+
+- [Hark]({SITE}/): what it does, price, install, questions
+- [How to transcribe a call on a Mac without a bot]({SITE}/transcribe-calls-on-mac): steps and fixes
+- [Privacy]({SITE}/privacy): every connection the app makes
+- [Source code](https://github.com/dunkbing/hark)
+
+## Questions
+
+'''+'\n\n'.join(f'### {q}\n\n{a}' for q,a in FAQ)+'\n')
+print(f'Hark {V}, {N} languages')

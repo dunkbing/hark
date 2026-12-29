@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds a signed and notarized dist/Hark-<version>-macos-arm64.dmg. Needs a
 # Developer ID certificate in the keychain and `asc` signed in to its team.
-# Add it to the version's release with: gh release upload v<version> dist/*.dmg
+# With --publish it goes on the version's release, which the Linux build makes
+# from the tag, and the website is put up again to link to it.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -29,3 +30,9 @@ codesign --sign "$identity" --timestamp "$dmg"
 asc notarization submit --file "$dmg" --wait --output table
 xcrun stapler staple "$dmg"
 spctl --assess --type open --context context:primary-signature --verbose "$dmg"
+
+if [ "${1:-}" = --publish ]; then
+  gh release upload "v$version" "$dmg" --clobber
+  python3 website/build.py
+  (cd website && npx --yes cf@1.3.0 deploy ./public)
+fi

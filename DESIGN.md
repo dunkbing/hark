@@ -12,4 +12,5 @@ Hark is a notes app that listens. The words are the interface; everything else s
 - **Icons** are SF Symbols on macOS and Lucide elsewhere, always through `Icon`.
 - **Keyboard.** Everything can be done without the mouse. Shortcuts live in `src/ui/keys.ts`, which the menus, tooltips and Settings show.
 - **Words.** Say what a control does. An error says what happened and what to do next.
+- **The website** says what the app does. When a feature changes, change `website/build.py` in the same commit; version, languages, screenshots and licenses it takes from here.
 - **Motion** only confirms a change of state, takes 150 ms, and stops when the system asks for less.
