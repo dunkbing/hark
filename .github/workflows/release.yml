@@ -1,0 +1,74 @@
+# Builds and publishes a release when a version tag is pushed. The tag's
+# message is the release notes.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  # Debug information would fill the runner's disk.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_INCREMENTAL: 0
+  # Runs AppImages without FUSE.
+  APPIMAGE_EXTRACT_AND_RUN: 1
+
+jobs:
+  linux:
+    # The oldest Ubuntu with GTK 4.14, which NSH needs.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the version
+        run: test "v$(jq -r .version nsh.json)" = "$GITHUB_REF_NAME"
+
+      - name: Install libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config cmake libgtk-4-dev libadwaita-1-dev libasound2-dev \
+            libpulse-dev libwebkitgtk-6.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+
+      - name: Update Rust
+        run: rustup update stable && rustup default stable
+
+      - uses: native-shell/setup-nsh@1c198b17b9d7af36855917cf8c1934652c70e54c # v1.0.0
+        with:
+          version: 0.11.1
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            .
+            ext/dictation
+
+      - name: Install appimagetool
+        run: |
+          curl -fsSL https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage -o "$RUNNER_TEMP/appimagetool"
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  $RUNNER_TEMP/appimagetool" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "NSH_APPIMAGETOOL=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: |
+          (cd ext/dictation && cargo test)
+          nsh check
+          nsh test App.test.tsx
+
+      - name: Build
+        run: |
+          # The checkout holds the tag's commit, not the tag with its message.
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git for-each-ref --format='%(contents:body)' "refs/tags/$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          scripts/release-linux.sh "$RUNNER_TEMP/notes.md"
+
+      # Not marked as a prerelease, even a beta: apps look for updates at the
+      # latest release, which leaves those out.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --latest --title "Hark ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
