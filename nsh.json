@@ -1,7 +1,7 @@
 {
   "name": "Hark",
   "id": "io.github.dunkbing.Hark",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "icon": "icons/app.png",
   "theme": "theme.json",
   "singleInstance": true,
@@ -21,5 +21,21 @@
     },
     "entitlements": { "com.apple.security.device.audio-input": true }
   },
-  "dependencies": { "dictation": { "path": "ext/dictation" } }
+  "dependencies": { "dictation": { "path": "ext/dictation" } },
+  "store": {
+    "locales": {
+      "en-US": {
+        "name": "Hark",
+        "subtitle": "Notes that listen",
+        "description": "Record a thought or a whole call, read it as it is said, and hand it to your own agent.\n\nSpeech is recognized on your computer.",
+        "marketingUrl": "https://github.com/dunkbing/hark"
+      }
+    },
+    "linux": {
+      "license": "GPL-3.0-or-later",
+      "developer": "binh.buidang",
+      "categories": ["Office", "AudioVideo"],
+      "screenshots": ["https://raw.githubusercontent.com/dunkbing/hark/main/docs/light.png"]
+    }
+  }
 }
