@@ -24,12 +24,18 @@ pub enum Input {
     Computer,
 }
 
+/// What `Mic::open` fails with when there is no microphone to open.
+pub const NO_MICROPHONE: &str = "No microphone is connected.";
+
 /// The suffix of the source PulseAudio and PipeWire make for each output.
+#[cfg(not(target_os = "macos"))]
 const MONITOR: &str = ".monitor";
 
 /// An open input. Dropping it stops capture.
 pub struct Mic {
+    // Before what it reads: fields are dropped in order.
     _stream: cpal::Stream,
+    _source: Source,
     pub rate: u32,
     pub samples: Receiver<Capture>,
 }
@@ -44,18 +50,47 @@ pub fn microphones() -> Result<Vec<(String, String)>, String> {
                 d.description().ok()?.name().to_owned(),
             ))
         })
-        .filter(|(id, _)| !id.ends_with(MONITOR))
+        .filter(|(id, _)| !is_computer(id))
         .collect())
 }
 
 /// Whether what the computer plays can be recorded here.
 pub fn can_hear_computer() -> bool {
-    computer(&cpal::default_host()).is_some()
+    // macOS can from 14.6 on, the oldest Hark runs on (nsh.json).
+    cfg!(target_os = "macos") || computer(&cpal::default_host()).is_ok()
 }
 
-fn computer(host: &cpal::Host) -> Option<cpal::Device> {
-    let output = host.default_output_device()?.id().ok()?.to_string();
-    host.device_by_id(&format!("{output}{MONITOR}").parse().ok()?)
+/// What must live as long as a recording of the computer.
+#[cfg(target_os = "macos")]
+type Source = Option<crate::tap::Tap>;
+#[cfg(not(target_os = "macos"))]
+type Source = ();
+
+/// Whether a device is what the computer plays, not a microphone.
+#[cfg(target_os = "macos")]
+fn is_computer(id: &str) -> bool {
+    id.contains(crate::tap::PREFIX)
+}
+#[cfg(not(target_os = "macos"))]
+fn is_computer(id: &str) -> bool {
+    id.ends_with(MONITOR)
+}
+
+const UNHEARD: &str = "The computer's sound cannot be recorded here.";
+
+#[cfg(target_os = "macos")]
+fn computer(host: &cpal::Host) -> Result<(cpal::Device, Source), String> {
+    let tap = crate::tap::Tap::new()?;
+    let device = host.device_by_id(&cpal::DeviceId::new(host.id(), &tap.uid));
+    Ok((device.ok_or(UNHEARD)?, Some(tap)))
+}
+#[cfg(not(target_os = "macos"))]
+fn computer(host: &cpal::Host) -> Result<(cpal::Device, Source), String> {
+    let find = || {
+        let output = host.default_output_device()?.id().ok()?.to_string();
+        host.device_by_id(&format!("{output}{MONITOR}").parse().ok()?)
+    };
+    Ok((find().ok_or(UNHEARD)?, ()))
 }
 
 fn microphone(host: &cpal::Host, id: Option<&str>) -> Option<cpal::Device> {
@@ -63,20 +98,19 @@ fn microphone(host: &cpal::Host, id: Option<&str>) -> Option<cpal::Device> {
         .or_else(|| {
             // Without a microphone, the default input is an output's monitor.
             let device = host.default_input_device()?;
-            (!device.id().ok()?.to_string().ends_with(MONITOR)).then_some(device)
+            (!is_computer(&device.id().ok()?.to_string())).then_some(device)
         })
 }
 
 impl Mic {
     pub fn open(input: &Input) -> Result<Mic, String> {
         let host = cpal::default_host();
-        let device = match input {
-            Input::Microphone(id) => {
-                microphone(&host, id.as_deref()).ok_or("No microphone is connected.")?
-            }
-            Input::Computer => {
-                computer(&host).ok_or("The computer's sound cannot be recorded here.")?
-            }
+        let (device, source) = match input {
+            Input::Microphone(id) => (
+                microphone(&host, id.as_deref()).ok_or(NO_MICROPHONE)?,
+                Source::default(),
+            ),
+            Input::Computer => computer(&host)?,
         };
         let config = device.default_input_config().map_err(text)?;
         let (rate, format) = (config.sample_rate(), config.sample_format());
@@ -93,6 +127,7 @@ impl Mic {
         stream.play().map_err(text)?;
         Ok(Mic {
             _stream: stream,
+            _source: source,
             rate,
             samples,
         })

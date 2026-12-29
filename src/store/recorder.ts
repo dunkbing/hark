@@ -78,9 +78,15 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
   closePlayer();
   select(note.id);
   if (options.quick) {
-    void Notifications.show({ id: NOTICE, title: "Hark is recording", body: "Press the shortcut again to stop.", silent: true }).catch(() => undefined);
+    void Notifications.requestPermission()
+      // Granted later than the recording ended, there is nothing to show.
+      .then((given) => given === "granted" && session() && Notifications.show({ id: NOTICE, title: "Hark is recording", body: "Press the shortcut again to stop.", silent: true }))
+      .catch(() => undefined);
   }
   const { language, microphone, computer } = settings();
+  if (computer && !options.quick) {
+    void Recorder.microphones().then((all) => all.length || notify("No microphone is connected, so only the computer's audio is recorded."), () => undefined);
+  }
   try {
     const transcript = await Recorder.start({
       languages: ready().includes(language) ? [language] : ready(),

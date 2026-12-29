@@ -1,8 +1,8 @@
 // The global shortcut. Pressed, it starts or stops a recording; held, it
 // records until released.
-import { computed, effect, signal } from "nsh";
+import { computed, effect, lifecycle, platform, signal } from "nsh";
 import { GlobalShortcut } from "nsh/desktop";
-import { Hotkey } from "dictation";
+import { Hotkey, Insert } from "dictation";
 import { busy, stop, toggle } from "./recorder";
 import { settings } from "./settings";
 
@@ -11,6 +11,10 @@ const HOLD = 400;
 /** How the shortcut works here: with holding, pressing only, or not at all. */
 const works = signal<"hold" | "press" | "taken">("hold");
 export const shortcutMode = computed(() => (settings().shortcut ? works() : "off"));
+
+/** Whether Hark may use the keyboard in other apps: macOS leaves that to the user. */
+export const allowed = signal(true);
+export const askToAllow = () => Insert.allowed(true).then(allowed.set);
 
 let pressedAt = 0;
 let started = false;
@@ -42,7 +46,15 @@ async function listen(keystroke: string, current: () => boolean) {
 }
 
 export function followShortcut() {
+  if (platform.os === "macos") {
+    // Read again when the user comes back from System Settings.
+    effect(() => {
+      if (lifecycle() === "active") void Insert.allowed(false).then(allowed.set);
+    });
+  }
   effect(() => {
+    // Once allowed, holding works too.
+    allowed();
     const keystroke = settings().shortcut;
     let live = true;
     GlobalShortcut.unregisterAll();

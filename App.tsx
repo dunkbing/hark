@@ -1,6 +1,6 @@
 // The app's shell: starts the stores, the window and the tray.
-import { cleanup, computed, effect, keymap, mount, signal, Text, View } from "nsh";
-import { Application, currentWindow, Tray, Window } from "nsh/desktop";
+import { cleanup, computed, effect, keymap, mount, platform, signal, Text, View } from "nsh";
+import { Application, currentWindow, Menu, Tray, Window } from "nsh/desktop";
 import tray from "./icons/tray.svg";
 import trayRecording from "./icons/tray-recording.svg";
 import { findAgents } from "./src/store/agents";
@@ -42,11 +42,51 @@ function App() {
   win.on("closePress", () => win.hide());
   cleanup(Application.on("secondInstance", ({ args }) => void (command(args) || win.focus())));
 
+  const newNote = () => ready().length && open(createNote().id);
+  const startOrStop = () => (busy() ? stop() : void record());
   keymap.bind({
-    "mod+n": () => ready().length && open(createNote().id),
-    "mod+r": () => (busy() ? stop() : void record()),
+    "mod+n": newNote,
+    "mod+r": startOrStop,
     "mod+,": () => inSettings.set(!inSettings()),
   });
+
+  if (platform.os === "macos") {
+    // The Dock icon brings back the window its close button hid.
+    cleanup(Application.on("reopen", () => win.focus()));
+    effect(() => {
+      Menu.setApplicationMenu([
+        {
+          label: "Hark",
+          submenu: [
+            { role: "about" },
+            { type: "separator" },
+            { label: "Settings…", shortcut: "mod+,", onSelect: () => (inSettings.set(true), win.focus()) },
+            { type: "separator" },
+            { role: "hide" },
+            { role: "hideOthers" },
+            { role: "showAll" },
+            { type: "separator" },
+            { role: "quit" },
+          ],
+        },
+        {
+          label: "File",
+          submenu: [
+            { label: "New Note", shortcut: "mod+n", disabled: !ready().length, onSelect: () => (newNote(), win.focus()) },
+            { label: busy() ? "Stop Recording" : "Record", shortcut: "mod+r", onSelect: startOrStop },
+          ],
+        },
+      ]);
+    });
+  }
+
+  // A running recording is settled before the app quits, and notes are written.
+  const quitting = signal(false);
+  cleanup(Application.on("quitRequest", () => (stop(), quitting.set(true))));
+  effect(() => {
+    if (quitting() && !busy()) Application.quit();
+  });
+  cleanup(Application.on("quit", async () => void (await flushNotes())));
 
   effect(() => {
     Tray.set({
@@ -54,10 +94,10 @@ function App() {
       tooltip: busy() ? "Hark is recording" : "Hark",
       onClick: () => win.focus(),
       menu: [
-        { label: busy() ? "Stop Recording" : "Record", onSelect: () => (busy() ? stop() : void record()) },
+        { label: busy() ? "Stop Recording" : "Record", onSelect: startOrStop },
         { label: "Open Hark", onSelect: () => win.focus() },
         { type: "separator" },
-        { label: "Quit", onSelect: () => void flushNotes().then(() => Application.quit()) },
+        { label: "Quit", onSelect: () => (stop(), quitting.set(true)) },
       ],
     });
   });
@@ -98,7 +138,7 @@ function App() {
 start().catch(notify);
 
 mount(() => (
-  <Window id="main" titleBar={{ style: "hidden" }}>
+  <Window id="main" titleBar={{ style: "hidden", ...(platform.os === "macos" ? { height: 48, controlsOffset: { x: 18, y: 17 } } : {}) }}>
     {App}
   </Window>
 ));

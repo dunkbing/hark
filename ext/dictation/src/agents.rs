@@ -86,6 +86,7 @@ fn search_path() -> Vec<PathBuf> {
             ".volta/bin",
             ".cargo/bin",
             ".local/share/pnpm",
+            "Library/pnpm",
             "bin",
         ] {
             dirs.push(home.join(dir));
@@ -103,6 +104,7 @@ fn search_path() -> Vec<PathBuf> {
     }
     dirs.extend(
         [
+            "/opt/homebrew/bin",
             "/usr/local/bin",
             "/usr/bin",
             "/home/linuxbrew/.linuxbrew/bin",

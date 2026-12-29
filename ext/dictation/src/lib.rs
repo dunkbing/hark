@@ -10,6 +10,8 @@ mod models;
 mod notes;
 mod recognizer;
 mod resample;
+#[cfg(target_os = "macos")]
+mod tap;
 mod wave;
 
 use std::{path::PathBuf, sync::Mutex, time::Duration};
@@ -594,12 +596,20 @@ pub struct Insert;
 #[module]
 impl Insert {
     /// Pastes `text` into the focused app and restores the clipboard's text;
-    /// `withShift` sends Ctrl+Shift+V, which terminals take. When it rejects,
-    /// `text` is on the clipboard.
+    /// `withShift` sends Ctrl+Shift+V, which terminals take outside macOS.
+    /// When it rejects, `text` is on the clipboard.
     pub async fn paste(text: String, with_shift: bool) -> Result<(), String> {
         blocking(move || insert::paste(&text, with_shift))
             .await
             .map_err(|e| e.to_string())?
+    }
+
+    /// Whether the app may use the keyboard in other apps, to paste and to
+    /// hear a held hotkey; `ask` has macOS ask the user when it may not.
+    pub async fn allowed(ask: bool) -> Result<bool, String> {
+        blocking(move || insert::allowed(ask))
+            .await
+            .map_err(|e| e.to_string())
     }
 
     /// Puts `text` on the clipboard.

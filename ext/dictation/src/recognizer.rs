@@ -14,7 +14,7 @@ use std::{
 use tinyasr::{Event, Models, SAMPLE_RATE, Session, Word, lid};
 
 use crate::{
-    mic::{Capture, Input, Mic},
+    mic::{Capture, Input, Mic, NO_MICROPHONE},
     models::{CATALOG, LANGUAGE_ID, PARAGRAPHS, Store, VAD},
     resample::Resampler,
     wave::Wave,
@@ -218,10 +218,15 @@ fn dictate(
     // channels.
     let mut tracks = Vec::new();
     for (speaker, input) in &request.inputs {
+        let mic = match Mic::open(input) {
+            // A desktop without one can still write down a call it plays.
+            Err(e) if e == NO_MICROPHONE && request.inputs.len() > 1 => continue,
+            mic => mic?,
+        };
         tracks.push(Track {
             index: tracks.len(),
             speaker: *speaker,
-            audio: Audio::new(Mic::open(input)?),
+            audio: Audio::new(mic),
             words: Vec::new(),
             open: Vec::new(),
         });

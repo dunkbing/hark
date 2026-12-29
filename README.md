@@ -10,26 +10,31 @@ A notes app that listens. Record a thought or a whole call, read it as it is sai
 - **Private.** Speech is recognized on your computer, in 94 languages.
 - **Both sides of a call.** Your microphone and the computer's audio, kept apart.
 - **Your agent.** Claude Code, Codex, Gemini CLI or any command. Notes are sent only when you ask.
-- **Quick capture.** Press Ctrl+Shift+Space in any app, talk, and the text is pasted there.
+- **Quick capture.** Press Ctrl+Shift+Space (⌃⇧Space) in any app, talk, and the text is pasted there.
 - **Plain files.** Notes stay on your disk and export as Markdown.
 
 <img src="docs/narrow.png" alt="Hark in a narrow window" width="280">
 
 ## Build
 
-Linux only for now. Needs Rust, GTK 4 and the [Native Shell](https://nsh.dev) CLI.
+Needs Rust and the [Native Shell](https://nsh.dev) CLI.
+
+**macOS** 14.6 or later:
 
 ```bash
-nsh package --target linux
+nsh package --target macos --sign "Apple Development" --run
 ```
 
+**Linux**, with GTK 4:
+
 ```bash
-.nsh/out/Hark/Hark
+nsh package --target linux && .nsh/out/Hark/Hark
 ```
 
 ## Good to know
 
-- If the shortcut does not work, bind `Hark --toggle` in your desktop's keyboard settings.
+- macOS asks before Hark may hear the microphone, hear the computer's audio, or paste (Accessibility).
+- On Linux, if the shortcut does not work, bind `Hark --toggle` in your desktop's keyboard settings.
 - Pasting on Wayland needs `wtype` or `ydotool`.
 - Tell people when you record them.
 

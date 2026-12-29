@@ -1,22 +1,26 @@
 import type { JSX } from "nsh";
-import { resource, Scroll, signal, Text, View } from "nsh";
+import { platform, resource, Scroll, signal, Text, View } from "nsh";
 import { ShortcutInput, TitleBar } from "nsh/base";
 import { Application } from "nsh/desktop";
 import { Recorder } from "dictation";
 import { agent, agents, findAgents } from "../store/agents";
 import { change, settings } from "../store/settings";
-import { shortcutMode } from "../store/shortcut";
+import { allowed, askToAllow, shortcutMode } from "../store/shortcut";
 import { Button, IconButton } from "../ui/button";
 import { Select, SettingRow, Switch, TextArea, TextField } from "../ui/fields";
 import { notify } from "../ui/overlays";
 import { Languages } from "./Languages";
 import { inSettings } from "./route";
 
+const MAC = platform.os === "macos";
+
 const SHORTCUT_HELP = {
   off: "Starts and stops a recording from any app.",
   hold: "Press to start and again to stop, or hold it while you talk.",
   press: "Press to start and again to stop.",
-  taken: "The desktop did not give Hark this shortcut. Try another, or bind the command “Hark --toggle” in your desktop's keyboard settings.",
+  taken: MAC
+    ? "macOS did not give Hark this shortcut. Try another."
+    : "The desktop did not give Hark this shortcut. Try another, or bind the command “Hark --toggle” in your desktop's keyboard settings.",
 };
 
 export function SettingsView() {
@@ -80,7 +84,7 @@ function Recording() {
       </SettingRow>
       <SettingRow
         title="Computer audio"
-        help={hears() === false ? "Needs PipeWire or PulseAudio, which was not found here." : "Also transcribe what the computer plays: the other people in a call. Tell them you are recording."}
+        help={hears() === false ? "Needs PipeWire or PulseAudio, which was not found here." : `Also transcribe what the computer plays: the other people in a call. Tell them you are recording.${MAC ? " If they are missing from the transcript, allow Hark in System Settings, Privacy & Security, Screen & System Audio Recording." : ""}`}
       >
         <Switch label="Computer audio" checked={settings().computer} disabled={hears() === false} onChange={(computer) => change({ computer })} />
       </SettingRow>
@@ -114,7 +118,8 @@ function QuickCapture() {
           label="When it stops"
           items={[
             { value: "paste", title: "Paste where I am" },
-            { value: "pasteShift", title: "Paste with Ctrl+Shift+V" },
+            // Terminals on macOS paste as every other app does.
+            ...(MAC ? [] : [{ value: "pasteShift", title: "Paste with Ctrl+Shift+V" }]),
             { value: "off", title: "Only keep the note" },
           ]}
           value={settings().insert}
@@ -122,7 +127,12 @@ function QuickCapture() {
           class="w-56"
         />
       </SettingRow>
-      <SettingRow title="Open at login" help="Hark waits in the tray, ready for the shortcut.">
+      <If when={!allowed()}>
+        <SettingRow title="Pasting and holding" help="macOS asks you to allow both, under Accessibility. Without it, the text waits on the clipboard.">
+          <Button label="Allow…" onPress={() => void askToAllow().catch(notify)} />
+        </SettingRow>
+      </If>
+      <SettingRow title="Open at login" help={`Hark waits in the ${MAC ? "menu bar" : "tray"}, ready for the shortcut.`}>
         <Switch label="Open at login" checked={login()} onChange={(on) => void Application.setLaunchAtLogin(on).catch(notify).then(read)} />
       </SettingRow>
     </View>

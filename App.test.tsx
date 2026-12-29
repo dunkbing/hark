@@ -23,12 +23,12 @@ interface Run {
   files: { name: string; text: string }[];
 }
 
-async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES) {
+async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, platform: "linux" | "macos" = "linux") {
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
   const app = await open("./App.tsx", {
-    platform: "linux",
+    platform,
     ...size,
     storage: { settings: JSON.stringify({ languages: ["en"], shortcut: "" }) },
     modules: {
@@ -36,6 +36,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
         "Notes.all": async () => notes,
         "Notes.save": async (note) => void saved.push(note as (typeof saved)[number]),
         "Notes.remove": async (id) => void removed.push(id as string),
+        "Insert.allowed": async () => false,
         "Agents.installed": async () => [{ id: "claude", name: "Claude Code" }],
         "Agents.run": async (run) => {
           runs.push(run as unknown as Run);
@@ -126,4 +127,12 @@ test("deletes a note only once confirmed", async () => {
   await app.press("role:button[Delete note]");
   await app.wait(300);
   expect(removed).toEqual(["a"]);
+});
+
+test("speaks of macOS on macOS, and asks to be allowed to paste", async () => {
+  const { app } = await start(WIDE, undefined, NOTES, "macos");
+  await app.waitFor("text:Launch plan");
+  await app.press("label:Settings");
+  await app.waitFor("text:Allow…");
+  expect(app.shows("text:Hark waits in the menu bar, ready for the shortcut.")).toBe(true);
 });

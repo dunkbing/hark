@@ -12,5 +12,14 @@
     "minSize": { "width": 380, "height": 520 },
     "closeOnPress": false
   },
+  "macos": {
+    "infoPlist": {
+      "LSApplicationCategoryType": "public.app-category.productivity",
+      "LSMinimumSystemVersion": "14.6",
+      "NSMicrophoneUsageDescription": "Hark writes down what you say. The sound stays on this Mac.",
+      "NSAudioCaptureUsageDescription": "Hark writes down what others say in a call. The sound stays on this Mac."
+    },
+    "entitlements": { "com.apple.security.device.audio-input": true }
+  },
   "dependencies": { "dictation": { "path": "ext/dictation" } }
 }
