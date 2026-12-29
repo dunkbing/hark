@@ -19,7 +19,8 @@ deb=$(basename "$out"/hark_*.deb)
 dpkg-deb -R "$out/$deb" "$root"
 sed -i 's/^Depends: .*/&, libasound2t64 | libasound2\
 Recommends: libgtk-4-media-gstreamer, gstreamer1.0-plugins-good/' "$root/DEBIAN/control"
-dpkg-deb --root-owner-group -b "$root" "dist/$deb"
+# GitHub would rename a file with a ~, which SHA256SUMS then misses.
+dpkg-deb --root-owner-group -b "$root" "dist/$(echo "$deb" | tr '~' .)"
 
 cp "$out"/Hark-*.AppImage "$out"/Hark-*-linux-x86_64.tar.gz scripts/install.sh dist/
 version=$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' nsh.json)
