@@ -1,6 +1,9 @@
 // Recording into notes: from the app's button, the global shortcut or the
-// command line.
+// command line. Also transcribing files, which takes the recorder's place.
+import { basename, extname } from "path";
+import { fileURLToPath } from "url";
 import { computed, effect, Notifications, signal } from "nsh";
+import { FileDialog } from "nsh/desktop";
 import { Insert, Recorder, type RecordingState, type Segment } from "dictation";
 import { notify } from "../ui/overlays";
 import { inSettings } from "../views/route";
@@ -18,18 +21,24 @@ interface Session {
   fresh: boolean;
   /** The trial is over and there is no license: it ends by itself. */
   short: boolean;
+  /** The file being transcribed; not a recording. */
+  file?: string;
 }
 
 /** The notification shown while a quick capture runs. */
 const NOTICE = "recording";
 
 const session = signal<Session | null>(null);
-const state = signal<() => RecordingState>(() => ({ phase: "idle", settled: [], open: [], language: null }));
+const state = signal<() => RecordingState>(() => ({ phase: "idle", settled: [], open: [], language: null, progress: null }));
 const level = signal<() => number>(() => 0);
 const seconds = signal(0);
 
 export const phase = computed(() => state()().phase);
 export const busy = computed(() => session() !== null);
+/** The name of the file being transcribed. */
+export const fileName = () => session()?.file ?? null;
+/** How much of it is done, from 0 to 1, when that is known. */
+export const progress = () => state()().progress;
 export const elapsed = () => seconds();
 export const loudness = () => level()();
 export const recordingNote = () => session()?.noteId ?? null;
@@ -140,4 +149,83 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
 
 export const stop = () => Recorder.stop();
 export const discard = () => Recorder.cancel();
-export const toggle = (quick: boolean) => (session() ? stop() : void record({ quick }));
+
+export function toggle(quick: boolean) {
+  if (fileName()) notify("Hark is transcribing a file. Record once it is done.");
+  else if (session()) stop();
+  else void record({ quick });
+}
+
+const AUDIO = ["mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus", "aiff", "aif", "caf", "mka"];
+const VIDEO = ["mp4", "m4v", "mov", "mkv", "webm"];
+
+/** Files still to transcribe, after the one in hand. */
+const queue: string[] = [];
+
+/** Asks for audio or video files and transcribes them. */
+export async function chooseFiles() {
+  const paths = await FileDialog.openFiles({
+    title: "Transcribe files",
+    filters: [{ name: "Audio and video", extensions: [...AUDIO, ...VIDEO] }],
+  });
+  await transcribe(paths);
+}
+
+/** Transcribes dropped files, given as `file:` URLs. */
+export function dropFiles(uris: readonly string[]) {
+  const paths = uris.filter((u) => u.startsWith("file:")).map((u) => fileURLToPath(u));
+  const known = paths.filter((p) => [...AUDIO, ...VIDEO].includes(extname(p).slice(1).toLowerCase()));
+  if (known.length < paths.length) notify("Hark takes audio and video files only.");
+  return transcribe(known);
+}
+
+/** Transcribes each file into a note of its own, one after the other. */
+export async function transcribe(paths: readonly string[]) {
+  if (!paths.length) return;
+  if (!ready().length) {
+    inSettings.set(true);
+    return notify("Pick the language spoken in the file first.");
+  }
+  if (session() && !fileName()) return notify("Stop the recording before transcribing a file.");
+  queue.push(...paths);
+  // The run in hand takes them too.
+  if (session()) return;
+  inSettings.set(false);
+  for (let path = queue.shift(); path !== undefined; path = queue.shift()) await transcribeOne(path);
+}
+
+async function transcribeOne(path: string) {
+  const file = basename(path);
+  const note = createNote();
+  updateNote(note.id, { title: basename(path, extname(path)) });
+  session.set({ noteId: note.id, offset: 0, fresh: true, short: false, file });
+  closePlayer();
+  select(note.id);
+  const { language, keepSound } = settings();
+  let kept = false;
+  try {
+    const transcript = await Recorder.transcribe({
+      path,
+      languages: ready().includes(language) ? [language] : ready(),
+      vocabulary: vocabulary(),
+      keepFor: keepSound ? note.id : null,
+    });
+    if (transcript?.segments.length) {
+      const { segments, seconds, language } = transcript;
+      updateNote(note.id, { segments, seconds, language });
+      kept = true;
+    } else if (transcript) {
+      notify(`No speech was heard in “${file}”.`);
+    } else {
+      // Cancelled: the files after it too.
+      queue.length = 0;
+    }
+  } catch (error) {
+    notify(`“${file}”: ${error instanceof Error ? error.message : error}`);
+  } finally {
+    session.set(null);
+    const after = noteById(note.id);
+    // What the user wrote meanwhile stays.
+    if (!kept && after && !after.body.trim()) removeNote(note.id);
+  }
+}

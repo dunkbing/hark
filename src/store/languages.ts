@@ -23,8 +23,9 @@ export const languageName = (code: string) => byCode.get(code)?.name ?? code;
 const state = signal<() => ModelsState>(() => ({ installed: [], downloads: [] }));
 
 export async function loadModels() {
-  const live = await Models.state();
-  state.set(live);
+  const live: (() => ModelsState) | ModelsState = await Models.state();
+  // A test's stand-in is a plain value.
+  state.set(typeof live === "function" ? live : () => live);
 }
 
 const installed = (model: string) => state()().installed.includes(model);

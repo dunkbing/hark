@@ -41,6 +41,7 @@ export function NothingOpen() {
           {shortcutMode() === "hold" || shortcutMode() === "press"
             ? `Or press ${keymap.label(settings().shortcut)} in any app, and Hark types what you say there.`
             : "Your words become a note as you say them."}
+          {" You can also drop an audio or video file here."}
         </Text>
       </View>
       <RecordBar />

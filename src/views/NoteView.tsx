@@ -2,11 +2,11 @@ import { computed, effect, linkedSignal, List, Text, untracked, View } from "nsh
 import { Button as Base, Input, TitleBar } from "nsh/base";
 import { FileDialog } from "nsh/desktop";
 import { writeFile } from "fs/promises";
-import { Insert, type Note, type Segment } from "dictation";
+import { Insert, Notes, type Note, type Segment } from "dictation";
 import { languageName } from "../store/languages";
 import { clock, hasOthers, markdown, noteById, removeNote, select, titleOf, transcriptText, updateNote } from "../store/notes";
 import { playFrom, playingNote, position } from "../store/player";
-import { openSegments, phase, recordingNote, settledSegments } from "../store/recorder";
+import { fileName, openSegments, phase, recordingNote, settledSegments } from "../store/recorder";
 import { change, settings } from "../store/settings";
 import { IconButton } from "../ui/button";
 import { flash } from "../ui/fields";
@@ -230,20 +230,26 @@ function Silent(props: { live: boolean }) {
         {props.live
           ? phase() === "finishing"
             ? "Finishing the text…"
-            : "Listening. What is said appears here as you go."
-          : "Nothing recorded yet. Press Record and talk, or choose “Mic + computer audio” to get both sides of a call. Everything is recognized on this computer."}
+            : fileName()
+              ? "Reading the file. The text appears here as it is recognized."
+              : "Listening. What is said appears here as you go."
+          : "Nothing recorded yet. Press Record and talk, or choose “Mic + computer audio” to get both sides of a call. You can also drop an audio or video file here. Everything is recognized on this computer."}
       </Text>
     </View>
   );
 }
 
-async function exportNote(note: Note) {
-  const path = await FileDialog.saveFile({
-    title: "Export note",
-    fileName: `${titleOf(note).replace(/[/\\:*?"<>|…]+/g, " ").trim()}.md`,
-    filters: [{ name: "Markdown", extensions: ["md"] }],
+const FORMATS = { md: "Markdown", pdf: "PDF" };
+
+async function exportNote(note: Note, format: keyof typeof FORMATS) {
+  const chosen = await FileDialog.saveFile({
+    title: `Export as ${FORMATS[format]}`,
+    fileName: `${titleOf(note).replace(/[/\\:*?"<>|…]+/g, " ").trim()}.${format}`,
+    filters: [{ name: FORMATS[format], extensions: [format] }],
   });
-  if (path) await writeFile(path, markdown(note));
+  if (!chosen) return;
+  if (format === "md") await writeFile(chosen, markdown(note));
+  else await Notes.writePdf(chosen, titleOf(note), markdown(note), note.language);
 }
 
 function NoteMenu(props: { note: Note }) {
@@ -265,14 +271,15 @@ function NoteMenu(props: { note: Note }) {
         }
       >
         <MenuItem icon="copy" label="Copy as Markdown" onSelect={() => copy(markdown(props.note))} />
-        <MenuItem icon="fileDown" label="Export as Markdown…" onSelect={() => void exportNote(props.note).catch(notify)} />
+        <MenuItem icon="fileDown" label="Export as Markdown…" onSelect={() => void exportNote(props.note, "md").catch(notify)} />
+        <MenuItem icon="fileText" label="Export as PDF…" onSelect={() => void exportNote(props.note, "pdf").catch(notify)} />
         <MenuItem
           icon="trash"
           danger
           label="Delete note"
           onSelect={() =>
             recordingNote() === props.note.id
-              ? notify("Stop the recording before deleting its note.")
+              ? notify(fileName() ? "Cancel the transcription before deleting its note." : "Stop the recording before deleting its note.")
               : confirm({
                   title: "Delete this note?",
                   message: `“${titleOf(props.note)}” with its transcript and answers will be gone for good.`,

@@ -1,11 +1,11 @@
 import { effect, signal, Text, View } from "nsh";
 import { Button as Base, Slider } from "nsh/base";
 import { languageName, ready } from "../store/languages";
-import { busy, discard, elapsed, loudness, phase, record, stop } from "../store/recorder";
+import { busy, discard, elapsed, fileName, loudness, phase, progress, record, stop } from "../store/recorder";
 import { closePlayer, isRunning, playingNote, playOrPause, position, seek } from "../store/player";
 import { change, settings } from "../store/settings";
 import { clock, noteById } from "../store/notes";
-import { IconButton } from "../ui/button";
+import { Button, IconButton } from "../ui/button";
 import { Select } from "../ui/fields";
 import { Icon } from "../ui/icon";
 import { wide } from "./route";
@@ -16,7 +16,7 @@ export function RecordBar(props: { noteId?: string; resumes?: boolean }) {
   return (
     <View class="h-16 flex-row items-center border-t border-border bg-background px-4">
       <If when={busy()} else={playing() ? <Player /> : <Start noteId={props.noteId} resumes={props.resumes} />}>
-        <Running />
+        {fileName() ? <Reading /> : <Running />}
       </If>
     </View>
   );
@@ -77,6 +77,33 @@ function Running() {
         <Wave />
       </If>
       <IconButton icon="trash" label="Discard recording" onPress={discard} disabled={!recording()} />
+    </View>
+  );
+}
+
+function Reading() {
+  const done = () => progress();
+  return (
+    <View class="flex-1 flex-row items-center gap-4">
+      <View class="min-w-0 flex-1 gap-1.5">
+        <View class="flex-row items-center justify-between gap-3">
+          <Text class="min-w-0 flex-1 text-[13px] text-muted-foreground" style={{ numberOfLines: 1 }}>{`Transcribing ${fileName()}`}</Text>
+          <If when={done() !== null}>
+            <Text class="text-[13px] font-medium tabular-nums text-foreground">{`${Math.floor((done() ?? 0) * 100)}%`}</Text>
+          </If>
+        </View>
+        <If when={done() !== null}>
+          <View
+            role="progressbar"
+            accessibilityLabel="Transcribed"
+            accessibilityValue={{ min: 0, max: 100, now: Math.floor((done() ?? 0) * 100) }}
+            class="h-1 overflow-hidden rounded-full bg-muted"
+          >
+            <View class="h-1 rounded-full bg-primary" style={{ width: `${(done() ?? 0) * 100}%` }} />
+          </View>
+        </If>
+      </View>
+      <Button label="Cancel" onPress={discard} />
     </View>
   );
 }

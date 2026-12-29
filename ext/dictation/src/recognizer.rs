@@ -2,7 +2,8 @@
 //! microphone and, in a call, by what the computer plays.
 
 use std::{
-    path::PathBuf,
+    panic::{AssertUnwindSafe, catch_unwind},
+    path::{Path, PathBuf},
     sync::{
         Arc, LazyLock,
         atomic::{AtomicU8, Ordering},
@@ -11,9 +12,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-use tinyasr::{Event, Models, SAMPLE_RATE, Session, Word, lid};
+use tinyasr::{DEFAULT_BEAM, Event, Models, SAMPLE_RATE, Session, Transcription, Word, lid};
 
 use crate::{
+    media::Media,
     mic::{Capture, Input, Mic, NO_MICROPHONE},
     models::{CATALOG, LANGUAGE_ID, PARAGRAPHS, Store, VAD},
     resample::Resampler,
@@ -30,6 +32,8 @@ const DETECT_SPEECH: usize = 5 * SAMPLE_RATE as usize / 2;
 const DETECT_AT_MOST: usize = 60 * SAMPLE_RATE as usize;
 /// An input that sent nothing for this long has nothing to send.
 const QUIET: Duration = Duration::from_millis(700);
+/// How often a file's transcription reports what it has.
+const REPORT: Duration = Duration::from_millis(500);
 
 /// Silence of this long starts a new segment.
 const PAUSE: f32 = 1.6;
@@ -43,11 +47,20 @@ pub enum Speaker {
     Others,
 }
 
+/// Where the sound comes from.
+#[derive(Clone)]
+pub enum Source {
+    /// Heard now, until the user stops.
+    Inputs(Vec<(Speaker, Input)>),
+    /// An audio or video file.
+    File(PathBuf),
+}
+
 /// What to recognize, and how.
 #[derive(Clone)]
 pub struct Request {
     pub store: Store,
-    pub inputs: Vec<(Speaker, Input)>,
+    pub source: Source,
     /// The languages it may be: one, or several to detect among.
     pub languages: Vec<String>,
     /// Words to listen for.
@@ -76,6 +89,8 @@ pub enum Update {
     Settled(Vec<Segment>),
     /// The newest words, which may still change.
     Open(Vec<Segment>),
+    /// How much of a file is done, 0 to 1, where it says how long it is.
+    Progress(Option<f32>),
     /// The inputs are closed and the text is being settled.
     Finishing,
     Done(Result<Option<Transcript>, String>),
@@ -139,8 +154,7 @@ fn work(jobs: &Receiver<Job>) {
     loop {
         match jobs.recv_timeout(KEEP_LOADED) {
             Ok((request, control, mut report)) => {
-                let result = dictate(&request, &control, &mut loaded, &mut report);
-                report(Update::Done(result));
+                run(&request, &control, &mut loaded, &mut report);
             }
             Err(RecvTimeoutError::Timeout) => {
                 loaded = Loaded::default();
@@ -148,12 +162,23 @@ fn work(jobs: &Receiver<Job>) {
                 let Ok((request, control, mut report)) = jobs.recv() else {
                     return;
                 };
-                let result = dictate(&request, &control, &mut loaded, &mut report);
-                report(Update::Done(result));
+                run(&request, &control, &mut loaded, &mut report);
             }
             Err(RecvTimeoutError::Disconnected) => return,
         }
     }
+}
+
+fn run(request: &Request, control: &Control, loaded: &mut Loaded, report: &mut Report) {
+    let result = match &request.source {
+        Source::Inputs(inputs) => dictate(request, inputs, control, loaded, report),
+        // A damaged file may break its decoder, which must not end this thread.
+        Source::File(path) => catch_unwind(AssertUnwindSafe(|| {
+            transcribe(request, path, control, loaded, report)
+        }))
+        .unwrap_or_else(|_| Err("The file is damaged.".into())),
+    };
+    report(Update::Done(result));
 }
 
 /// The models of the last dictation, ready for the next.
@@ -207,9 +232,121 @@ fn speech(detector: &lid::Model, audio: &[f32]) -> usize {
         .sum()
 }
 
+/// Which of `languages` is spoken: the first, the user's own order, when that
+/// is unclear.
+fn detect(detector: &lid::Model, audio: &[f32], languages: &[String]) -> String {
+    let names: Vec<&str> = languages.iter().map(String::as_str).collect();
+    detector
+        .detect(audio, &names)
+        .map_or_else(|| languages[0].clone(), |(code, _)| code)
+}
+
+/// Recognizes a whole file, as fast as the machine allows. `None` when
+/// cancelled.
+fn transcribe(
+    request: &Request,
+    path: &Path,
+    control: &Control,
+    loaded: &mut Loaded,
+    report: &mut Report,
+) -> Result<Option<Transcript>, String> {
+    let mut media = Media::open(path)?;
+    let total = media.seconds;
+    report(Update::Progress(total.map(|_| 0.0)));
+    let mut wave = match &request.keep {
+        Some((path, at)) => Some(
+            Wave::open(path, *at, 1).map_err(|e| format!("The sound could not be kept: {e}"))?,
+        ),
+        None => None,
+    };
+
+    // The file's start, read to hear which language it is.
+    let mut heard = Vec::new();
+    let language = match &request.languages[..] {
+        [] => return Err("Choose a language first.".into()),
+        [one] => one.clone(),
+        several => {
+            let detector = loaded.detector(&request.store)?;
+            while heard.len() < DETECT_AT_MOST && speech(detector, &heard) < DETECT_SPEECH {
+                if control.get() == CANCEL {
+                    return Ok(None);
+                }
+                // Every step hears all of it again: larger steps, fewer times.
+                let from = heard.len();
+                while heard.len() < from + 5 * SAMPLE_RATE as usize {
+                    let Some(samples) = media.next()? else { break };
+                    heard.extend(samples);
+                }
+                if heard.len() == from {
+                    break;
+                }
+            }
+            detect(detector, &heard, several)
+        }
+    };
+    report(Update::Language(language.clone()));
+
+    let models = loaded.asr(&request.store, &language)?;
+    let vocabulary: Vec<&str> = request.vocabulary.iter().map(String::as_str).collect();
+    let mut recognition = Transcription::new(models, &language, DEFAULT_BEAM)?;
+    recognition.set_context_phrases(&vocabulary, 0.0);
+
+    let (mut words, mut samples) = (Vec::new(), 0);
+    let mut reported = Instant::now();
+    let mut next = (!heard.is_empty()).then_some(heard);
+    loop {
+        let step = match next.take() {
+            Some(heard) => Some(heard),
+            None => media.next()?,
+        };
+        let last = step.is_none();
+        if let Some(step) = step {
+            samples += step.len();
+            if let Some(open) = &mut wave
+                && let Err(e) = open.push(0, &step)
+            {
+                log::error!("the sound is no longer kept: {e}");
+                wave = None;
+            }
+            recognition.push(&step);
+        } else {
+            recognition.finish();
+        }
+        while control.get() != CANCEL
+            && let Some(piece) = recognition.next()
+        {
+            words.extend(piece);
+            if reported.elapsed() >= REPORT {
+                reported = Instant::now();
+                report(Update::Settled(split(Speaker::Me, &words)));
+                let done = f64::from(recognition.position());
+                report(Update::Progress(total.map(|t| (done / t).min(1.0) as f32)));
+            }
+        }
+        if control.get() == CANCEL {
+            return Ok(None);
+        }
+        if last {
+            break;
+        }
+    }
+    if let Some(wave) = wave {
+        wave.finish()
+            .unwrap_or_else(|e| log::error!("the sound was not kept whole: {e}"));
+    }
+    Ok(Some(Transcript {
+        segments: split(Speaker::Me, &words),
+        text: write(&words).trim().to_owned(),
+        language,
+        seconds: samples as f64 / f64::from(SAMPLE_RATE),
+        interrupted: false,
+    }))
+}
+
 /// `None` when cancelled.
 fn dictate(
     request: &Request,
+    inputs: &[(Speaker, Input)],
     control: &Control,
     loaded: &mut Loaded,
     report: &mut Report,
@@ -217,18 +354,17 @@ fn dictate(
     // The inputs first: what is said while a model loads waits in their
     // channels.
     let mut tracks = Vec::new();
-    for (speaker, input) in &request.inputs {
+    for (speaker, input) in inputs {
         let mic = match Mic::open(input) {
             // A desktop without one can still write down a call it plays.
-            Err(e) if e == NO_MICROPHONE && request.inputs.len() > 1 => continue,
+            Err(e) if e == NO_MICROPHONE && inputs.len() > 1 => continue,
             mic => mic?,
         };
         tracks.push(Track {
             index: tracks.len(),
             speaker: *speaker,
             audio: Audio::new(mic),
-            words: Vec::new(),
-            open: Vec::new(),
+            said: Said::default(),
         });
     }
     report(Update::Recording);
@@ -269,11 +405,7 @@ fn dictate(
             if control.get() == CANCEL {
                 return Ok(None);
             }
-            let names: Vec<&str> = several.iter().map(String::as_str).collect();
-            // The first when unclear: the user's own order.
-            detector
-                .detect(&heard[most.1], &names)
-                .map_or_else(|| several[0].clone(), |(code, _)| code)
+            detect(detector, &heard[most.1], several)
         }
     };
     report(Update::Language(language.clone()));
@@ -289,7 +421,7 @@ fn dictate(
         };
         let mut session = Session::new(models, &language, options)?;
         session.set_context_phrases(&words, 0.0);
-        track.apply(session.push(&heard));
+        track.said.apply(session.push(&heard));
         sessions.push(session);
     }
 
@@ -299,7 +431,7 @@ fn dictate(
         let (mut settled, mut open) = (false, false);
         for (track, session) in tracks.iter_mut().zip(&mut sessions) {
             if let Some(samples) = track.next(control, &mut meter, &mut wave)? {
-                let changed = track.apply(session.push(&samples));
+                let changed = track.said.apply(session.push(&samples));
                 settled |= changed.settled;
                 open |= changed.open;
                 more = true;
@@ -307,10 +439,10 @@ fn dictate(
         }
         meter.report(report);
         if settled {
-            report(Update::Settled(segments(&tracks, |t| &t.words)));
+            report(Update::Settled(segments(&tracks, |t| &t.said.words)));
         }
         if settled || open {
-            report(Update::Open(segments(&tracks, |t| &t.open)));
+            report(Update::Open(segments(&tracks, |t| &t.said.open)));
         }
     }
     if control.get() == CANCEL {
@@ -327,12 +459,12 @@ fn dictate(
     }
     report(Update::Finishing);
     for (track, session) in tracks.iter_mut().zip(&mut sessions) {
-        track.apply(session.finish());
+        track.said.apply(session.finish());
     }
-    let segments = segments(&tracks, |t| &t.words);
+    let segments = segments(&tracks, |t| &t.said.words);
     let text = match &tracks[..] {
         // As the recognizer laid it out in paragraphs.
-        [one] => write(&one.words).trim().to_owned(),
+        [one] => write(&one.said.words).trim().to_owned(),
         _ => segments
             .iter()
             .map(|s| s.text.as_str())
@@ -353,6 +485,12 @@ struct Track {
     index: usize,
     speaker: Speaker,
     audio: Audio,
+    said: Said,
+}
+
+/// What a session recognized: settled words, and the newest, still open.
+#[derive(Default)]
+struct Said {
     words: Vec<Word>,
     open: Vec<Word>,
 }
@@ -380,7 +518,9 @@ impl Track {
         }
         Ok(samples)
     }
+}
 
+impl Said {
     fn apply(&mut self, events: Vec<Event>) -> Changed {
         let mut changed = Changed::default();
         for event in events {
@@ -699,10 +839,10 @@ mod tests {
         let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("set {name}"));
         let request = Request {
             store: Store::new(var("HARK_DATA").as_ref()),
-            inputs: vec![
+            source: Source::Inputs(vec![
                 (Speaker::Me, Input::Microphone(None)),
                 (Speaker::Others, Input::Computer),
-            ],
+            ]),
             languages: var("HARK_LANGUAGES")
                 .split(',')
                 .map(str::to_owned)
@@ -738,9 +878,51 @@ mod tests {
                             .any(|s| s.speaker == Speaker::Others)
                     );
                 }
-                Update::Settled(_) | Update::Open(_) => {}
+                Update::Settled(_) | Update::Open(_) | Update::Progress(_) => {}
             }
         }
         assert!(loudest > 0.3, "{loudest}");
+    }
+
+    /// Needs the models in `$HARK_DATA/models` and speech in `$HARK_FILE`;
+    /// `$HARK_LANGUAGES` are the candidates.
+    #[test]
+    #[ignore = "needs models and a file"]
+    fn transcribes_a_file() {
+        let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("set {name}"));
+        let request = Request {
+            store: Store::new(var("HARK_DATA").as_ref()),
+            source: Source::File(var("HARK_FILE").into()),
+            languages: var("HARK_LANGUAGES")
+                .split(',')
+                .map(str::to_owned)
+                .collect(),
+            vocabulary: Vec::new(),
+            keep: Some((Path::new(&var("HARK_DATA")).join("test.wav"), 0.0)),
+        };
+        let (send, updates) = channel();
+        let from = Instant::now();
+        start(request, Control::default(), move |u| drop(send.send(u)));
+        let mut progress = 0.0;
+        for update in updates {
+            match update {
+                Update::Progress(Some(now)) => {
+                    assert!(now >= progress, "{now} after {progress}");
+                    progress = now;
+                }
+                Update::Language(code) => println!("language {code}"),
+                Update::Done(result) => {
+                    let t = result.unwrap().unwrap();
+                    println!(
+                        "{:.1} s of sound in {:.1?}, {progress}",
+                        t.seconds,
+                        from.elapsed()
+                    );
+                    t.segments.iter().for_each(|s| println!("{s:?}"));
+                    assert!(!t.segments.is_empty());
+                }
+                _ => {}
+            }
+        }
     }
 }

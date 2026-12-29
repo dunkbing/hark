@@ -21,6 +21,7 @@
     },
     "entitlements": { "com.apple.security.device.audio-input": true }
   },
+  "updater": { "github": "dunkbing/hark" },
   "dependencies": { "dictation": { "path": "ext/dictation" } },
   "store": {
     "locales": {
@@ -32,7 +33,7 @@
       }
     },
     "linux": {
-      "license": "GPL-3.0-or-later",
+      "license": "LicenseRef-PolyForm-Strict-1.0.0",
       "developer": "binh.buidang",
       "categories": ["Office", "AudioVideo"],
       "screenshots": ["https://raw.githubusercontent.com/dunkbing/hark/main/docs/light.png"]

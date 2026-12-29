@@ -7,7 +7,7 @@ import { findAgents } from "./src/store/agents";
 import { loadModels, ready } from "./src/store/languages";
 import { loadLicense } from "./src/store/license";
 import { createNote, flushNotes, loadNotes, notes, selected } from "./src/store/notes";
-import { busy, discard, loadRecorder, record, stop, toggle } from "./src/store/recorder";
+import { busy, chooseFiles, discard, dropFiles, fileName, loadRecorder, stop, toggle } from "./src/store/recorder";
 import { change, loadSettings, settings } from "./src/store/settings";
 import { followShortcut } from "./src/store/shortcut";
 import { followAccent } from "./src/ui/accent";
@@ -45,10 +45,13 @@ function App() {
   cleanup(Application.on("secondInstance", ({ args }) => void (command(args) || win.focus())));
 
   const newNote = () => ready().length && open(createNote().id);
-  const startOrStop = () => (busy() ? stop() : void record());
+  const startOrStop = () => toggle(false);
+  const chooseSome = () => void chooseFiles().then(() => win.focus(), notify);
+  const recording = () => busy() && !fileName();
   keymap.bind({
     "mod+n": newNote,
     "mod+r": startOrStop,
+    "mod+o": chooseSome,
     "mod+,": () => inSettings.set(!inSettings()),
   });
 
@@ -75,7 +78,8 @@ function App() {
           label: "File",
           submenu: [
             { label: "New Note", shortcut: "mod+n", disabled: !ready().length, onSelect: () => (newNote(), win.focus()) },
-            { label: busy() ? "Stop Recording" : "Record", shortcut: "mod+r", onSelect: startOrStop },
+            { label: recording() ? "Stop Recording" : "Record", shortcut: "mod+r", onSelect: startOrStop },
+            { label: "Transcribe Files…", shortcut: "mod+o", onSelect: chooseSome },
           ],
         },
         {
@@ -92,9 +96,10 @@ function App() {
   }
 
   // A running recording is settled before the app quits, and notes are written.
+  // A file is dropped instead: it can be transcribed again.
   const quitting = signal(false);
   const quit = () => {
-    stop();
+    (fileName() ? discard : stop)();
     quitting.set(true);
     // One that cannot end, as while macOS asks for a permission, must not hold it.
     setTimeout(() => Application.quit(), 10_000);
@@ -107,11 +112,11 @@ function App() {
 
   effect(() => {
     Tray.set({
-      icon: busy() ? trayRecording : tray,
-      tooltip: busy() ? "Hark is recording" : "Hark",
+      icon: recording() ? trayRecording : tray,
+      tooltip: recording() ? "Hark is recording" : "Hark",
       onClick: () => win.focus(),
       menu: [
-        { label: busy() ? "Stop Recording" : "Record", onSelect: startOrStop },
+        { label: recording() ? "Stop Recording" : "Record", onSelect: startOrStop },
         { label: "Open Hark", onSelect: () => win.focus() },
         { type: "separator" },
         { label: "Quit", onSelect: quit },
@@ -131,7 +136,7 @@ function App() {
   });
   const list = () => page() !== "loading" && page() !== "welcome" && (wide() ? settings().showList : page() === "none");
   return (
-    <View class="flex-1 flex-row bg-background">
+    <View class="flex-1 flex-row bg-background" onFileDrop={({ uris }) => void dropFiles(uris).catch(notify)}>
       <If when={list()}>
         <Sidebar fill={!wide()} />
       </If>

@@ -4,9 +4,10 @@ import type { Note } from "dictation";
 import { clock, notes, select, selected, createNote, titleOf } from "../store/notes";
 import { change, settings } from "../store/settings";
 import { access, daysLeft } from "../store/license";
-import { recordingNote } from "../store/recorder";
+import { chooseFiles, fileName, recordingNote } from "../store/recorder";
 import { Button, IconButton } from "../ui/button";
 import { SearchField } from "../ui/fields";
+import { notify } from "../ui/overlays";
 import { days } from "./LicenseSettings";
 import { RecordBar } from "./RecordBar";
 import { inSettings, wide } from "./route";
@@ -57,6 +58,7 @@ export function Sidebar(props: { fill?: boolean }) {
           <Text role="header" class="text-sm font-semibold text-sidebar-foreground">Hark</Text>
           <View class="flex-row">
             <IconButton icon="settings" label="Settings" onPress={() => inSettings.set(true)} />
+            <IconButton icon="fileUp" label="Transcribe a file" onPress={() => void chooseFiles().catch(notify)} />
             <IconButton icon="plus" label="New note" onPress={() => open(createNote().id)} />
             <If when={!props.fill}>
               <IconButton icon="panelLeft" label="Hide sidebar" onPress={() => change({ showList: false })} />
@@ -140,10 +142,10 @@ function NoteRow(props: { note: () => Note }) {
       <Text class="text-[13px] font-medium text-sidebar-foreground" style={{ numberOfLines: 1 }}>{titleOf(props.note())}</Text>
       <View class="flex-row items-center gap-1.5">
         <If when={recording()}>
-          <View class="size-2 rounded-full bg-record" />
+          <View class={`size-2 rounded-full ${fileName() ? "bg-primary" : "bg-record"}`} />
         </If>
-        <Text class={`text-xs tabular-nums ${recording() ? "text-record" : "text-muted-foreground"}`}>
-          {recording() ? "Recording" : meta()}
+        <Text class={`text-xs tabular-nums ${recording() && !fileName() ? "text-record" : "text-muted-foreground"}`}>
+          {recording() ? (fileName() ? "Transcribing" : "Recording") : meta()}
         </Text>
       </View>
     </Base>

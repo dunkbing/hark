@@ -5,9 +5,11 @@
 mod agents;
 mod hotkey;
 mod insert;
+mod media;
 mod mic;
 mod models;
 mod notes;
+mod pdf;
 mod recognizer;
 mod resample;
 #[cfg(target_os = "macos")]
@@ -24,7 +26,7 @@ use tokio::sync::mpsc::unbounded_channel;
 
 use mic::Input;
 use models::{CATALOG, Store};
-use recognizer::{Control, Request, Speaker, Update};
+use recognizer::{Control, Request, Source, Speaker, Update};
 
 /// What the nshm exports to TSX.
 #[native_module("dictation")]
@@ -51,6 +53,8 @@ pub enum Phase {
     Recording,
     /// The microphone is off; the last words are being settled.
     Finishing,
+    /// A file is being transcribed.
+    Reading,
 }
 
 /// Something one speaker said, uninterrupted.
@@ -88,6 +92,8 @@ pub struct RecordingState {
     pub open: Vec<Segment>,
     /// The language's code, once known.
     pub language: Option<String>,
+    /// How much of a file is done, from 0 to 1; `null` when that is not known.
+    pub progress: Option<f64>,
 }
 
 /// What to record.
@@ -105,6 +111,19 @@ pub struct RecordingOptions {
     pub keep_for: Option<String>,
     /// How many seconds into that note's sound the recording goes on.
     pub offset: f64,
+}
+
+/// An audio or video file to transcribe.
+#[derive(Debug, Clone, Default, PartialEq, JsObject)]
+pub struct FileOptions {
+    /// Its path.
+    pub path: String,
+    /// The languages it may be: one, or several to detect among.
+    pub languages: Vec<String>,
+    /// Names and terms to listen for.
+    pub vocabulary: Vec<String>,
+    /// The note the sound is kept with; not kept without it.
+    pub keep_for: Option<String>,
 }
 
 /// A finished recording.
@@ -146,6 +165,52 @@ fn store() -> Result<Store, String> {
     Ok(Store::new(&directory()?))
 }
 
+/// Runs a request to its end, showing how it goes in `RecordingState`.
+async fn run(request: Request, first: Phase) -> Result<Option<Transcript>, String> {
+    let control = Control::default();
+    {
+        let mut current = CURRENT.lock().unwrap();
+        if current.is_some() {
+            return Err("A recording is already running.".into());
+        }
+        *current = Some(control.clone());
+    }
+    let state = global::<RecordingState>();
+    let level = global::<Level>();
+    state.set(RecordingState {
+        phase: first,
+        ..Default::default()
+    });
+    let (send, mut updates) = unbounded_channel();
+    recognizer::start(request, control, move |update| {
+        let _ = send.send(update);
+    });
+    let segments = |all: Vec<recognizer::Segment>| all.into_iter().map(Segment::from).collect();
+    let mut result = Err("The recognizer stopped.".to_owned());
+    while let Some(update) = updates.recv().await {
+        match update {
+            Update::Recording => state.update(|s| s.phase = Phase::Recording),
+            Update::Language(code) => state.update(|s| s.language = Some(code)),
+            Update::Level(value) => level.set(Level(f64::from(value))),
+            Update::Settled(all) => state.update(|s| s.settled = segments(all)),
+            Update::Open(all) => state.update(|s| s.open = segments(all)),
+            Update::Progress(done) => state.update(|s| s.progress = done.map(f64::from)),
+            Update::Finishing => state.update(|s| s.phase = Phase::Finishing),
+            Update::Done(done) => result = done,
+        }
+    }
+    *CURRENT.lock().unwrap() = None;
+    level.set(Level(0.0));
+    state.set(RecordingState::default());
+    Ok(result?.map(|t| Transcript {
+        segments: segments(t.segments),
+        text: t.text,
+        language: t.language,
+        seconds: t.seconds,
+        interrupted: t.interrupted,
+    }))
+}
+
 /// Speech to text, on this device.
 #[module]
 pub struct Recorder;
@@ -177,51 +242,28 @@ impl Recorder {
         let request = Request {
             keep,
             store: store()?,
-            inputs,
+            source: Source::Inputs(inputs),
             languages: options.languages,
             vocabulary: options.vocabulary,
         };
-        let control = Control::default();
-        {
-            let mut current = CURRENT.lock().unwrap();
-            if current.is_some() {
-                return Err("A recording is already running.".into());
-            }
-            *current = Some(control.clone());
-        }
-        let state = global::<RecordingState>();
-        let level = global::<Level>();
-        state.set(RecordingState {
-            phase: Phase::Starting,
-            ..Default::default()
-        });
-        let (send, mut updates) = unbounded_channel();
-        recognizer::start(request, control, move |update| {
-            let _ = send.send(update);
-        });
-        let segments = |all: Vec<recognizer::Segment>| all.into_iter().map(Segment::from).collect();
-        let mut result = Err("The recognizer stopped.".to_owned());
-        while let Some(update) = updates.recv().await {
-            match update {
-                Update::Recording => state.update(|s| s.phase = Phase::Recording),
-                Update::Language(code) => state.update(|s| s.language = Some(code)),
-                Update::Level(value) => level.set(Level(f64::from(value))),
-                Update::Settled(all) => state.update(|s| s.settled = segments(all)),
-                Update::Open(all) => state.update(|s| s.open = segments(all)),
-                Update::Finishing => state.update(|s| s.phase = Phase::Finishing),
-                Update::Done(done) => result = done,
-            }
-        }
-        *CURRENT.lock().unwrap() = None;
-        level.set(Level(0.0));
-        state.set(RecordingState::default());
-        Ok(result?.map(|t| Transcript {
-            segments: segments(t.segments),
-            text: t.text,
-            language: t.language,
-            seconds: t.seconds,
-            interrupted: t.interrupted,
-        }))
+        run(request, Phase::Starting).await
+    }
+
+    /// Transcribes an audio or video file; resolves with the transcript, or
+    /// `null` when cancelled.
+    pub async fn transcribe(options: FileOptions) -> Result<Option<Transcript>, String> {
+        let keep = match &options.keep_for {
+            Some(id) => Some((notes::Notes::new(&directory()?).sound(id)?, 0.0)),
+            None => None,
+        };
+        let request = Request {
+            keep,
+            store: store()?,
+            source: Source::File(options.path.into()),
+            languages: options.languages,
+            vocabulary: options.vocabulary,
+        };
+        run(request, Phase::Reading).await
     }
 
     /// Ends the recording and settles the text; `start()` then resolves.
@@ -317,6 +359,19 @@ impl Notes {
     pub async fn sound(id: String) -> Result<Option<String>, String> {
         let path = notes::Notes::new(&directory()?).sound(&id)?;
         Ok(path.exists().then(|| path.to_string_lossy().into_owned()))
+    }
+
+    /// Writes a note's Markdown to `path` as a PDF; `language` is the code of
+    /// the language it is in.
+    pub async fn write_pdf(
+        path: String,
+        title: String,
+        markdown: String,
+        language: String,
+    ) -> Result<(), String> {
+        blocking(move || pdf::write(path.as_ref(), &title, &markdown, &language))
+            .await
+            .map_err(|e| e.to_string())?
     }
 
     /// Deletes a note's sound.

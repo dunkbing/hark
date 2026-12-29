@@ -9,6 +9,8 @@ import copy from "../../icons/copy.svg";
 import download from "../../icons/download.svg";
 import ellipsis from "../../icons/ellipsis.svg";
 import fileDown from "../../icons/file-down.svg";
+import fileText from "../../icons/file-text.svg";
+import fileUp from "../../icons/file-up.svg";
 import headphones from "../../icons/headphones.svg";
 import listChecks from "../../icons/list-checks.svg";
 import mail from "../../icons/mail.svg";
@@ -30,7 +32,7 @@ import wand from "../../icons/wand-sparkles.svg";
 import x from "../../icons/x.svg";
 
 const ICONS = {
-  alert, arrowLeft, arrowUp, check, chevronDown, copy, download, ellipsis, fileDown, headphones, listChecks, mail,
+  alert, arrowLeft, arrowUp, check, chevronDown, copy, download, ellipsis, fileDown, fileText, fileUp, headphones, listChecks, mail,
   mic, notebook, panelLeft, panelRight, pause, play, plus, search, settings, sparkles, square, terminal, text, trash, wand, x,
 };
 
@@ -47,6 +49,8 @@ const SYMBOLS: Record<IconName, string> = {
   download: "arrow.down.circle",
   ellipsis: "ellipsis",
   fileDown: "square.and.arrow.up",
+  fileText: "doc.text",
+  fileUp: "waveform.badge.plus",
   headphones: "headphones",
   listChecks: "checklist",
   mail: "envelope",

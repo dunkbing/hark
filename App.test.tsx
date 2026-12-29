@@ -29,6 +29,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
+  const files: string[] = [];
   const app = await open("./App.tsx", {
     platform: more.platform ?? "linux",
     network: more.polar ?? {},
@@ -43,6 +44,16 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
         "Notes.save": async (note) => void saved.push(note as (typeof saved)[number]),
         "Notes.remove": async (id) => void removed.push(id as string),
         "Insert.allowed": async () => false,
+        // English is ready to use, but on a first run.
+        "Models.state": async () => ({ installed: notes.length ? ["en-ru-uk"] : [], downloads: [] }),
+        // A real run is resolved by the engine; the names stand for how it ends.
+        "Recorder.transcribe": async (options) => {
+          const { path } = options as unknown as { path: string };
+          files.push(path);
+          if (path.includes("broken")) throw new Error("The file is damaged.");
+          const segments = path.includes("music") ? [] : [{ mine: true, start: 0, end: 2, text: "Welcome to the show." }];
+          return { segments, text: "", language: "en", seconds: 2, interrupted: false };
+        },
         "Agents.installed": async () => [{ id: "claude", name: "Claude Code" }],
         "Agents.run": async (run) => {
           runs.push(run as unknown as Run);
@@ -51,7 +62,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
       },
     },
   });
-  return { app, saved, removed, runs };
+  return { app, saved, removed, runs, files };
 }
 
 const WIDE = { width: 1200, height: 800 };
@@ -227,4 +238,30 @@ test("corrects a line of the transcript, and removes a cleared one", async () =>
   await app.press("text:My notes");
   await app.wait(600);
   expect(texts()).toEqual(["Let's ship on Monday."]);
+});
+
+test("transcribes dropped files into notes of their own", async () => {
+  const { app, saved, files } = await start(WIDE);
+  await app.waitFor("text:Launch plan");
+  await app.dropFiles("text:Press Record and talk.", ["file:///tmp/My%20show.mp4", "file:///tmp/two.mp3", "file:///tmp/photo.png"]);
+  await app.waitFor("text:two");
+  expect(files).toEqual(["/tmp/My show.mp4", "/tmp/two.mp3"]);
+  expect(app.shows("text:My show")).toBe(true);
+  expect(app.shows("text:Welcome to the show.")).toBe(true);
+  expect(app.shows("text:Hark takes audio and video files only.")).toBe(true);
+  await app.wait(600);
+  expect(saved.map((n) => n.title).sort()).toEqual(["My show", "two"]);
+});
+
+test("a file without speech or that is damaged leaves no note", async () => {
+  const { app, saved } = await start(WIDE);
+  await app.waitFor("text:Launch plan");
+  await app.dropFiles("text:Press Record and talk.", ["file:///tmp/music.mp3"]);
+  await app.waitFor("text:No speech was heard in “music.mp3”.");
+  await app.dropFiles("text:Launch plan", ["file:///tmp/broken.mp4"]);
+  await app.waitFor("text:“broken.mp4”: The file is damaged.");
+  await app.wait(600);
+  expect(app.shows("text:music")).toBe(false);
+  expect(app.shows("text:broken")).toBe(false);
+  expect(saved.length).toBe(0);
 });
