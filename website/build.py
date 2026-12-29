@@ -24,13 +24,14 @@ FAQ = [
  ("Does it work offline?", "Yes. Each language is one download of about 30 to 40 MB. After that, recording and transcription need no internet."),
  ("Which AI agents can I use?", "Claude Code, Codex and Gemini CLI, with the sign-in you already have, or any command that reads text and prints an answer. With a local model, such as one run by Ollama, the summary stays on your computer too."),
  ("Can it transcribe a file I already have?", "Yes. Drop in audio or video: MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV or WebM. Each file becomes a note."),
+ ("Can it transcribe a YouTube video?", "Yes, if you have yt-dlp, a free tool, on your computer. Choose YouTube link under the transcribe button and paste the address. The sound is fetched, turned into a note on your computer, and the fetched file is deleted. Use it for videos you may download."),
  ("Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and Hark listens for them so that it spells them right."),
  ("What does it cost?", "Everything is free for a week from your first recording. A license is one payment of $5.79 for up to 3 computers. Without one, Hark keeps working, but a recording ends after 10 minutes and leaves out the computer's audio. Your notes stay readable and exportable either way."),
  ("What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."),
 ]
 app = {"@context":"https://schema.org","@graph":[
  {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"Hark","url":SITE+"/","description":"A notes app for Mac and Linux that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.","applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/hark-light.png","isAccessibleForFree":False,
-  "featureList":["On-device speech recognition in %d languages"%N,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with optional Vim keys","Shortcuts for everything","Exports Markdown and PDF"],
+  "featureList":["On-device speech recognition in %d languages"%N,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files, and YouTube links with yt-dlp","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with optional Vim keys","Shortcuts for everything","Exports Markdown and PDF"],
   "offers":{"@type":"Offer","price":"5.79","priceCurrency":"USD","description":"One payment for up to 3 computers, after a free week"},
   "author":{"@type":"Person","name":"dunkbing","url":"https://github.com/dunkbing"},"sameAs":["https://github.com/dunkbing/hark"]},
  {"@type":"WebSite","@id":SITE+"/#site","name":"Hark","url":SITE+"/"},
@@ -135,7 +136,7 @@ index = head('Hark: private call transcription and notes for Mac and Linux',
 
   <section class="said" data-at="0:38">
     <h2>Files you already have</h2>
-    <p>Drop in a voice memo, a podcast or a video and get its text. Export any note as Markdown or PDF.</p>
+    <p>Drop in a voice memo, a podcast or a video and get its text. With yt-dlp on your computer, a YouTube link works too. Export any note as Markdown or PDF.</p>
   </section>
 
   <section class="said" data-at="0:42">
@@ -212,6 +213,7 @@ privacy=head('Privacy: what Hark keeps and what leaves your computer','Hark reco
       <li><b>Languages.</b> Speech models are downloaded from their public hosts, GitHub and Hugging Face, when you pick a language.</li>
       <li><b>Your agent.</b> When you ask, the note you chose, or all your notes if you say so, goes to the agent you picked. What happens to it there is covered by that agent's own terms.</li>
       <li><b>Your license.</b> Activating a key, and checking it at most once a day, sends the key and a name for this computer to Polar, which sells Hark. Polar also handles your payment details; Hark never sees them.</li>
+      <li><b>YouTube links.</b> When you paste one, yt-dlp on your computer gets the sound from YouTube, which sees the request as it would a visit.</li>
       <li><b>Updates.</b> On Linux, Hark asks GitHub once a day whether there is a new version.</li>
     </ul>
     <h2>This website</h2>
@@ -235,7 +237,7 @@ D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.js
 - Calls: records the microphone and the computer's audio as two speakers, "Me" and "Others"; no bot joins the meeting
 - Notes: one Markdown document each, with the transcript in it as lines such as `- **[00:18] Others:** Agreed.`; formatted or Markdown editing, optional Vim keys, shortcuts for everything
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there
-- Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM; exports Markdown and PDF
+- Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
 - Price: free for a week, then $5.79 once for up to 3 computers; without a license a recording ends after 10 minutes and leaves out the computer's audio
 - Needs: macOS 14.6 or later on Apple silicon, or Linux x86_64 with GTK 4.14 or later
 - Status: beta, version {V}

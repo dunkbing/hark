@@ -12,7 +12,7 @@ A notes app that listens. Record a thought or a whole call, read it as it is sai
 - **One Markdown note.** What was said and what you write, together. Formatted or source editing, Vim keys, shortcuts for everything.
 - **Your agent.** Claude Code, Codex, Gemini CLI or any command, only when you ask.
 - **Any app.** Press Ctrl+Shift+Space, talk, and the text is pasted where you are.
-- **Files too.** Drop in audio or video. Export Markdown or PDF.
+- **Files and YouTube too.** Drop in audio or video, or paste a link if you have [yt-dlp](https://github.com/yt-dlp/yt-dlp). Export Markdown or PDF.
 
 ## Install
 

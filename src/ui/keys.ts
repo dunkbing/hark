@@ -9,6 +9,7 @@ export const KEYS = {
   record: { keys: "mod+r", title: "Record or stop" },
   play: { keys: "mod+p", title: "Play from the cursor, or pause" },
   files: { keys: "mod+o", title: "Transcribe files" },
+  link: { keys: "mod+shift+o", title: "Transcribe a YouTube link" },
   search: { keys: "mod+f", title: "Search notes" },
   next: { keys: "ctrl+tab", title: "Next note" },
   previous: { keys: "ctrl+shift+tab", title: "Previous note" },

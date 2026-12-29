@@ -1,7 +1,7 @@
 import { effect, signal, Text, View } from "nsh";
 import { Button as Base, Slider } from "nsh/base";
 import { languageName, ready } from "../store/languages";
-import { busy, discard, elapsed, fileName, loudness, phase, progress, record, stop } from "../store/recorder";
+import { busy, discard, elapsed, fileName, isFetching, loudness, phase, progress, record, stop } from "../store/recorder";
 import { closePlayer, isRunning, playingNote, playOrPause, position, seek } from "../store/player";
 import { change, settings } from "../store/settings";
 import { clock, noteById } from "../store/notes";
@@ -91,7 +91,7 @@ function Reading() {
     <View class="flex-1 flex-row items-center gap-4">
       <View class="min-w-0 flex-1 gap-1.5">
         <View class="flex-row items-center justify-between gap-3">
-          <Text class="min-w-0 flex-1 text-[13px] text-muted-foreground" style={{ numberOfLines: 1 }}>{`Transcribing ${fileName()}`}</Text>
+          <Text class="min-w-0 flex-1 text-[13px] text-muted-foreground" style={{ numberOfLines: 1 }}>{`${isFetching() ? "Getting the sound of" : "Transcribing"} ${fileName()}`}</Text>
           <If when={done() !== null}>
             <Text class="text-[13px] font-medium tabular-nums text-foreground">{`${Math.floor((done() ?? 0) * 100)}%`}</Text>
           </If>

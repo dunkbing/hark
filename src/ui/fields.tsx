@@ -3,7 +3,7 @@ import { signal, Text, View } from "nsh";
 import { Input, Select as BaseSelect, Switch as BaseSwitch } from "nsh/base";
 import { Icon, type IconName } from "./icon";
 
-const FIELD =
+export const FIELD =
   "rounded-(--radius) border border-input bg-background text-[13px] text-foreground placeholder:text-muted-foreground transition-colors duration-150 focus:border-ring motion-reduce:transition-none";
 
 export function TextField(props: {

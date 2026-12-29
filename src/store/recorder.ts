@@ -4,7 +4,7 @@ import { basename, extname } from "path";
 import { fileURLToPath } from "url";
 import { computed, effect, Notifications, signal } from "nsh";
 import { FileDialog } from "nsh/desktop";
-import { Insert, Recorder, type RecordingState, type Segment } from "dictation";
+import { Insert, Recorder, type RecordingState, type Segment, Videos } from "dictation";
 import { notify } from "../ui/overlays";
 import { inSettings, openSettings } from "../views/route";
 import { ready } from "./languages";
@@ -32,13 +32,16 @@ const session = signal<Session | null>(null);
 const state = signal<() => RecordingState>(() => ({ phase: "idle", settled: [], open: [], language: null, progress: null }));
 const level = signal<() => number>(() => 0);
 const seconds = signal(0);
+const fetching = signal<number | null>(null);
 
 export const phase = computed(() => state()().phase);
 export const busy = computed(() => session() !== null);
 /** The name of the file being transcribed. */
 export const fileName = () => session()?.file ?? null;
 /** How much of it is done, from 0 to 1, when that is known. */
-export const progress = () => state()().progress;
+export const progress = () => fetching() ?? state()().progress;
+/** Its sound is on its way from the web. */
+export const isFetching = () => fetching() !== null;
 export const elapsed = () => seconds();
 export const loudness = () => level()();
 export const recordingNote = () => session()?.noteId ?? null;
@@ -148,7 +151,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
 }
 
 export const stop = () => Recorder.stop();
-export const discard = () => Recorder.cancel();
+export const discard = () => (isFetching() ? Videos.cancel() : Recorder.cancel());
 
 export function toggle(quick: boolean) {
   if (fileName()) notify("Hark is transcribing a file. Record once it is done.");
@@ -198,9 +201,19 @@ async function transcribeOne(path: string) {
   const file = basename(path);
   const note = createNote();
   updateNote(note.id, { title: basename(path, extname(path)) });
-  session.set({ noteId: note.id, offset: 0, fresh: true, short: false, file });
+  begin(note.id, file);
+  // Cancelled: the files after it too.
+  if (!(await recognize(note.id, path, file))) queue.length = 0;
+}
+
+function begin(noteId: string, file: string) {
+  session.set({ noteId, offset: 0, fresh: true, short: false, file });
   closePlayer();
-  select(note.id);
+  select(noteId);
+}
+
+/** Writes what is said in a file into the note, or removes the note; `false` when cancelled. */
+async function recognize(noteId: string, path: string, file: string, link?: string) {
   const { language, keepSound } = settings();
   let kept = false;
   try {
@@ -208,24 +221,64 @@ async function transcribeOne(path: string) {
       path,
       languages: ready().includes(language) ? [language] : ready(),
       vocabulary: vocabulary(),
-      keepFor: keepSound ? note.id : null,
+      keepFor: keepSound ? noteId : null,
     });
-    if (transcript?.segments.length) {
+    if (!transcript) return false;
+    if (transcript.segments.length) {
       const { segments, seconds, language } = transcript;
-      updateNote(note.id, (n) => ({ body: withSpeech(n.body, segments, 0), seconds, language }));
+      const from = link && `[${link}](${link})`;
+      updateNote(noteId, (n) => ({
+        body: from && !n.body.trim() ? `${from}\n\n${withSpeech("", segments, 0)}` : withSpeech(n.body, segments, 0),
+        seconds,
+        language,
+      }));
       kept = true;
-    } else if (transcript) {
-      notify(`No speech was heard in “${file}”.`);
     } else {
-      // Cancelled: the files after it too.
-      queue.length = 0;
+      notify(`No speech was heard in “${file}”.`);
     }
   } catch (error) {
     notify(`“${file}”: ${error instanceof Error ? error.message : error}`);
   } finally {
-    session.set(null);
-    const after = noteById(note.id);
-    // What the user wrote meanwhile stays.
-    if (!kept && after && !after.body.trim()) removeNote(note.id);
+    finish(noteId, kept);
+  }
+  return true;
+}
+
+function finish(noteId: string, kept: boolean) {
+  session.set(null);
+  const after = noteById(noteId);
+  // What the user wrote meanwhile stays.
+  if (!kept && after && !after.body.trim()) removeNote(noteId);
+}
+
+const canFetch = signal(false);
+/** Whether videos on the web can be transcribed: with the user's own yt-dlp. */
+export const videos = () => canFetch();
+export const findVideos = async () => canFetch.set(await Videos.available());
+
+/** Fetches a video's sound and transcribes it into a note of its own. */
+export async function transcribeVideo(link: string) {
+  if (!ready().length) {
+    openSettings("languages");
+    return notify("Pick the language spoken in the video first.");
+  }
+  if (session()) return notify(fileName() ? "Hark is transcribing already. Try again once it is done." : "Stop the recording before transcribing a video.");
+  const note = createNote();
+  updateNote(note.id, { title: "Video" });
+  begin(note.id, link);
+  fetching.set(0);
+  try {
+    const video = await Videos.fetch(link, (done) => fetching.set(done));
+    fetching.set(null);
+    if (!video) return finish(note.id, false);
+    updateNote(note.id, { title: video.title || "Video" });
+    session.set({ ...session()!, file: video.title || link });
+    await recognize(note.id, video.path, video.title || link, link);
+  } catch (error) {
+    notify(error);
+    finish(note.id, false);
+  } finally {
+    fetching.set(null);
+    void Videos.clear().catch(() => undefined);
   }
 }

@@ -27,7 +27,7 @@ interface Run {
   files: { name: string; text: string }[];
 }
 
-async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; license?: object; polar?: Record<string, object> } = {}) {
+async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; license?: object; polar?: Record<string, object>; ytdlp?: boolean } = {}) {
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
@@ -57,6 +57,13 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
           return { segments, text: "", language: "en", seconds: 2, interrupted: false };
         },
         "Recorder.start": async () => ({ segments: [{ mine: true, start: 0, end: 2, text: "The last word." }], text: "", language: "en", seconds: 2, interrupted: false }),
+        "Videos.available": async () => more.ytdlp ?? false,
+        "Videos.fetch": async (url) => {
+          files.push(url as string);
+          if ((url as string).includes("gone")) throw new Error("yt-dlp could not get this video: Video unavailable.");
+          return (url as string).includes("cancelled") ? null : { path: "/tmp/sound.webm", title: "Me at the zoo" };
+        },
+        "Videos.clear": async () => void files.push("cleared"),
         "Agents.installed": async () => [{ id: "claude", name: "Claude Code" }],
         "Agents.run": async (run) => {
           runs.push(run as unknown as Run);
@@ -366,6 +373,32 @@ test("transcribes dropped files into notes of their own", async () => {
   expect(app.shows("text:Hark takes audio and video files only.")).toBe(true);
   await app.wait(600);
   expect(saved.map((n) => n.title).sort()).toEqual(["My show", "two"]);
+});
+
+test("transcribes a YouTube link where yt-dlp is installed", async () => {
+  const without = await start(WIDE);
+  await without.app.waitFor("text:Launch plan");
+  await without.app.keyboard.press("ctrl+shift+o");
+  expect(without.app.shows("text:Transcribe a YouTube link")).toBe(false);
+
+  const { app, saved, files } = await start(WIDE, undefined, NOTES, { ytdlp: true });
+  await app.waitFor("text:Launch plan");
+  const ask = async (link: string) => {
+    await app.press("label:Transcribe");
+    await app.press("text:YouTube link…");
+    await app.type("label:Link", link);
+    await app.press("role:button[Transcribe]");
+    await app.wait(600);
+  };
+  const link = "https://youtu.be/jNQXAC9IVRw";
+  await ask(link);
+  expect(saved.at(-1)?.title).toBe("Me at the zoo");
+  expect(saved.at(-1)?.body).toBe(`[${link}](${link})\n\n- **[00:00]** Welcome to the show.`);
+  expect(files).toEqual([link, "/tmp/sound.webm", "cleared"]);
+  await ask("https://youtu.be/gone");
+  expect(app.shows("text:yt-dlp could not get this video: Video unavailable.")).toBe(true);
+  await ask("https://youtu.be/cancelled");
+  expect(app.shows("text:Video")).toBe(false);
 });
 
 test("a file without speech or that is damaged leaves no note", async () => {

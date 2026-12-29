@@ -8,13 +8,14 @@ import { findAgents } from "./src/store/agents";
 import { loadModels, ready } from "./src/store/languages";
 import { loadLicense } from "./src/store/license";
 import { createNote, flushNotes, loadNotes, notes, select, selected } from "./src/store/notes";
-import { busy, chooseFiles, discard, dropFiles, fileName, loadRecorder, record, stop, toggle } from "./src/store/recorder";
+import { busy, chooseFiles, discard, dropFiles, fileName, findVideos, loadRecorder, record, stop, toggle, videos } from "./src/store/recorder";
 import { change, loadSettings, settings } from "./src/store/settings";
 import { followShortcut } from "./src/store/shortcut";
 import { followUpdates } from "./src/store/updates";
 import { followAccent } from "./src/ui/accent";
 import { focus, type KeyName, KEYS } from "./src/ui/keys";
 import { Confirm, Notice, notify } from "./src/ui/overlays";
+import { askingLink, LinkDialog } from "./src/views/LinkDialog";
 import { playHere } from "./src/views/NoteEditor";
 import { askToRemove, copyNote, NoteView } from "./src/views/NoteView";
 import { inSettings, openSettings, part, roomy, wide } from "./src/views/route";
@@ -33,7 +34,7 @@ async function start() {
   loaded.set(true);
   followShortcut();
   followUpdates();
-  await findAgents();
+  await Promise.all([findAgents(), findVideos()]);
 }
 
 /** `Hark --toggle` and `Hark --cancel`, for a desktop's own shortcuts. */
@@ -63,6 +64,7 @@ function App() {
     record: () => (busy() || !selected() ? startOrStop() : void record({ noteId: selected()!.id })),
     play: withNote((n) => n.seconds && playHere(n.id)),
     files: chooseSome,
+    link: () => videos() && askingLink.set(true),
     search: () => {
       if (wide()) change({ showList: true });
       else select(null);
@@ -113,6 +115,7 @@ function App() {
             { label: "New Note", shortcut: KEYS.newNote.keys, disabled: !ready().length, onSelect: () => (newNote(), win.focus()) },
             { label: recording() ? "Stop Recording" : "Record", shortcut: KEYS.record.keys, onSelect: does.record },
             { label: "Transcribe Files…", shortcut: KEYS.files.keys, onSelect: chooseSome },
+            ...(videos() ? [{ label: "Transcribe YouTube Link…", shortcut: KEYS.link.keys, onSelect: () => (does.link(), win.focus()) }] : []),
             { type: "separator" },
             { label: "Copy Note", shortcut: KEYS.copy.keys, disabled: !selected(), onSelect: does.copy },
             // Without its shortcut, which a menu would take from text fields.
@@ -194,6 +197,7 @@ function App() {
         <Notice />
       </If>
       <SettingsView />
+      <LinkDialog />
       <Confirm />
     </View>
   );

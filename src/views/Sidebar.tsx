@@ -4,11 +4,13 @@ import type { Note } from "dictation";
 import { clock, notes, select, selected, createNote, titleOf } from "../store/notes";
 import { change, settings } from "../store/settings";
 import { access, daysLeft } from "../store/license";
-import { chooseFiles, fileName, recordingNote } from "../store/recorder";
+import { chooseFiles, fileName, recordingNote, videos } from "../store/recorder";
 import { Button, IconButton } from "../ui/button";
 import { SearchField } from "../ui/fields";
+import { Icon } from "../ui/icon";
 import { focus, focusable } from "../ui/keys";
-import { notify } from "../ui/overlays";
+import { Menu, MenuItem, notify } from "../ui/overlays";
+import { askingLink } from "./LinkDialog";
 import { days } from "./LicenseSettings";
 import { RecordBar } from "./RecordBar";
 import { inSettings, openSettings, wide } from "./route";
@@ -74,7 +76,18 @@ export function Sidebar(props: { fill?: boolean }) {
           <Text role="header" class="text-sm font-semibold text-sidebar-foreground">Hark</Text>
           <View class="flex-row">
             <IconButton icon="settings" label="Settings" keys="settings" onPress={() => openSettings()} />
-            <IconButton icon="fileUp" label="Transcribe a file" keys="files" onPress={() => void chooseFiles().catch(notify)} />
+            <If when={videos()} else={<IconButton icon="fileUp" label="Transcribe a file" keys="files" onPress={() => void chooseFiles().catch(notify)} />}>
+              <Menu
+                trigger={
+                  <View accessibilityLabel="Transcribe" class="size-8 items-center justify-center rounded-(--radius) hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring">
+                    <Icon name="fileUp" class="tint-muted-foreground" />
+                  </View>
+                }
+              >
+                <MenuItem icon="fileUp" label="Audio or video file…" onSelect={() => void chooseFiles().catch(notify)} />
+                <MenuItem icon="play" label="YouTube link…" onSelect={() => askingLink.set(true)} />
+              </Menu>
+            </If>
             <IconButton icon="plus" label="New note" keys="newNote" onPress={() => open(createNote().id)} />
             <If when={!props.fill}>
               <IconButton icon="panelLeft" label="Hide sidebar" keys="list" onPress={() => change({ showList: false })} />

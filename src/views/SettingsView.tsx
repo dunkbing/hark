@@ -3,6 +3,7 @@ import { Dialog, ShortcutInput } from "nsh/base";
 import { Application } from "nsh/desktop";
 import { Recorder } from "dictation";
 import { agent, agents, findAgents } from "../store/agents";
+import { videos } from "../store/recorder";
 import { change, settings } from "../store/settings";
 import { allowed, askToAllow, shortcutMode } from "../store/shortcut";
 import { checkForUpdate, UPDATES, version } from "../store/updates";
@@ -160,7 +161,7 @@ function Shortcuts() {
         </SettingRow>
       </If>
       <View class="mt-3 border-t border-border pt-3">
-        <Each of={Object.values(KEYS)}>
+        <Each of={Object.values(KEYS).filter((k) => k !== KEYS.link || videos())}>
           {(k) => (
             <View class="flex-row items-center justify-between gap-4 py-1">
               <Text class="text-[13px] text-foreground">{k().title}</Text>

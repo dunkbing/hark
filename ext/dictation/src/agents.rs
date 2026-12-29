@@ -72,7 +72,7 @@ pub const KNOWN: [Known; 3] = [
 
 /// Where installers put programs, besides `PATH`: an app started from the
 /// desktop does not get the one the user's shell sets up.
-fn search_path() -> Vec<PathBuf> {
+pub fn search_path() -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::env::var_os("PATH")
         .iter()
         .flat_map(std::env::split_paths)
@@ -114,7 +114,7 @@ fn search_path() -> Vec<PathBuf> {
     dirs
 }
 
-fn find(program: &str) -> Option<PathBuf> {
+pub fn find(program: &str) -> Option<PathBuf> {
     use std::os::unix::fs::PermissionsExt;
     search_path()
         .into_iter()
@@ -163,7 +163,7 @@ impl Drop for Workspace {
 }
 
 /// The process groups of the runs, by the app's id for them.
-static RUNS: LazyLock<Mutex<HashMap<String, i32>>> = LazyLock::new(Default::default);
+pub static RUNS: LazyLock<Mutex<HashMap<String, i32>>> = LazyLock::new(Default::default);
 
 /// Runs an agent (a `KNOWN` id, or `"custom"` with a shell command) on
 /// `prompt` in `dir`, handing over its answer as it grows. `None` when

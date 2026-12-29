@@ -16,6 +16,7 @@ mod resample;
 mod symbol;
 #[cfg(target_os = "macos")]
 mod tap;
+mod video;
 mod wave;
 
 use std::{path::PathBuf, sync::Mutex, time::Duration};
@@ -35,6 +36,7 @@ fn native(registry: &mut Registry) {
         .module::<Recorder>()
         .module::<Notes>()
         .module::<Agents>()
+        .module::<Videos>()
         .module::<Models>()
         .module::<Hotkey>()
         .module::<Insert>()
@@ -477,6 +479,67 @@ impl Agents {
     /// Ends a run.
     pub fn cancel(id: String) {
         agents::cancel(&id);
+    }
+}
+
+/// The sound of a video, on this computer for now.
+#[derive(Debug, Clone, Default, PartialEq, JsObject)]
+pub struct Video {
+    /// Where it is, until `Videos.clear`.
+    pub path: String,
+    /// The video's title.
+    pub title: String,
+}
+
+/// Videos on the web, fetched with the user's own yt-dlp, one at a time.
+#[module]
+pub struct Videos;
+
+#[module]
+impl Videos {
+    /// Whether yt-dlp is installed on this computer.
+    pub async fn available() -> Result<bool, String> {
+        blocking(video::available).await.map_err(|e| e.to_string())
+    }
+
+    /// Fetches a video's sound, telling `onProgress` how much is done, from
+    /// 0 to 1; resolves with it, or `null` when cancelled.
+    pub async fn fetch(
+        url: String,
+        #[args(done)] on_progress: Callback<f64>,
+    ) -> Result<Option<Video>, String> {
+        let dir = directory()?.join("video");
+        let (send, mut progress) = unbounded_channel();
+        let task = blocking(move || {
+            video::fetch(&url, &dir, |done| {
+                let _ = send.send(done);
+            })
+        });
+        while let Some(mut done) = progress.recv().await {
+            while let Ok(newer) = progress.try_recv() {
+                done = newer;
+            }
+            on_progress.post(done);
+            timer(Duration::from_millis(100)).await;
+        }
+        let fetched = task.await.map_err(|e| e.to_string())??;
+        Ok(fetched.map(|f| Video {
+            path: f.path.to_string_lossy().into_owned(),
+            title: f.title,
+        }))
+    }
+
+    /// Ends the fetch under way.
+    pub fn cancel() {
+        video::cancel();
+    }
+
+    /// Deletes what was fetched.
+    pub async fn clear() -> Result<(), String> {
+        let dir = directory()?.join("video");
+        blocking(move || video::clear(&dir))
+            .await
+            .map_err(|e| e.to_string())
     }
 }
 
