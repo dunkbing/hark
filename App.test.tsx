@@ -154,8 +154,9 @@ test("speaks of macOS on macOS, and asks to be allowed to paste", async () => {
   const { app } = await start(WIDE, undefined, NOTES, { platform: "macos" });
   await app.waitFor("text:Launch plan");
   await app.press("label:Settings");
+  await app.press("text:Shortcuts");
   await app.waitFor("text:Allow…");
-  expect(app.shows("text:Hark waits in the menu bar, ready for the shortcut.")).toBe(true);
+  expect(app.shows("text:macOS asks you to allow both, under Accessibility.")).toBe(true);
 });
 
 const LONG_AGO = NOW - 8 * 86_400_000;
@@ -210,8 +211,9 @@ test("hides and shows the panes, and opens settings over the note", async () => 
   await app.waitFor("text:Launch plan");
   await app.press("text:Launch plan");
   await app.press("label:Settings");
-  await app.waitFor("text:Quick capture");
+  await app.waitFor("text:Names and terms");
   expect(app.shows("text:[00:01] Me: Let's ship on Friday.")).toBe(true);
+  await app.press("text:License");
   expect(app.shows("text:Check for updates")).toBe(true);
   await app.press("label:Close settings");
   await app.press("label:Hide sidebar");
@@ -243,6 +245,7 @@ test("is used from the keyboard", async () => {
   await app.keyboard.press("ctrl+alt+s");
   expect(app.shows("label:Search notes")).toBe(false);
   await app.keyboard.press("ctrl+,");
+  await app.press("text:Shortcuts");
   await app.waitFor("text:Switch between formatted text and Markdown");
   // Nothing changes behind the settings.
   await app.keyboard.press("ctrl+alt+s");

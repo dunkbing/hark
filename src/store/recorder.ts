@@ -6,7 +6,7 @@ import { computed, effect, Notifications, signal } from "nsh";
 import { FileDialog } from "nsh/desktop";
 import { Insert, Recorder, type RecordingState, type Segment } from "dictation";
 import { notify } from "../ui/overlays";
-import { inSettings } from "../views/route";
+import { inSettings, openSettings } from "../views/route";
 import { ready } from "./languages";
 import { access, SHORT, startTrial } from "./license";
 import { backUp, createNote, isEmpty, noteById, removeNote, select, updateNote, withSpeech } from "./notes";
@@ -84,7 +84,7 @@ effect(() => {
 export async function record(options: { noteId?: string; quick?: boolean } = {}) {
   if (session()) return;
   if (!ready().length) {
-    inSettings.set(true);
+    openSettings("languages");
     return notify("Pick a language to record in first.");
   }
   inSettings.set(false);
@@ -183,7 +183,7 @@ export function dropFiles(uris: readonly string[]) {
 export async function transcribe(paths: readonly string[]) {
   if (!paths.length) return;
   if (!ready().length) {
-    inSettings.set(true);
+    openSettings("languages");
     return notify("Pick the language spoken in the file first.");
   }
   if (session() && !fileName()) return notify("Stop the recording before transcribing a file.");

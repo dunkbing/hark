@@ -11,7 +11,7 @@ import { focus, focusable } from "../ui/keys";
 import { notify } from "../ui/overlays";
 import { days } from "./LicenseSettings";
 import { RecordBar } from "./RecordBar";
-import { inSettings, wide } from "./route";
+import { inSettings, openSettings, wide } from "./route";
 
 type Row = { kind: "day"; id: string; label: string } | { kind: "note"; id: string; note: Note };
 
@@ -73,7 +73,7 @@ export function Sidebar(props: { fill?: boolean }) {
         <View class="flex-1 flex-row items-center justify-between pl-4 pr-2">
           <Text role="header" class="text-sm font-semibold text-sidebar-foreground">Hark</Text>
           <View class="flex-row">
-            <IconButton icon="settings" label="Settings" keys="settings" onPress={() => inSettings.set(true)} />
+            <IconButton icon="settings" label="Settings" keys="settings" onPress={() => openSettings()} />
             <IconButton icon="fileUp" label="Transcribe a file" keys="files" onPress={() => void chooseFiles().catch(notify)} />
             <IconButton icon="plus" label="New note" keys="newNote" onPress={() => open(createNote().id)} />
             <If when={!props.fill}>
@@ -120,7 +120,7 @@ export function Sidebar(props: { fill?: boolean }) {
           <Button
             variant="ghost"
             label={access() === "ended" ? "Trial over. Get a license" : `${days(daysLeft())} left to try Hark`}
-            onPress={() => inSettings.set(true)}
+            onPress={() => openSettings("license")}
           />
         </View>
       </If>

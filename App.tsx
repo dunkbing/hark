@@ -17,7 +17,7 @@ import { focus, type KeyName, KEYS } from "./src/ui/keys";
 import { Confirm, Notice, notify } from "./src/ui/overlays";
 import { playHere } from "./src/views/NoteEditor";
 import { askToRemove, copyNote, NoteView } from "./src/views/NoteView";
-import { inSettings, part, roomy, wide } from "./src/views/route";
+import { inSettings, openSettings, part, roomy, wide } from "./src/views/route";
 import { SettingsView } from "./src/views/SettingsView";
 import { open, Sidebar, step } from "./src/views/Sidebar";
 import { NothingOpen, Welcome } from "./src/views/Welcome";
@@ -80,7 +80,7 @@ function App() {
     remove: withNote(askToRemove),
     list: () => change({ showList: !settings().showList }),
     agent: () => change({ showAgent: !settings().showAgent }),
-    settings: () => inSettings.set(!inSettings()),
+    settings: () => (inSettings() ? inSettings.set(false) : openSettings()),
   };
   for (const name of Object.keys(KEYS) as KeyName[]) {
     // Settings cover the rest, which would change unseen.
@@ -98,7 +98,7 @@ function App() {
           submenu: [
             { role: "about" },
             { type: "separator" },
-            { label: "Settings…", shortcut: "mod+,", onSelect: () => (inSettings.set(true), win.focus()) },
+            { label: "Settings…", shortcut: "mod+,", onSelect: () => (openSettings(), win.focus()) },
             { type: "separator" },
             { role: "hide" },
             { role: "hideOthers" },

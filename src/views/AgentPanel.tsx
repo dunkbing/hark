@@ -9,7 +9,7 @@ import { flash, Select, TextArea } from "../ui/fields";
 import { Icon } from "../ui/icon";
 import { focusable } from "../ui/keys";
 import { notify } from "../ui/overlays";
-import { inSettings } from "./route";
+import { openSettings } from "./route";
 
 /** What the user's agent made of a note, and asking it for more. */
 export function AgentPanel(props: { note: Note }) {
@@ -47,7 +47,7 @@ function Connect() {
       <Text class="text-[13px] leading-5 text-muted-foreground">
         None was found on this computer. Install one and sign in, or enter your own command.
       </Text>
-      <Button icon="terminal" label="Set up an agent" onPress={() => inSettings.set(true)} class="self-start" />
+      <Button icon="terminal" label="Set up an agent" onPress={() => openSettings()} class="self-start" />
     </View>
   );
 }

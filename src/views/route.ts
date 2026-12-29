@@ -3,6 +3,11 @@ import { selected } from "../store/notes";
 
 /** Settings are open, in a dialog. */
 export const inSettings = signal(false);
+export const settingsTab = signal<"general" | "languages" | "shortcuts" | "license">("general");
+export function openSettings(tab: ReturnType<typeof settingsTab> = "general") {
+  settingsTab.set(tab);
+  inSettings.set(true);
+}
 
 /** The list and the note are side by side; otherwise one at a time. */
 export const wide = () => windowSize().width >= 760;

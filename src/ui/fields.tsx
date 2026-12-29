@@ -130,7 +130,7 @@ export function Switch(props: { checked: boolean; onChange: (checked: boolean) =
 /** A setting: what it is on the left, its control on the right, or under it when narrow. */
 export function SettingRow(props: { title: string; help?: string; wide?: boolean; children?: JSX.Element }) {
   return (
-    <View class={`gap-3 border-b border-border py-4 ${props.wide ? "" : "flex-row items-center justify-between"}`}>
+    <View class={`${props.wide ? "gap-2" : "min-h-8 flex-row items-center justify-between gap-3"} py-2.5`}>
       <View class={props.wide ? "gap-0.5" : "min-w-0 flex-1 gap-0.5"}>
         <Text class="text-sm font-medium text-foreground">{props.title}</Text>
         <If when={props.help}>
