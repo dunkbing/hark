@@ -1,14 +1,23 @@
 #!/bin/sh
 # Writes <directory>/latest.json, which installed apps update from, for the
 # archive there and the other system's, fetched if the version's release has it.
-# Takes the directory and a file of release notes. Needs nsh and gh.
+# Takes the directory and a file of release notes. Needs nsh and gh. With an
+# `updater.publicKey` in nsh.json it is signed, into latest.json.sig, with the
+# key in HARK_UPDATE_KEY or ~/.config/hark/update.secret.
 set -eu
 cd "$(dirname "$0")/.."
+
+set -- "$1" "${2:-}"
+key=
+if grep -q '"publicKey"' nsh.json; then
+  key=${HARK_UPDATE_KEY:-$HOME/.config/hark/update.secret}
+  [ -f "$key" ] || { echo "The key that signs updates is not at $key." >&2; exit 1; }
+fi
 
 version=$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' nsh.json)
 # There is no release yet when this build is the first.
 for name in $(gh release view "v$version" --json assets --jq '.assets[].name' | grep '^Hark-.*\.tar\.gz$' || true); do
   [ -e "$1/$name" ] || gh release download "v$version" --pattern "$name" --dir "$1"
 done
-nsh update-manifest "$1"/Hark-*.tar.gz ${2:+--notes "$2"} -o "$1" \
+nsh update-manifest "$1"/Hark-*.tar.gz ${2:+--notes "$2"} ${key:+--key "$key"} -o "$1" \
   --base-url "https://github.com/dunkbing/hark/releases/download/v$version"

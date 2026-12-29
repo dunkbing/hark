@@ -1,8 +1,9 @@
 #!/bin/sh
 # Builds a Linux release into dist/: a .deb, an AppImage, the archive that
-# installs itself and updates from, checksums and the update manifest. Takes a
-# file of release notes, for the update window. Needs nsh, dpkg-deb and
-# appimagetool.
+# installs itself and updates from, and checksums. Without a key for updates in
+# nsh.json, the update manifest too: with one, scripts/publish-update.sh signs
+# it, where the key is. Takes a file of release notes, for the update window.
+# Needs nsh, dpkg-deb and appimagetool.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -25,4 +26,6 @@ dpkg-deb --root-owner-group -b "$root" "dist/$(echo "$deb" | tr '~' .)"
 
 cp "$out"/Hark-*.AppImage "$out"/Hark-*-linux-x86_64.tar.gz scripts/install.sh dist/
 (cd dist && sha256sum -- * > SHA256SUMS)
-scripts/update-manifest.sh dist ${1:+"$1"}
+if ! grep -q '"publicKey"' nsh.json; then
+  scripts/update-manifest.sh dist ${1:+"$1"}
+fi

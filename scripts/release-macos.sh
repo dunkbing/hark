@@ -2,7 +2,7 @@
 # Builds a signed and notarized dist/Hark-<version>-macos-arm64.dmg, and the
 # archive that installed apps update from. Needs a Developer ID certificate in the keychain and `asc` signed in to its team.
 # With --publish it goes on the release of the version's tag, which must be
-# pushed, and the website is put up again to link to it.
+# pushed, the website is put up again to link to it, and the update is signed.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -41,8 +41,9 @@ if [ "${1:-}" = --publish ]; then
     gh release create "v$version" --verify-tag --latest=false --title "Hark $version" \
       --notes "$(git for-each-ref --format='%(contents:body)' "refs/tags/v$version")"
   gh release upload "v$version" "$dmg" "$archive" --clobber
+  signed=$(grep -c '"publicKey"' nsh.json || true)
   # The Linux build lists this archive too, unless it was here first.
-  if gh release view "v$version" --json assets --jq '.assets[].name' | grep -qx latest.json; then
+  if [ "$signed" = 0 ] && gh release view "v$version" --json assets --jq '.assets[].name' | grep -qx latest.json; then
     mkdir "$root/update"
     cp "$archive" "$root/update/"
     gh release view "v$version" --json body --jq .body > "$root/notes.md"
@@ -51,4 +52,5 @@ if [ "${1:-}" = --publish ]; then
   fi
   python3 website/build.py
   (cd website && npx --yes cf@1.3.0 deploy ./public)
+  if [ "$signed" != 0 ]; then scripts/publish-update.sh; fi
 fi

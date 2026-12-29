@@ -1,3 +1,5 @@
 .nsh/
 target/
 dist/
+# Keys that sign updates
+*.secret
