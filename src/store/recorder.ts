@@ -207,6 +207,7 @@ async function transcribeOne(path: string) {
 }
 
 function begin(noteId: string, file: string) {
+  startTrial();
   session.set({ noteId, offset: 0, fresh: true, short: false, file });
   closePlayer();
   select(noteId);
@@ -222,6 +223,7 @@ async function recognize(noteId: string, path: string, file: string, link?: stri
       languages: ready().includes(language) ? [language] : ready(),
       vocabulary: vocabulary(),
       keepFor: keepSound ? noteId : null,
+      atMost: access() === "ended" ? SHORT : null,
     });
     if (!transcript) return false;
     if (transcript.segments.length) {

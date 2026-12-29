@@ -52,6 +52,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
         "Recorder.transcribe": async (options) => {
           const { path } = options as unknown as { path: string };
           files.push(path);
+          if (path.includes("long") && (options as unknown as { atMost: number | null }).atMost === 600) throw new Error("It is too long.");
           if (path.includes("broken")) throw new Error("The file is damaged.");
           const segments = path.includes("music") ? [] : [{ mine: true, start: 0, end: 2, text: "Welcome to the show." }];
           return { segments, text: "", language: "en", seconds: 2, interrupted: false };
@@ -373,6 +374,21 @@ test("transcribes dropped files into notes of their own", async () => {
   expect(app.shows("text:Hark takes audio and video files only.")).toBe(true);
   await app.wait(600);
   expect(saved.map((n) => n.title).sort()).toEqual(["My show", "two"]);
+});
+
+test("files start the trial, and are short after it", async () => {
+  const during = await start(WIDE);
+  await during.app.waitFor("text:Launch plan");
+  await during.app.dropFiles("text:Press Record and talk.", ["file:///tmp/long.mp3"]);
+  await during.app.waitFor("text:[00:00] Welcome to the show.");
+  expect(during.app.shows("text:7 days left to try Hark")).toBe(true);
+  const { app, saved } = await start(WIDE, undefined, NOTES, { license: { trial: LONG_AGO } });
+  await app.waitFor("text:Launch plan");
+  await app.dropFiles("text:Press Record and talk.", ["file:///tmp/long.mp3", "file:///tmp/two.mp3"]);
+  await app.waitFor("text:[00:00] Welcome to the show.");
+  expect(app.shows("text:“long.mp3”: It is too long.")).toBe(true);
+  await app.wait(600);
+  expect(saved.map((n) => n.title)).toEqual(["two"]);
 });
 
 test("transcribes a YouTube link where yt-dlp is installed", async () => {

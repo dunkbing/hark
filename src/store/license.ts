@@ -1,5 +1,6 @@
-// The license. Everything works for a week from the first recording; after it,
-// recordings are short and of the microphone alone until the user buys one.
+// The license. Everything works for a week from the first recording or file;
+// after it, both are short and recordings of the microphone alone until the
+// user buys one.
 // Notes can be read, searched and exported whatever happens.
 import { platform, signal, Storage } from "nsh";
 import { notify } from "../ui/overlays";
@@ -13,7 +14,7 @@ export const BUY = "https://buy.polar.sh/polar_cl_HNwJo0sOoiUDURUySf1j3gkb5rnSax
 
 const DAY = 86_400_000;
 export const TRIAL_DAYS = 7;
-/** How many seconds a recording lasts at most once the trial is over. */
+/** How many seconds a recording or file lasts at most once the trial is over. */
 export const SHORT = 10 * 60;
 
 interface License {
@@ -25,7 +26,7 @@ interface License {
 }
 
 interface Stored {
-  /** When the trial began: with the first recording. */
+  /** When the trial began: with the first recording or file. */
   trial: number | null;
   license: License | null;
 }

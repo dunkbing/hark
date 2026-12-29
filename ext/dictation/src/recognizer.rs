@@ -52,8 +52,8 @@ pub enum Speaker {
 pub enum Source {
     /// Heard now, until the user stops.
     Inputs(Vec<(Speaker, Input)>),
-    /// An audio or video file.
-    File(PathBuf),
+    /// An audio or video file, and how many seconds it may last.
+    File(PathBuf, Option<f64>),
 }
 
 /// What to recognize, and how.
@@ -173,8 +173,8 @@ fn run(request: &Request, control: &Control, loaded: &mut Loaded, report: &mut R
     let result = match &request.source {
         Source::Inputs(inputs) => dictate(request, inputs, control, loaded, report),
         // A damaged file may break its decoder, which must not end this thread.
-        Source::File(path) => catch_unwind(AssertUnwindSafe(|| {
-            transcribe(request, path, control, loaded, report)
+        Source::File(path, at_most) => catch_unwind(AssertUnwindSafe(|| {
+            transcribe(request, path, *at_most, control, loaded, report)
         }))
         .unwrap_or_else(|_| Err("The file is damaged.".into())),
     };
@@ -241,17 +241,31 @@ fn detect(detector: &lid::Model, audio: &[f32], languages: &[String]) -> String 
         .map_or_else(|| languages[0].clone(), |(code, _)| code)
 }
 
+/// Refuses a file of `seconds` that lasts longer than it may without a license.
+fn check_length(seconds: f64, at_most: Option<f64>) -> Result<(), String> {
+    match at_most {
+        // Formats pad the sound a little.
+        Some(most) if seconds > most + 1.0 => Err(format!(
+            "It is longer than {} minutes, which needs a license. You can buy one in Settings.",
+            (most / 60.0).round()
+        )),
+        _ => Ok(()),
+    }
+}
+
 /// Recognizes a whole file, as fast as the machine allows. `None` when
 /// cancelled.
 fn transcribe(
     request: &Request,
     path: &Path,
+    at_most: Option<f64>,
     control: &Control,
     loaded: &mut Loaded,
     report: &mut Report,
 ) -> Result<Option<Transcript>, String> {
     let mut media = Media::open(path)?;
     let total = media.seconds;
+    check_length(total.unwrap_or(0.0), at_most)?;
     report(Update::Progress(total.map(|_| 0.0)));
     let mut wave = match &request.keep {
         Some((path, at)) => Some(
@@ -302,6 +316,8 @@ fn transcribe(
         let last = step.is_none();
         if let Some(step) = step {
             samples += step.len();
+            // Not every file says how long it is.
+            check_length(samples as f64 / f64::from(SAMPLE_RATE), at_most)?;
             if let Some(open) = &mut wave
                 && let Err(e) = open.push(0, &step)
             {
@@ -746,6 +762,39 @@ fn write(words: &[Word]) -> String {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_file_may_be_too_long() {
+        assert!(check_length(9000.0, None).is_ok());
+        assert!(check_length(600.5, Some(600.0)).is_ok());
+        let error = check_length(700.0, Some(600.0)).unwrap_err();
+        assert!(error.contains("10 minutes"), "{error}");
+    }
+
+    #[test]
+    fn a_long_file_is_refused_before_anything_is_loaded() {
+        // No model is there: getting to one would be another error.
+        let request = Request {
+            store: Store::new(Path::new("/nonexistent")),
+            source: Source::File("tests/media/tone.mp3".into(), Some(0.0)),
+            languages: vec!["en".into()],
+            vocabulary: Vec::new(),
+            keep: None,
+        };
+        let mut report: Report = Box::new(|_| {});
+        let Source::File(path, at_most) = &request.source else {
+            unreachable!()
+        };
+        let result = transcribe(
+            &request,
+            path,
+            *at_most,
+            &Control::default(),
+            &mut Loaded::default(),
+            &mut report,
+        );
+        assert!(result.is_err_and(|e| e.contains("needs a license")));
+    }
+
     fn word(text: &str, join: bool) -> Word {
         Word {
             text: text.into(),
@@ -892,7 +941,12 @@ mod tests {
         let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("set {name}"));
         let request = Request {
             store: Store::new(var("HARK_DATA").as_ref()),
-            source: Source::File(var("HARK_FILE").into()),
+            source: Source::File(
+                var("HARK_FILE").into(),
+                std::env::var("HARK_AT_MOST")
+                    .ok()
+                    .map(|s| s.parse().unwrap()),
+            ),
             languages: var("HARK_LANGUAGES")
                 .split(',')
                 .map(str::to_owned)

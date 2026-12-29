@@ -26,7 +26,7 @@ FAQ = [
  ("Can it transcribe a file I already have?", "Yes. Drop in audio or video: MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV or WebM. Each file becomes a note."),
  ("Can it transcribe a YouTube video?", "Yes, if you have yt-dlp, a free tool, on your computer. Choose YouTube link under the transcribe button and paste the address. The sound is fetched, turned into a note on your computer, and the fetched file is deleted. Use it for videos you may download."),
  ("Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and Hark listens for them so that it spells them right."),
- ("What does it cost?", "Everything is free for a week from your first recording. A license is one payment of $5.79 for up to 3 computers. Without one, Hark keeps working, but a recording ends after 10 minutes and leaves out the computer's audio. Your notes stay readable and exportable either way."),
+ ("What does it cost?", "Everything is free for a week from your first recording or file. A license is one payment of $5.79 for up to 3 computers. Without one, Hark keeps working, but recordings and files are limited to 10 minutes, without the computer's audio. Your notes stay readable and exportable either way."),
  ("What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."),
 ]
 app = {"@context":"https://schema.org","@graph":[
@@ -155,8 +155,8 @@ index = head('Hark: private call transcription and notes for Mac and Linux',
 
   <section class="said" id="price" data-at="0:52">
     <h2>$5.79, once</h2>
-    <p>Everything is free for a week from your first recording. A license is one payment for up to 3 computers, and you buy it in the app's settings.</p>
-    <p>Without one, a recording ends after 10 minutes and leaves out the computer's audio. Your notes stay yours to read and export.</p>
+    <p>Everything is free for a week from your first recording or file. A license is one payment for up to 3 computers, and you buy it in the app's settings.</p>
+    <p>Without one, recordings and files are limited to 10 minutes, without the computer's audio. Your notes stay yours to read and export.</p>
   </section>
 
   <section class="said" id="install" data-at="0:58">
@@ -238,7 +238,7 @@ D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.js
 - Notes: one Markdown document each, with the transcript in it as lines such as `- **[00:18] Others:** Agreed.`; formatted or Markdown editing, optional Vim keys, shortcuts for everything
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
-- Price: free for a week, then $5.79 once for up to 3 computers; without a license a recording ends after 10 minutes and leaves out the computer's audio
+- Price: free for a week, then $5.79 once for up to 3 computers; without a license recordings and files are limited to 10 minutes, without the computer's audio
 - Needs: macOS 14.6 or later on Apple silicon, or Linux x86_64 with GTK 4.14 or later
 - Status: beta, version {V}
 - Source: open to read and build for yourself under PolyForm Strict 1.0.0 (not an open source license)

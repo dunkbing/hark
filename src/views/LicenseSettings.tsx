@@ -11,9 +11,9 @@ function status() {
     case "trial":
       return { title: `${days(daysLeft())} left to try Hark`, help: "One payment, for up to 3 computers." };
     case "ended":
-      return { title: "Your free week is over", help: `Recordings end after ${SHORT / 60} minutes and leave out the computer's audio.` };
+      return { title: "Your free week is over", help: `Recordings and files are limited to ${SHORT / 60} minutes, without the computer's audio.` };
     default:
-      return { title: `Free for ${days(TRIAL_DAYS)}`, help: "It starts with your first recording." };
+      return { title: `Free for ${days(TRIAL_DAYS)}`, help: "It starts with your first recording or file." };
   }
 }
 
