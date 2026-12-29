@@ -120,7 +120,7 @@ index = head('Hark: private call transcription and notes for Mac and Linux',
 
   <section class="said" data-at="0:18">
     <h2>One note, in Markdown</h2>
-    <p>What was said is written into the note, each turn with its time and speaker, next to what you type yourself. Edit it as formatted text or as plain Markdown, with Vim keys if you like them. Put the cursor on a line to hear it again.</p>
+    <p>What was said is written into the note, each turn with its time and speaker, next to what you type yourself. Edit it as formatted text or as plain Markdown, with Vim keys if you like them. Put the cursor on a line and press Play to hear it again.</p>
   </section>
 
   <section class="said" data-at="0:23">
