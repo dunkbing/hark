@@ -45,7 +45,6 @@ function Rich(props: { id: string }) {
   let last = bodyOf(id);
   const editor = createRichEditor({ content: last, format: "markdown" });
   let view: RichEditorRef | undefined;
-  let atEnd = true;
   focusable("note", () => editor.focus());
   atCaret = () => timeBefore(editor.textBetween(0, (editor.resolve(editor.selection.head ?? 0) as { end: number }).end, "\n"));
 
@@ -61,12 +60,12 @@ function Rich(props: { id: string }) {
     const typed = plain(editor.getMarkdown());
     const next = body.startsWith(last) ? typed + body.slice(last.length) : body;
     const { anchor, head } = editor.selection;
-    const more = typed !== "" && atEnd;
     last = next;
     editor.setContent(next, "markdown");
     editor.run(setTextSelection(anchor ?? 0, head));
     if (next !== body) updateNote(id, { body: next });
-    if (more) view?.scrollToPosition(Number.MAX_SAFE_INTEGER, { block: "end" });
+    // Shows what was said, once it is laid out; this stops at the end by itself.
+    if (typed) setTimeout(() => view?.setScrollOffset({ x: 0, y: 1e6 }), 100);
   };
   effect(() => {
     const body = bodyOf(id);
@@ -83,7 +82,6 @@ function Rich(props: { id: string }) {
       onChange={changed}
       onCompositionChange={({ composing }) => composing || (changed(), follow(bodyOf(id)))}
       onSelectionChange={() => picked.set(editor.selection.type === "text" && editor.selection.anchor !== editor.selection.head)}
-      onScroll={({ offset, contentSize, size }) => (atEnd = offset.y + size.height >= contentSize.height - 80)}
       placeholder={PLACEHOLDER}
       accessibilityLabel="Note"
       autoCapitalize="sentences"

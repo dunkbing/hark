@@ -56,6 +56,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
           const segments = path.includes("music") ? [] : [{ mine: true, start: 0, end: 2, text: "Welcome to the show." }];
           return { segments, text: "", language: "en", seconds: 2, interrupted: false };
         },
+        "Recorder.start": async () => ({ segments: [{ mine: true, start: 0, end: 2, text: "The last word." }], text: "", language: "en", seconds: 2, interrupted: false }),
         "Agents.installed": async () => [{ id: "claude", name: "Claude Code" }],
         "Agents.run": async (run) => {
           runs.push(run as unknown as Run);
@@ -286,6 +287,22 @@ test("adds a recording to the text a note has", () => {
   expect(timeBefore(more)).toBe(72);
   expect(timeBefore("- **[1:02:09] Me:** Yes")).toBe(3729);
   expect(titleOf({ ...base, id: "x", body: "- **[00:00] Me:** Let's review." })).toBe("Let's review.");
+});
+
+test("scrolls to what was recorded into a long note", async () => {
+  const body = Array.from({ length: 60 }, (_, i) => `Paragraph ${i}`).join("\n\n");
+  const { app, saved } = await start(WIDE, undefined, [{ ...base, id: "long", title: "Long", body, segments: [] }]);
+  await app.waitFor("text:Long");
+  await app.press("text:Long");
+  type Tree = ReturnType<typeof app.layoutTree>;
+  const all = (nodes: Tree): Tree => nodes.flatMap((n) => [n, ...all(n.children)]);
+  // How far above the window the note's text starts.
+  const top = () => Math.min(...all(app.layoutTree()).map((n) => n.frame.y));
+  expect(top()).toBe(0);
+  await app.keyboard.press("ctrl+r");
+  await app.wait(1000);
+  expect(saved.at(-1)?.body.endsWith("- **[00:00]** The last word.")).toBe(true);
+  expect(top()).toBeLessThan(-500);
 });
 
 /** The text and the caret after `keys`, with the caret at `at` first. */
