@@ -8,7 +8,7 @@ import { findAgents } from "./src/store/agents";
 import { loadModels, ready } from "./src/store/languages";
 import { loadLicense } from "./src/store/license";
 import { createNote, flushNotes, loadNotes, notes, select, selected } from "./src/store/notes";
-import { busy, chooseFiles, discard, dropFiles, fileName, loadRecorder, stop, toggle } from "./src/store/recorder";
+import { busy, chooseFiles, discard, dropFiles, fileName, loadRecorder, record, stop, toggle } from "./src/store/recorder";
 import { change, loadSettings, settings } from "./src/store/settings";
 import { followShortcut } from "./src/store/shortcut";
 import { followUpdates } from "./src/store/updates";
@@ -59,7 +59,8 @@ function App() {
   };
   const does: Record<KeyName, () => void> = {
     newNote,
-    record: startOrStop,
+    // As the button under the note does.
+    record: () => (busy() || !selected() ? startOrStop() : void record({ noteId: selected()!.id })),
     play: withNote((n) => n.seconds && playHere(n.id)),
     files: chooseSome,
     search: () => {
@@ -110,7 +111,7 @@ function App() {
           label: "File",
           submenu: [
             { label: "New Note", shortcut: KEYS.newNote.keys, disabled: !ready().length, onSelect: () => (newNote(), win.focus()) },
-            { label: recording() ? "Stop Recording" : "Record", shortcut: KEYS.record.keys, onSelect: startOrStop },
+            { label: recording() ? "Stop Recording" : "Record", shortcut: KEYS.record.keys, onSelect: does.record },
             { label: "Transcribe Files…", shortcut: KEYS.files.keys, onSelect: chooseSome },
             { type: "separator" },
             { label: "Copy Note", shortcut: KEYS.copy.keys, disabled: !selected(), onSelect: does.copy },
