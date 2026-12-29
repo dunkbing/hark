@@ -208,6 +208,7 @@ test("hides and shows the panes, and opens settings over the note", async () => 
   await app.press("label:Settings");
   await app.waitFor("text:Quick capture");
   expect(app.shows("text:Let's ship on Friday.")).toBe(true);
+  expect(app.shows("text:Check for updates")).toBe(true);
   await app.press("label:Close settings");
   await app.press("label:Hide sidebar");
   expect(app.shows("label:Search notes")).toBe(false);

@@ -11,9 +11,20 @@ A notes app that listens. Record a thought or a whole call, read it as it is sai
 - **Both sides of a call.** Your microphone and the computer's audio, kept apart.
 - **Your agent.** Claude Code, Codex, Gemini CLI or any command. Notes are sent only when you ask.
 - **Quick capture.** Press Ctrl+Shift+Space (⌃⇧Space) in any app, talk, and the text is pasted there.
-- **Plain files.** Notes stay on your disk and export as Markdown.
+- **Audio and video files.** Drop in MP3, M4A, WAV, MP4, MKV and more to get a transcript.
+- **Plain files.** Notes stay on your disk and export as Markdown or PDF.
 
 <img src="docs/narrow.png" alt="Hark in a narrow window" width="280">
+
+## Install (beta)
+
+Linux x86_64 with GTK 4.14 or later, such as Ubuntu 24.04. This one keeps itself up to date:
+
+```bash
+curl -fsSL https://github.com/dunkbing/hark/releases/latest/download/install.sh | sh
+```
+
+There is also a .deb and an AppImage in [Releases](https://github.com/dunkbing/hark/releases); these tell you about a new version, and you download it yourself.
 
 ## Build
 

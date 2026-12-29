@@ -10,6 +10,7 @@ import { createNote, flushNotes, loadNotes, notes, selected } from "./src/store/
 import { busy, chooseFiles, discard, dropFiles, fileName, loadRecorder, stop, toggle } from "./src/store/recorder";
 import { change, loadSettings, settings } from "./src/store/settings";
 import { followShortcut } from "./src/store/shortcut";
+import { followUpdates } from "./src/store/updates";
 import { followAccent } from "./src/ui/accent";
 import { Confirm, Notice, notify } from "./src/ui/overlays";
 import { NoteView } from "./src/views/NoteView";
@@ -28,6 +29,7 @@ async function start() {
   welcomed.set(ready().length > 0 || notes().length > 0);
   loaded.set(true);
   followShortcut();
+  followUpdates();
   await findAgents();
 }
 

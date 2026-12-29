@@ -1,11 +1,12 @@
 #!/bin/sh
-# Builds the Linux downloads into dist/: a .deb, an AppImage and checksums.
-# Needs nsh, dpkg-deb and appimagetool.
+# Builds a Linux release into dist/: a .deb, an AppImage, the archive that
+# installs itself and updates from, its manifest and checksums. Takes a file of
+# release notes, for the update window. Needs nsh, dpkg-deb and appimagetool.
 set -eu
 cd "$(dirname "$0")/.."
 
 out=.nsh/out
-rm -rf dist "$out"/hark_*.deb "$out"/Hark-*.AppImage
+rm -rf dist "$out"/hark_*.deb "$out"/Hark-*.AppImage "$out"/Hark-*.tar.gz
 mkdir dist
 nsh package --target linux --format deb
 nsh package --target linux --format appimage
@@ -20,5 +21,8 @@ sed -i 's/^Depends: .*/&, libasound2t64 | libasound2\
 Recommends: libgtk-4-media-gstreamer, gstreamer1.0-plugins-good/' "$root/DEBIAN/control"
 dpkg-deb --root-owner-group -b "$root" "dist/$deb"
 
-cp "$out"/Hark-*.AppImage dist/
+cp "$out"/Hark-*.AppImage "$out"/Hark-*-linux-x86_64.tar.gz scripts/install.sh dist/
+version=$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' nsh.json)
+nsh update-manifest dist/Hark-*.tar.gz ${1:+--notes "$1"} -o dist \
+  --base-url "https://github.com/dunkbing/hark/releases/download/v$version"
 cd dist && sha256sum -- * > SHA256SUMS

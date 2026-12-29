@@ -6,6 +6,7 @@ import { Recorder } from "dictation";
 import { agent, agents, findAgents } from "../store/agents";
 import { change, settings } from "../store/settings";
 import { allowed, askToAllow, shortcutMode } from "../store/shortcut";
+import { checkForUpdate, UPDATES, version } from "../store/updates";
 import { Button, IconButton } from "../ui/button";
 import { Select, SettingRow, Switch, TextArea, TextField } from "../ui/fields";
 import { Notice, notify } from "../ui/overlays";
@@ -55,6 +56,13 @@ export function SettingsView() {
         <Section title="Agent" help="Hark runs the agent you already use, with your own sign-in. A note leaves this computer only when you ask your agent to work on it.">
           <AgentSettings />
         </Section>
+        <If when={UPDATES}>
+          <Section title="Updates">
+            <SettingRow title={`Hark ${version()}`} help="Hark looks for a new version when it opens and once a day.">
+              <Button label="Check for updates" onPress={() => void checkForUpdate()} />
+            </SettingRow>
+          </Section>
+        </If>
       </Scroll>
       <Notice />
     </Dialog>
