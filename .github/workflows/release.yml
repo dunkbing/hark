@@ -54,6 +54,8 @@ jobs:
           nsh test App.test.tsx
 
       - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # The checkout holds the tag's commit, not the tag with its message.
           git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"

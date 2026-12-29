@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds a Linux release into dist/: a .deb, an AppImage, the archive that
-# installs itself and updates from, its manifest and checksums. Takes a file of
-# release notes, for the update window. Needs nsh, dpkg-deb and appimagetool.
+# installs itself and updates from, checksums and the update manifest. Takes a
+# file of release notes, for the update window. Needs nsh, dpkg-deb and
+# appimagetool.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -23,7 +24,5 @@ Recommends: libgtk-4-media-gstreamer, gstreamer1.0-plugins-good/' "$root/DEBIAN/
 dpkg-deb --root-owner-group -b "$root" "dist/$(echo "$deb" | tr '~' .)"
 
 cp "$out"/Hark-*.AppImage "$out"/Hark-*-linux-x86_64.tar.gz scripts/install.sh dist/
-version=$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' nsh.json)
-nsh update-manifest dist/Hark-*.tar.gz ${1:+--notes "$1"} -o dist \
-  --base-url "https://github.com/dunkbing/hark/releases/download/v$version"
-cd dist && sha256sum -- * > SHA256SUMS
+(cd dist && sha256sum -- * > SHA256SUMS)
+scripts/update-manifest.sh dist ${1:+"$1"}

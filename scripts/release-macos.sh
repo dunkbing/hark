@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds a signed and notarized dist/Hark-<version>-macos-arm64.dmg. Needs a
-# Developer ID certificate in the keychain and `asc` signed in to its team.
+# Builds a signed and notarized dist/Hark-<version>-macos-arm64.dmg, and the
+# archive that installed apps update from. Needs a Developer ID certificate in the keychain and `asc` signed in to its team.
 # With --publish it goes on the release of the version's tag, which must be
 # pushed, and the website is put up again to link to it.
 set -eu
@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
 version=$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' nsh.json)
 identity=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
 dmg=dist/Hark-$version-macos-arm64.dmg
+archive=dist/Hark-$version-macos-aarch64.tar.gz
 
 lockf -k /tmp/xcodebuild.lock nsh package --target macos --sign "$identity"
 
@@ -25,6 +26,8 @@ xcrun stapler staple "$root/Hark.app"
 ln -s /Applications "$root/Applications"
 mkdir -p dist
 rm -f "$dmg"
+# nsh packs its own before the app has the ticket.
+COPYFILE_DISABLE=1 tar -czf "$archive" -C "$root" Hark.app
 hdiutil create -quiet -volname Hark -srcfolder "$root" -format ULFO "$dmg"
 codesign --sign "$identity" --timestamp "$dmg"
 asc notarization submit --file "$dmg" --wait --output table
@@ -37,7 +40,15 @@ if [ "${1:-}" = --publish ]; then
   gh release view "v$version" >/dev/null 2>&1 ||
     gh release create "v$version" --verify-tag --latest=false --title "Hark $version" \
       --notes "$(git for-each-ref --format='%(contents:body)' "refs/tags/v$version")"
-  gh release upload "v$version" "$dmg" --clobber
+  gh release upload "v$version" "$dmg" "$archive" --clobber
+  # The Linux build lists this archive too, unless it was here first.
+  if gh release view "v$version" --json assets --jq '.assets[].name' | grep -qx latest.json; then
+    mkdir "$root/update"
+    cp "$archive" "$root/update/"
+    gh release view "v$version" --json body --jq .body > "$root/notes.md"
+    scripts/update-manifest.sh "$root/update" "$root/notes.md"
+    gh release upload "v$version" "$root/update/latest.json" --clobber
+  fi
   python3 website/build.py
   (cd website && npx --yes cf@1.3.0 deploy ./public)
 fi

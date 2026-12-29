@@ -6,7 +6,7 @@ import { agent, agents, findAgents } from "../store/agents";
 import { videos } from "../store/recorder";
 import { change, settings } from "../store/settings";
 import { allowed, askToAllow, shortcutMode } from "../store/shortcut";
-import { checkForUpdate, UPDATES, version } from "../store/updates";
+import { checkForUpdate, version } from "../store/updates";
 import { Button, IconButton } from "../ui/button";
 import { Select, SettingRow, Switch, TextArea, TextField } from "../ui/fields";
 import { KEYS } from "../ui/keys";
@@ -180,9 +180,7 @@ function About() {
       <SettingRow title={`Hark ${version()}`}>
         <View class="flex-row gap-2">
           <Button variant="ghost" label="Open source" onPress={() => void openUrl(`${SITE}/licenses.txt`).catch(notify)} />
-          <If when={UPDATES} else={<Button label="Website" onPress={() => void openUrl(SITE).catch(notify)} />}>
-            <Button label="Check for updates" onPress={() => void checkForUpdate()} />
-          </If>
+          <Button label="Check for updates" onPress={() => void checkForUpdate()} />
         </View>
       </SettingRow>
     </View>

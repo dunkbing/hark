@@ -214,7 +214,7 @@ privacy=head('Privacy: what Hark keeps and what leaves your computer','Hark reco
       <li><b>Your agent.</b> When you ask, the note you chose, or all your notes if you say so, goes to the agent you picked. What happens to it there is covered by that agent's own terms.</li>
       <li><b>Your license.</b> Activating a key, and checking it at most once a day, sends the key and a name for this computer to Polar, which sells Hark. Polar also handles your payment details; Hark never sees them.</li>
       <li><b>YouTube links.</b> When you paste one, yt-dlp on your computer gets the sound from YouTube, which sees the request as it would a visit.</li>
-      <li><b>Updates.</b> On Linux, Hark asks GitHub once a day whether there is a new version.</li>
+      <li><b>Updates.</b> Hark asks GitHub when it starts and once a day whether there is a new version.</li>
     </ul>
     <h2>This website</h2>
     <p>It sets no cookies and has no analytics. It is hosted by Cloudflare, which handles the requests your browser makes.</p>

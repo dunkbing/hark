@@ -11,7 +11,7 @@ import { createNote, flushNotes, loadNotes, notes, select, selected } from "./sr
 import { busy, chooseFiles, discard, dropFiles, fileName, findVideos, loadRecorder, record, stop, toggle, videos } from "./src/store/recorder";
 import { change, loadSettings, settings } from "./src/store/settings";
 import { followShortcut } from "./src/store/shortcut";
-import { followUpdates } from "./src/store/updates";
+import { checkForUpdate, followUpdates } from "./src/store/updates";
 import { followAccent } from "./src/ui/accent";
 import { focus, type KeyName, KEYS } from "./src/ui/keys";
 import { Confirm, Notice, notify } from "./src/ui/overlays";
@@ -99,6 +99,7 @@ function App() {
           label: "Hark",
           submenu: [
             { role: "about" },
+            { label: "Check for Updates…", onSelect: () => void checkForUpdate() },
             { type: "separator" },
             { label: "Settings…", shortcut: "mod+,", onSelect: () => (openSettings(), win.focus()) },
             { type: "separator" },
