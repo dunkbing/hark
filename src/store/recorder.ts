@@ -5,6 +5,7 @@ import { Insert, Recorder, type RecordingState, type Segment } from "dictation";
 import { notify } from "../ui/overlays";
 import { inSettings } from "../views/route";
 import { ready } from "./languages";
+import { access, SHORT, startTrial } from "./license";
 import { backUp, createNote, isEmpty, noteById, removeNote, select, updateNote } from "./notes";
 import { closePlayer } from "./player";
 import { settings, vocabulary } from "./settings";
@@ -15,6 +16,8 @@ interface Session {
   offset: number;
   /** Made for this recording: it goes again when nothing was said. */
   fresh: boolean;
+  /** The trial is over and there is no license: it ends by itself. */
+  short: boolean;
 }
 
 /** The notification shown while a quick capture runs. */
@@ -48,7 +51,13 @@ export const openSegments = computed(() => shift(state()().open, session()?.offs
 effect(() => {
   if (phase() !== "recording") return;
   const from = Date.now();
-  const tick = setInterval(() => seconds.set(Math.floor((Date.now() - from) / 1000)), 250);
+  const tick = setInterval(() => {
+    seconds.set(Math.floor((Date.now() - from) / 1000));
+    if (session()?.short && seconds() >= SHORT) {
+      stop();
+      notify(`Without a license a recording ends after ${SHORT / 60} minutes. You can record more, or buy a license in Settings.`);
+    }
+  }, 250);
   const copy = setInterval(() => {
     const s = session();
     const note = s && noteById(s.noteId);
@@ -72,7 +81,9 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
   inSettings.set(false);
   const existing = options.noteId ? noteById(options.noteId) : undefined;
   const note = existing ?? createNote();
-  session.set({ noteId: note.id, offset: note.seconds, fresh: !existing });
+  startTrial();
+  const short = access() === "ended";
+  session.set({ noteId: note.id, offset: note.seconds, fresh: !existing, short });
   seconds.set(0);
   // It would record itself.
   closePlayer();
@@ -83,16 +94,19 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
       .then((given) => given === "granted" && session() && Notifications.show({ id: NOTICE, title: "Hark is recording", body: "Press the shortcut again to stop.", silent: true }))
       .catch(() => undefined);
   }
-  const { language, microphone, computer } = settings();
-  if (computer && !options.quick) {
+  const { language, microphone } = settings();
+  // A quick capture is the user's own words, for the app they are in.
+  const wanted = settings().computer && !options.quick;
+  const computer = wanted && !short;
+  if (wanted && short) notify("Only the microphone is recorded: the computer's audio needs a license, in Settings.");
+  if (computer) {
     void Recorder.microphones().then((all) => all.length || notify("No microphone is connected, so only the computer's audio is recorded."), () => undefined);
   }
   try {
     const transcript = await Recorder.start({
       languages: ready().includes(language) ? [language] : ready(),
       microphone: microphone || null,
-      // A quick capture is the user's own words, for the app they are in.
-      computer: computer && !options.quick,
+      computer,
       vocabulary: vocabulary(),
       keepFor: settings().keepSound ? note.id : null,
       offset: note.seconds,

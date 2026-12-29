@@ -5,6 +5,7 @@ import tray from "./icons/tray.svg";
 import trayRecording from "./icons/tray-recording.svg";
 import { findAgents } from "./src/store/agents";
 import { loadModels, ready } from "./src/store/languages";
+import { loadLicense } from "./src/store/license";
 import { createNote, flushNotes, loadNotes, notes, selected } from "./src/store/notes";
 import { busy, discard, loadRecorder, record, stop, toggle } from "./src/store/recorder";
 import { loadSettings, settings } from "./src/store/settings";
@@ -22,7 +23,7 @@ const welcomed = signal(false);
 
 async function start() {
   await loadSettings();
-  await Promise.all([loadModels(), loadRecorder(), loadNotes()]);
+  await Promise.all([loadModels(), loadRecorder(), loadNotes(), loadLicense()]);
   welcomed.set(ready().length > 0 || notes().length > 0);
   loaded.set(true);
   followShortcut();
@@ -82,7 +83,13 @@ function App() {
 
   // A running recording is settled before the app quits, and notes are written.
   const quitting = signal(false);
-  cleanup(Application.on("quitRequest", () => (stop(), quitting.set(true))));
+  const quit = () => {
+    stop();
+    quitting.set(true);
+    // One that cannot end, as while macOS asks for a permission, must not hold it.
+    setTimeout(() => Application.quit(), 10_000);
+  };
+  cleanup(Application.on("quitRequest", quit));
   effect(() => {
     if (quitting() && !busy()) Application.quit();
   });
@@ -97,7 +104,7 @@ function App() {
         { label: busy() ? "Stop Recording" : "Record", onSelect: startOrStop },
         { label: "Open Hark", onSelect: () => win.focus() },
         { type: "separator" },
-        { label: "Quit", onSelect: () => (stop(), quitting.set(true)) },
+        { label: "Quit", onSelect: quit },
       ],
     });
   });

@@ -2,9 +2,11 @@ import { computed, List, signal, Text, View } from "nsh";
 import { Button as Base, TitleBar } from "nsh/base";
 import type { Note } from "dictation";
 import { clock, notes, select, selected, createNote, titleOf } from "../store/notes";
+import { access, daysLeft } from "../store/license";
 import { recordingNote } from "../store/recorder";
 import { Button, IconButton } from "../ui/button";
 import { SearchField } from "../ui/fields";
+import { days } from "./LicenseSettings";
 import { RecordBar } from "./RecordBar";
 import { inSettings } from "./route";
 
@@ -90,6 +92,15 @@ export function Sidebar(props: { fill?: boolean }) {
             );
           }}
         </List>
+      </If>
+      <If when={access() === "trial" || access() === "ended"}>
+        <View class="border-t border-sidebar-border p-2">
+          <Button
+            variant="ghost"
+            label={access() === "ended" ? "Trial over. Get a license" : `${days(daysLeft())} left to try Hark`}
+            onPress={() => inSettings.set(true)}
+          />
+        </View>
       </If>
       <If when={props.fill}>
         <RecordBar />

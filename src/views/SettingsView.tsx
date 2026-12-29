@@ -10,6 +10,7 @@ import { Button, IconButton } from "../ui/button";
 import { Select, SettingRow, Switch, TextArea, TextField } from "../ui/fields";
 import { notify } from "../ui/overlays";
 import { Languages } from "./Languages";
+import { licenseHelp, LicenseSettings } from "./LicenseSettings";
 import { inSettings } from "./route";
 
 const MAC = platform.os === "macos";
@@ -33,6 +34,9 @@ export function SettingsView() {
         </View>
       </TitleBar>
       <Scroll class="flex-1" contentClass="w-full max-w-[640px] self-center gap-10 px-6 pb-16 pt-6">
+        <Section title="License" help={licenseHelp()}>
+          <LicenseSettings />
+        </Section>
         <Section title="Languages" help="Pick the ones you speak. With several, Hark can tell which one it hears.">
           <Languages />
         </Section>

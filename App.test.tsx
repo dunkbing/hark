@@ -1,4 +1,5 @@
 import { expect, open, test } from "nsh/test";
+import { BENEFIT } from "./src/store/license";
 
 const NOW = Date.now();
 const base = { title: "", created: NOW, body: "", segments: [], seconds: 0, language: "", replies: [] };
@@ -23,14 +24,18 @@ interface Run {
   files: { name: string; text: string }[];
 }
 
-async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, platform: "linux" | "macos" = "linux") {
+async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; license?: object; polar?: Record<string, object> } = {}) {
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
   const app = await open("./App.tsx", {
-    platform,
+    platform: more.platform ?? "linux",
+    network: more.polar ?? {},
     ...size,
-    storage: { settings: JSON.stringify({ languages: ["en"], shortcut: "" }) },
+    storage: {
+      settings: JSON.stringify({ languages: ["en"], shortcut: "" }),
+      ...(more.license ? { license: JSON.stringify(more.license) } : {}),
+    },
     modules: {
       dictation: {
         "Notes.all": async () => notes,
@@ -130,9 +135,56 @@ test("deletes a note only once confirmed", async () => {
 });
 
 test("speaks of macOS on macOS, and asks to be allowed to paste", async () => {
-  const { app } = await start(WIDE, undefined, NOTES, "macos");
+  const { app } = await start(WIDE, undefined, NOTES, { platform: "macos" });
   await app.waitFor("text:Launch plan");
   await app.press("label:Settings");
   await app.waitFor("text:Allow…");
   expect(app.shows("text:Hark waits in the menu bar, ready for the shortcut.")).toBe(true);
+});
+
+const LONG_AGO = NOW - 8 * 86_400_000;
+const POLAR = "POST https://api.polar.sh/v1/customer-portal/license-keys";
+
+test("counts the trial down, and keeps the notes after it", async () => {
+  const during = await start(WIDE, undefined, NOTES, { license: { trial: NOW - 86_400_000 } });
+  await during.app.waitFor("text:6 days left to try Hark");
+  const { app } = await start(WIDE, undefined, NOTES, { license: { trial: LONG_AGO } });
+  await app.waitFor("text:Trial over. Get a license");
+  await app.press("text:Launch plan");
+  expect(app.shows("text:Let's ship on Friday.")).toBe(true);
+});
+
+test("takes a license, and refuses one for something else", async () => {
+  let benefit = "another-app";
+  const { app } = await start(WIDE, undefined, NOTES, {
+    license: { trial: LONG_AGO },
+    polar: {
+      [`${POLAR}/activate`]: (() => ({ body: { id: "act", license_key: { benefit_id: benefit } } })) as unknown as object,
+      [`${POLAR}/deactivate`]: { status: 204 },
+    },
+  });
+  await app.waitFor("text:Trial over. Get a license");
+  await app.press("text:Trial over. Get a license");
+  await app.type("label:License key", "HARK-1");
+  await app.press("text:Activate");
+  await app.waitFor("text:This is not a valid license key for Hark. Copy it again from your receipt.");
+  expect(app.shows("text:Trial over. Get a license")).toBe(true);
+  benefit = BENEFIT;
+  await app.press("text:Activate");
+  await app.waitFor("text:Thank you for buying Hark.");
+  expect(app.shows("text:Trial over. Get a license")).toBe(false);
+});
+
+const LICENSE = { trial: LONG_AGO, license: { key: "HARK-1", activation: "act", checked: LONG_AGO } };
+
+test("keeps a license offline, and drops a refunded one", async () => {
+  const offline = await start(WIDE, undefined, NOTES, { license: LICENSE, polar: { [`${POLAR}/validate`]: { error: "offline" } } });
+  await offline.app.waitFor("text:Launch plan");
+  await offline.app.wait(200);
+  expect(offline.app.shows("text:Trial over. Get a license")).toBe(false);
+  const refunded = await start(WIDE, undefined, NOTES, {
+    license: LICENSE,
+    polar: { [`${POLAR}/validate`]: { status: 404, body: { error: "ResourceNotFound", detail: "Not found" } } },
+  });
+  await refunded.app.waitFor("text:Trial over. Get a license");
 });

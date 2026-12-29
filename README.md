@@ -40,4 +40,6 @@ nsh package --target linux && .nsh/out/Hark/Hark
 
 ## License
 
-GPL-3.0-or-later, as is [tinyasr](https://github.com/dkaraush/tinyasr), which does the recognition. Icons by [Lucide](https://lucide.dev) (ISC).
+Everything is free for a week from your first recording. After that a [license](https://buy.polar.sh/polar_cl_HNwJo0sOoiUDURUySf1j3gkb5rnSaxzZD9mhQ3oeCTK), one payment for up to 3 computers, keeps long recordings and computer audio, and covers use at work.
+
+The source is open to read and build for yourself, not to change or pass on: [PolyForm Strict 1.0.0](LICENSE). Recognition by [tinyasr](https://github.com/dkaraush/tinyasr) (Apache-2.0). Icons by [Lucide](https://lucide.dev) (ISC).
