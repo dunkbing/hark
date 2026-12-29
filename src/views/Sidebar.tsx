@@ -1,4 +1,4 @@
-import { computed, List, signal, Text, View } from "nsh";
+import { computed, effect, keymap, List, signal, Text, View } from "nsh";
 import { Button as Base, TitleBar } from "nsh/base";
 import type { Note } from "dictation";
 import { clock, notes, select, selected, createNote, titleOf } from "../store/notes";
@@ -7,6 +7,7 @@ import { access, daysLeft } from "../store/license";
 import { chooseFiles, fileName, recordingNote } from "../store/recorder";
 import { Button, IconButton } from "../ui/button";
 import { SearchField } from "../ui/fields";
+import { focus } from "../ui/keys";
 import { notify } from "../ui/overlays";
 import { days } from "./LicenseSettings";
 import { RecordBar } from "./RecordBar";
@@ -50,24 +51,39 @@ export function open(id: string) {
   select(id);
 }
 
+/** Opens the note `by` places after this one in the list, as it is searched. */
+export function step(by: number) {
+  const listed = rows().flatMap((row) => (row.kind === "note" ? [row.id] : []));
+  const at = listed.indexOf(selected()?.id ?? "");
+  const id = at < 0 ? listed[by > 0 ? 0 : listed.length - 1] : listed[at + by];
+  if (id) open(id);
+}
+
 export function Sidebar(props: { fill?: boolean }) {
+  const searching = signal(false);
+  effect(() => {
+    if (!searching()) return;
+    const move = keymap.bind({ down: () => step(1), up: () => step(-1) }, { when: "always", repeat: true });
+    const leave = keymap.bind({ enter: () => (selected() ? focus("note") : step(1)), escape: () => (query() ? query.set("") : focus("note")) }, { when: "always" });
+    return () => (move(), leave());
+  });
   return (
     <View class={`bg-sidebar ${props.fill ? "flex-1" : "w-72 border-r border-sidebar-border"}`}>
       <TitleBar class="h-12">
         <View class="flex-1 flex-row items-center justify-between pl-4 pr-2">
           <Text role="header" class="text-sm font-semibold text-sidebar-foreground">Hark</Text>
           <View class="flex-row">
-            <IconButton icon="settings" label="Settings" onPress={() => inSettings.set(true)} />
-            <IconButton icon="fileUp" label="Transcribe a file" onPress={() => void chooseFiles().catch(notify)} />
-            <IconButton icon="plus" label="New note" onPress={() => open(createNote().id)} />
+            <IconButton icon="settings" label="Settings" keys="settings" onPress={() => inSettings.set(true)} />
+            <IconButton icon="fileUp" label="Transcribe a file" keys="files" onPress={() => void chooseFiles().catch(notify)} />
+            <IconButton icon="plus" label="New note" keys="newNote" onPress={() => open(createNote().id)} />
             <If when={!props.fill}>
-              <IconButton icon="panelLeft" label="Hide sidebar" onPress={() => change({ showList: false })} />
+              <IconButton icon="panelLeft" label="Hide sidebar" keys="list" onPress={() => change({ showList: false })} />
             </If>
           </View>
         </View>
       </TitleBar>
       <View class="px-3 pb-2">
-        <SearchField value={query()} onChange={query.set} label="Search notes" />
+        <SearchField value={query()} onChange={query.set} label="Search notes" onFocus={searching.set} />
       </View>
       <If
         when={rows().length}
@@ -119,7 +135,7 @@ export function Sidebar(props: { fill?: boolean }) {
 export function ShowList() {
   return (
     <If when={wide() && !settings().showList}>
-      <IconButton icon="panelLeft" label="Show sidebar" onPress={() => change({ showList: true })} />
+      <IconButton icon="panelLeft" label="Show sidebar" keys="list" onPress={() => change({ showList: true })} />
     </If>
   );
 }

@@ -2,13 +2,13 @@ import { effect, signal, Text, View } from "nsh";
 import { Button as Base, Slider } from "nsh/base";
 import { languageName, ready } from "../store/languages";
 import { busy, discard, elapsed, fileName, loudness, phase, progress, record, stop } from "../store/recorder";
-import { closePlayer, isRunning, playingNote, playFrom, playOrPause, position, seek } from "../store/player";
+import { closePlayer, isRunning, playingNote, playOrPause, position, seek } from "../store/player";
 import { change, settings } from "../store/settings";
 import { clock, noteById } from "../store/notes";
 import { Button, IconButton } from "../ui/button";
 import { Select } from "../ui/fields";
 import { Icon } from "../ui/icon";
-import { caretTime } from "./NoteEditor";
+import { playHere } from "./NoteEditor";
 import { wide } from "./route";
 
 /** The bar under a note: starts a recording, or shows and ends the running one. */
@@ -43,7 +43,7 @@ function Start(props: { noteId?: string; resumes?: boolean }) {
       </Base>
       <View class="min-w-0 flex-row items-center gap-1">
         <If when={props.resumes ? props.noteId : undefined}>
-          {(id) => <IconButton icon="play" label="Play from the cursor" onPress={() => void playFrom(id(), caretTime())} />}
+          {(id) => <IconButton icon="play" label="Play from the cursor" keys="play" onPress={() => playHere(id())} />}
         </If>
         <Select
           plain
@@ -116,7 +116,7 @@ function Player() {
   const length = () => noteById(playingNote() ?? "")?.seconds ?? 0;
   return (
     <View class="flex-1 flex-row items-center gap-3">
-      <IconButton icon={isRunning() ? "pause" : "play"} label={isRunning() ? "Pause" : "Play"} onPress={playOrPause} />
+      <IconButton icon={isRunning() ? "pause" : "play"} label={isRunning() ? "Pause" : "Play"} keys="play" onPress={playOrPause} />
       <Text class="text-[13px] tabular-nums text-foreground">{clock(position())}</Text>
       <Slider
         min={0}

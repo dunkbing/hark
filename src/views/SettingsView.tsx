@@ -1,5 +1,5 @@
 import type { JSX } from "nsh";
-import { openUrl, platform, resource, Scroll, signal, Text, View } from "nsh";
+import { keymap, openUrl, platform, resource, Scroll, signal, Text, View } from "nsh";
 import { Dialog, ShortcutInput } from "nsh/base";
 import { Application } from "nsh/desktop";
 import { Recorder } from "dictation";
@@ -9,6 +9,7 @@ import { allowed, askToAllow, shortcutMode } from "../store/shortcut";
 import { checkForUpdate, UPDATES, version } from "../store/updates";
 import { Button, IconButton } from "../ui/button";
 import { Select, SettingRow, Switch, TextArea, TextField } from "../ui/fields";
+import { KEYS } from "../ui/keys";
 import { Notice, notify } from "../ui/overlays";
 import { Languages } from "./Languages";
 import { licenseHelp, LicenseSettings } from "./LicenseSettings";
@@ -61,6 +62,16 @@ export function SettingsView() {
           <SettingRow title="Vim keys" help="When you edit a note as Markdown, with the # button above it.">
             <Switch label="Vim keys" checked={settings().vim} onChange={(vim) => change({ vim })} />
           </SettingRow>
+        </Section>
+        <Section title="Keyboard">
+          <Each of={Object.values(KEYS)}>
+            {(k) => (
+              <View class="flex-row items-center justify-between gap-4 py-1">
+                <Text class="text-[13px] text-foreground">{k().title}</Text>
+                <Text class="text-[13px] text-muted-foreground">{keymap.label(k().keys)}</Text>
+              </View>
+            )}
+          </Each>
         </Section>
         <Section title="About">
           <SettingRow title={`Hark ${version()}`} help={UPDATES ? "Hark looks for a new version when it opens and once a day." : "New versions are on the website."}>

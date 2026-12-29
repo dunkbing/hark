@@ -2,6 +2,7 @@ import type { InputRef, JSX } from "nsh";
 import { signal, Text, View } from "nsh";
 import { Input, Select as BaseSelect, Switch as BaseSwitch } from "nsh/base";
 import { Icon, type IconName } from "./icon";
+import { focusable } from "./keys";
 
 const FIELD =
   "rounded-(--radius) border border-input bg-background text-[13px] text-foreground placeholder:text-muted-foreground transition-colors duration-150 focus:border-ring motion-reduce:transition-none";
@@ -26,8 +27,9 @@ export function TextField(props: {
   );
 }
 
-export function SearchField(props: { value: string; onChange: (value: string) => void; label: string }) {
+export function SearchField(props: { value: string; onChange: (value: string) => void; label: string; onFocus?: (on: boolean) => void }) {
   let input: InputRef | undefined;
+  focusable("search", () => input?.focus());
   return (
     <View class="h-8 flex-row items-center gap-2 rounded-(--radius) bg-hover px-2.5" onPress={() => input?.focus()}>
       <Icon small name="search" class="tint-muted-foreground" />
@@ -38,6 +40,8 @@ export function SearchField(props: { value: string; onChange: (value: string) =>
         placeholder={props.label}
         accessibilityLabel={props.label}
         autoCorrect={false}
+        onFocus={() => props.onFocus?.(true)}
+        onBlur={() => props.onFocus?.(false)}
         class="min-w-0 flex-1 text-[13px] text-foreground placeholder:text-muted-foreground"
       />
     </View>
@@ -52,10 +56,12 @@ export function TextArea(props: {
   placeholder?: string;
   class?: string;
   onSubmit?: () => void;
+  onRef?: (input: InputRef) => void;
 }) {
   return (
     <Input
       multiline
+      ref={(r: InputRef) => props.onRef?.(r)}
       value={props.value}
       onChange={({ value }) => props.onChange(value)}
       placeholder={props.placeholder ?? ""}

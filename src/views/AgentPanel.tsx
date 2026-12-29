@@ -7,6 +7,7 @@ import { change } from "../store/settings";
 import { Button, IconButton } from "../ui/button";
 import { flash, Select, TextArea } from "../ui/fields";
 import { Icon } from "../ui/icon";
+import { focusable } from "../ui/keys";
 import { notify } from "../ui/overlays";
 import { inSettings } from "./route";
 
@@ -72,7 +73,7 @@ function Composer(props: { note: Note; material: boolean; running: boolean }) {
         </Each>
       </View>
       <View class="flex-row items-end gap-2">
-        <TextArea value={text()} onChange={text.set} onSubmit={send} label="Ask your agent" placeholder="Ask for anything" class="max-h-32 min-h-9 flex-1" />
+        <TextArea value={text()} onChange={text.set} onSubmit={send} onRef={(input) => focusable("ask", () => input.focus())} label="Ask your agent" placeholder="Ask for anything" class="max-h-32 min-h-9 flex-1" />
         <Base
           onPress={send}
           disabled={!ready() || !text().trim()}

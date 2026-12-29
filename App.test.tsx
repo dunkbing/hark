@@ -223,6 +223,35 @@ test("hides and shows the panes, and opens settings over the note", async () => 
   expect(app.shows("text:Summarize")).toBe(true);
 });
 
+test("is used from the keyboard", async () => {
+  const { app, saved } = await start(WIDE);
+  await app.waitFor("text:Launch plan");
+  await app.keyboard.press("ctrl+f");
+  await app.wait(100);
+  await app.keyboard.press("down");
+  await app.waitFor("label:Note");
+  expect(app.shows("text:[00:01] Me: Let's ship on Friday.")).toBe(true);
+  await app.keyboard.press("down");
+  await app.waitFor("text:Buy oat milk\nand bread");
+  await app.keyboard.press("ctrl+shift+tab");
+  await app.waitFor("text:[00:01] Me: Let's ship on Friday.");
+  await app.keyboard.press("ctrl+shift+m");
+  await app.waitFor("label:Note, as Markdown");
+  await app.keyboard.press("ctrl+shift+m");
+  await app.waitFor("label:Note");
+  await app.keyboard.press("ctrl+alt+s");
+  expect(app.shows("label:Search notes")).toBe(false);
+  await app.keyboard.press("ctrl+,");
+  await app.waitFor("text:Switch between formatted text and Markdown");
+  // Nothing changes behind the settings.
+  await app.keyboard.press("ctrl+alt+s");
+  await app.keyboard.press("ctrl+,");
+  expect(app.shows("label:Search notes")).toBe(false);
+  await app.keyboard.press("ctrl+shift+a");
+  await app.wait(700);
+  expect(saved.length).toBe(0);
+});
+
 test("writes on the system's accent in what reads on it", () => {
   expect(readableOn("#ffc600")).toBe("#000000");
   expect(readableOn("#007aff")).toBe("#ffffff");

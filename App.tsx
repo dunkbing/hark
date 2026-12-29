@@ -1,22 +1,25 @@
 // The app's shell: starts the stores, the window and the tray.
 import { cleanup, computed, effect, keymap, mount, platform, signal, Text, View } from "nsh";
 import { Application, currentWindow, Menu, Tray, Window } from "nsh/desktop";
+import type { Note } from "dictation";
 import tray from "./icons/tray.svg";
 import trayRecording from "./icons/tray-recording.svg";
 import { findAgents } from "./src/store/agents";
 import { loadModels, ready } from "./src/store/languages";
 import { loadLicense } from "./src/store/license";
-import { createNote, flushNotes, loadNotes, notes, selected } from "./src/store/notes";
+import { createNote, flushNotes, loadNotes, notes, select, selected } from "./src/store/notes";
 import { busy, chooseFiles, discard, dropFiles, fileName, loadRecorder, stop, toggle } from "./src/store/recorder";
 import { change, loadSettings, settings } from "./src/store/settings";
 import { followShortcut } from "./src/store/shortcut";
 import { followUpdates } from "./src/store/updates";
 import { followAccent } from "./src/ui/accent";
+import { focus, type KeyName, KEYS } from "./src/ui/keys";
 import { Confirm, Notice, notify } from "./src/ui/overlays";
-import { NoteView } from "./src/views/NoteView";
-import { inSettings, wide } from "./src/views/route";
+import { playHere } from "./src/views/NoteEditor";
+import { askToRemove, copyNote, NoteView } from "./src/views/NoteView";
+import { inSettings, part, roomy, wide } from "./src/views/route";
 import { SettingsView } from "./src/views/SettingsView";
-import { open, Sidebar } from "./src/views/Sidebar";
+import { open, Sidebar, step } from "./src/views/Sidebar";
 import { NothingOpen, Welcome } from "./src/views/Welcome";
 
 const loaded = signal(false);
@@ -50,12 +53,39 @@ function App() {
   const startOrStop = () => toggle(false);
   const chooseSome = () => void chooseFiles().then(() => win.focus(), notify);
   const recording = () => busy() && !fileName();
-  keymap.bind({
-    "mod+n": newNote,
-    "mod+r": startOrStop,
-    "mod+o": chooseSome,
-    "mod+,": () => inSettings.set(!inSettings()),
-  });
+  const withNote = (act: (note: Note) => void) => () => {
+    const note = selected();
+    if (note) act(note);
+  };
+  const does: Record<KeyName, () => void> = {
+    newNote,
+    record: startOrStop,
+    play: withNote((n) => n.seconds && playHere(n.id)),
+    files: chooseSome,
+    search: () => {
+      if (wide()) change({ showList: true });
+      else select(null);
+      focus("search");
+    },
+    next: () => step(1),
+    previous: () => step(-1),
+    ask: withNote(() => {
+      if (roomy()) change({ showAgent: true });
+      else part.set("agent");
+      focus("ask");
+    }),
+    source: () => change({ source: !settings().source }),
+    copy: withNote((n) => void copyNote(n).then(() => notify("The note is on the clipboard."), notify)),
+    remove: withNote(askToRemove),
+    list: () => change({ showList: !settings().showList }),
+    agent: () => change({ showAgent: !settings().showAgent }),
+    settings: () => inSettings.set(!inSettings()),
+  };
+  for (const name of Object.keys(KEYS) as KeyName[]) {
+    // Settings cover the rest, which would change unseen.
+    const act = () => (name === "settings" || !inSettings()) && does[name]();
+    keymap.bind(KEYS[name].keys, act, { when: name === "remove" ? "notEditing" : "always", repeat: name === "next" || name === "previous" });
+  }
 
   if (platform.os === "macos") {
     // The Dock icon brings back the window its close button hid.
@@ -79,16 +109,26 @@ function App() {
         {
           label: "File",
           submenu: [
-            { label: "New Note", shortcut: "mod+n", disabled: !ready().length, onSelect: () => (newNote(), win.focus()) },
-            { label: recording() ? "Stop Recording" : "Record", shortcut: "mod+r", onSelect: startOrStop },
-            { label: "Transcribe Files…", shortcut: "mod+o", onSelect: chooseSome },
+            { label: "New Note", shortcut: KEYS.newNote.keys, disabled: !ready().length, onSelect: () => (newNote(), win.focus()) },
+            { label: recording() ? "Stop Recording" : "Record", shortcut: KEYS.record.keys, onSelect: startOrStop },
+            { label: "Transcribe Files…", shortcut: KEYS.files.keys, onSelect: chooseSome },
+            { type: "separator" },
+            { label: "Copy Note", shortcut: KEYS.copy.keys, disabled: !selected(), onSelect: does.copy },
+            // Without its shortcut, which a menu would take from text fields.
+            { label: "Delete Note…", disabled: !selected(), onSelect: does.remove },
           ],
         },
         {
           label: "View",
           submenu: [
-            { label: settings().showList ? "Hide Sidebar" : "Show Sidebar", shortcut: "ctrl+cmd+s", onSelect: () => change({ showList: !settings().showList }) },
-            { label: settings().showAgent ? "Hide Agent" : "Show Agent", shortcut: "alt+cmd+i", onSelect: () => change({ showAgent: !settings().showAgent }) },
+            { label: "Search Notes", shortcut: KEYS.search.keys, onSelect: does.search },
+            { label: "Next Note", shortcut: KEYS.next.keys, onSelect: does.next },
+            { label: "Previous Note", shortcut: KEYS.previous.keys, onSelect: does.previous },
+            { type: "separator" },
+            { label: "Ask Your Agent", shortcut: KEYS.ask.keys, disabled: !selected(), onSelect: does.ask },
+            { label: settings().source ? "Edit as Formatted Text" : "Edit as Markdown", shortcut: KEYS.source.keys, onSelect: does.source },
+            { label: settings().showList ? "Hide Sidebar" : "Show Sidebar", shortcut: KEYS.list.keys, onSelect: does.list },
+            { label: settings().showAgent ? "Hide Agent" : "Show Agent", shortcut: KEYS.agent.keys, onSelect: does.agent },
             { type: "separator" },
             { role: "toggleFullScreen" },
           ],

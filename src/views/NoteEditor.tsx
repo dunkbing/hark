@@ -2,14 +2,17 @@
 import { computed, effect, keymap, signal, Text, untracked, View } from "nsh";
 import { Button as Base, command, createRichEditor, Editor, type EditorRef, RichEditor, type RichEditorRef, setTextSelection } from "nsh/base";
 import type { Note } from "dictation";
-import { noteById, timeBefore, updateNote } from "../store/notes";
+import { isEmpty, noteById, timeBefore, updateNote } from "../store/notes";
+import { playFrom, playingNote, playOrPause } from "../store/player";
 import { settings } from "../store/settings";
 import { Icon, type IconName } from "../ui/icon";
+import { focusable } from "../ui/keys";
 import { type Mode, press, selected, start } from "../ui/vim";
 
 /** The time of the transcript's line the caret is in, to play from. */
 let atCaret: () => number = () => 0;
-export const caretTime = () => atCaret();
+/** Plays a note from the line the caret is in, or pauses it. */
+export const playHere = (id: string) => (playingNote() === id ? playOrPause() : void playFrom(id, atCaret()));
 
 const PLACEHOLDER = "Write, or press Record. What is said is written here too.";
 
@@ -24,6 +27,8 @@ export function NoteEditor(props: { note: Note }) {
 }
 
 const bodyOf = (id: string) => noteById(id)?.body ?? "";
+/** A new note is there to be written in. */
+const isNew = (id: string) => untracked(() => !!noteById(id) && isEmpty(noteById(id)!));
 
 /** The editor escapes the brackets of a time, which needs none. */
 const plain = (markdown: string) => markdown.replace(/\\\[(\d+(?::\d\d)+)\\\]/g, "[$1]").trimEnd();
@@ -41,6 +46,7 @@ function Rich(props: { id: string }) {
   const editor = createRichEditor({ content: last, format: "markdown" });
   let view: RichEditorRef | undefined;
   let atEnd = true;
+  focusable("note", () => editor.focus());
   atCaret = () => timeBefore(editor.textBetween(0, (editor.resolve(editor.selection.head ?? 0) as { end: number }).end, "\n"));
 
   const changed = () => {
@@ -73,6 +79,7 @@ function Rich(props: { id: string }) {
     <RichEditor
       ref={(r) => (view = r)}
       editor={editor}
+      autoFocus={isNew(id)}
       onChange={changed}
       onCompositionChange={({ composing }) => composing || (changed(), follow(bodyOf(id)))}
       onSelectionChange={() => picked.set(editor.selection.type === "text" && editor.selection.anchor !== editor.selection.head)}
@@ -140,6 +147,7 @@ function Source(props: { id: string }) {
   const id = props.id;
   let editor: EditorRef | undefined;
   let text = bodyOf(id);
+  focusable("note", () => editor?.focus());
   let at = 0;
   let head = { line: 0, column: 0 };
   // Vim's own changes, which come back as events, perhaps after a later key.
@@ -191,6 +199,7 @@ function Source(props: { id: string }) {
     <View class="min-h-0 w-full max-w-[720px] flex-1 self-center pl-5 pr-2">
       <Editor
         ref={(r) => (editor = r)}
+        autoFocus={isNew(id)}
         value={bodyOf(id)}
         onChange={({ value }) => {
           const echo = echoes.indexOf(value);

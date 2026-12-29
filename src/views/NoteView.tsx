@@ -1,4 +1,4 @@
-import { computed, linkedSignal, List, Text, View } from "nsh";
+import { computed, List, Text, View } from "nsh";
 import { Input, TitleBar } from "nsh/base";
 import { FileDialog } from "nsh/desktop";
 import { writeFile } from "fs/promises";
@@ -10,20 +10,18 @@ import { change, settings } from "../store/settings";
 import { IconButton } from "../ui/button";
 import { flash } from "../ui/fields";
 import { Icon } from "../ui/icon";
+import { focus } from "../ui/keys";
 import { confirm, Menu, MenuItem, notify } from "../ui/overlays";
 import { Segmented } from "../ui/segmented";
 import { AgentPanel } from "./AgentPanel";
 import { NoteEditor } from "./NoteEditor";
 import { RecordBar } from "./RecordBar";
-import { roomy, wide } from "./route";
+import { part, roomy, wide } from "./route";
 import { ShowList } from "./Sidebar";
 
 export function NoteView(props: { note: Note }) {
   const live = () => recordingNote() === props.note.id;
-  // Another note opens on its text.
-  const id = computed(() => props.note.id);
-  const chosen = linkedSignal<"note" | "agent">(() => (id(), "note"));
-  const tab = () => (roomy() ? "note" : chosen());
+  const tab = () => (roomy() ? "note" : part());
   const TABS = [
     { value: "note" as const, label: "Note" },
     { value: "agent" as const, label: "Agent" },
@@ -39,13 +37,13 @@ export function NoteView(props: { note: Note }) {
                 <IconButton icon="arrowLeft" label="All notes" onPress={() => select(null)} />
               </If>
               <If when={wide() && !roomy()}>
-                <Segmented options={TABS} value={tab()} onChange={chosen.set} />
+                <Segmented options={TABS} value={tab()} onChange={part.set} />
               </If>
             </View>
             <View class="flex-row items-center">
               <NoteMenu note={props.note} />
               <If when={roomy() && !settings().showAgent}>
-                <IconButton icon="panelRight" label="Show agent" onPress={() => change({ showAgent: true })} />
+                <IconButton icon="panelRight" label="Show agent" keys="agent" onPress={() => change({ showAgent: true })} />
               </If>
             </View>
           </View>
@@ -53,7 +51,7 @@ export function NoteView(props: { note: Note }) {
         <Heading note={props.note} live={live()} />
         <If when={!wide()}>
           <View class="flex-row px-5 pb-3">
-            <Segmented options={TABS} value={tab()} onChange={chosen.set} />
+            <Segmented options={TABS} value={tab()} onChange={part.set} />
           </View>
         </If>
         <If when={tab() === "note"} else={<AgentPanel note={props.note} />}>
@@ -71,7 +69,7 @@ export function NoteView(props: { note: Note }) {
           <TitleBar class="h-12">
             <View class="flex-1 flex-row items-center justify-between pl-5 pr-3">
               <Text role="header" class="text-sm font-semibold text-foreground">Agent</Text>
-              <IconButton icon="panelRight" label="Hide agent" onPress={() => change({ showAgent: false })} />
+              <IconButton icon="panelRight" label="Hide agent" keys="agent" onPress={() => change({ showAgent: false })} />
             </View>
           </TitleBar>
           <AgentPanel note={props.note} />
@@ -96,6 +94,7 @@ function Heading(props: { note: Note; live: boolean }) {
         value={props.note.title}
         onChange={({ value }) => updateNote(props.note.id, { title: value })}
         placeholder={titleOf({ ...props.note, title: "" })}
+        onSubmit={() => focus("note")}
         accessibilityLabel="Title"
         class="text-2xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground"
       />
@@ -172,19 +171,35 @@ async function exportNote(note: Note, format: keyof typeof FORMATS) {
   else await Notes.writePdf(chosen, titleOf(note), markdown(note), note.language);
 }
 
+export const copyNote = (note: Note) => Insert.copy(markdown(note));
+
+export function askToRemove(note: Note) {
+  if (recordingNote() === note.id) {
+    return notify(fileName() ? "Cancel the transcription before deleting its note." : "Stop the recording before deleting its note.");
+  }
+  confirm({
+    title: "Delete this note?",
+    message: `“${titleOf(note)}” with its sound and answers will be gone for good.`,
+    action: "Delete note",
+    onConfirm: () => removeNote(note.id),
+  });
+}
+
 function NoteMenu(props: { note: Note }) {
   const copied = flash();
-  const copy = () => Insert.copy(markdown(props.note)).then(copied.show, notify);
+  const copy = () => copyNote(props.note).then(copied.show, notify);
   return (
     <View class="flex-row items-center">
       <IconButton
         icon={settings().source ? "text" : "hash"}
         label={settings().source ? "Edit as formatted text" : "Edit as Markdown"}
+        keys="source"
         onPress={() => change({ source: !settings().source })}
       />
       <IconButton
         icon={copied.on() ? "check" : "copy"}
         label={copied.on() ? "Copied" : "Copy"}
+        keys="copy"
         disabled={!props.note.body.trim()}
         onPress={copy}
       />
@@ -201,16 +216,7 @@ function NoteMenu(props: { note: Note }) {
           icon="trash"
           danger
           label="Delete note"
-          onSelect={() =>
-            recordingNote() === props.note.id
-              ? notify(fileName() ? "Cancel the transcription before deleting its note." : "Stop the recording before deleting its note.")
-              : confirm({
-                  title: "Delete this note?",
-                  message: `“${titleOf(props.note)}” with its sound and answers will be gone for good.`,
-                  action: "Delete note",
-                  onConfirm: () => removeNote(props.note.id),
-                })
-          }
+          onSelect={() => askToRemove(props.note)}
         />
       </Menu>
     </View>

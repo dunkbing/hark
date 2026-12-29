@@ -1,6 +1,7 @@
-import { Text } from "nsh";
+import { keymap, Text } from "nsh";
 import { Button as Base, Tooltip } from "nsh/base";
 import { Icon, type IconName } from "./icon";
+import { type KeyName, KEYS } from "./keys";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -32,13 +33,13 @@ export function Button(props: {
 }
 
 /** An icon alone: `label` is its tooltip and what screen readers say. */
-export function IconButton(props: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; class?: string }) {
+export function IconButton(props: { icon: IconName; label: string; onPress: () => void; keys?: KeyName; disabled?: boolean; class?: string }) {
   return (
     <Base
       onPress={() => props.onPress()}
       disabled={props.disabled ?? false}
       accessibilityLabel={props.label}
-      tooltip={<Hint text={props.label} />}
+      tooltip={<Hint text={props.keys ? `${props.label}  ${keymap.label(KEYS[props.keys].keys)}` : props.label} />}
       class={`size-8 items-center justify-center rounded-(--radius) transition-colors duration-150 hover:bg-hover active:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45 motion-reduce:transition-none ${props.class ?? ""}`}
     >
       <Icon name={props.icon} class="tint-muted-foreground" />

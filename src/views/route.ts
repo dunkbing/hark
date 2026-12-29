@@ -1,4 +1,5 @@
-import { signal, windowSize } from "nsh";
+import { computed, linkedSignal, signal, windowSize } from "nsh";
+import { selected } from "../store/notes";
 
 /** Settings are open, in a dialog. */
 export const inSettings = signal(false);
@@ -7,3 +8,7 @@ export const inSettings = signal(false);
 export const wide = () => windowSize().width >= 760;
 /** The agent has a column of its own; otherwise it is a tab of the note. */
 export const roomy = () => windowSize().width >= 1080;
+
+const shown = computed(() => selected()?.id);
+/** Which part of a note shows where there is no room for both; another note opens on its text. */
+export const part = linkedSignal<"note" | "agent">(() => (shown(), "note"));

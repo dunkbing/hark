@@ -10,5 +10,6 @@ Hark is a notes app that listens. The words are the interface; everything else s
 - **A note is one Markdown text.** Speech is written into it, a line for each turn: `- **[00:18] Others:** Agreed.` It is edited as formatted text or, with the # button, as the Markdown itself.
 - **Widths.** From 1080: list, note, agent. From 760: list and note, with the agent as a tab. Under that, one at a time. The list and the agent can be hidden.
 - **Icons** are SF Symbols on macOS and Lucide elsewhere, always through `Icon`.
+- **Keyboard.** Everything can be done without the mouse. Shortcuts live in `src/ui/keys.ts`, which the menus, tooltips and Settings show.
 - **Words.** Say what a control does. An error says what happened and what to do next.
 - **Motion** only confirms a change of state, takes 150 ms, and stops when the system asks for less.
