@@ -7,6 +7,7 @@ Hark is a notes app that listens. The words are the interface; everything else s
 - **Type.** Titles 24 semibold, reading text 15/24, controls 13, details 12. Times and counts use tabular figures.
 - **Controls** are 32 high; the record button is 40 and the only pill.
 - **Colour comes from `theme.json`** (light and dark). Screens in `src/views` never name a colour; they use the controls in `src/ui`.
+- **A note is one Markdown text.** Speech is written into it, a line for each turn: `- **[00:18] Others:** Agreed.` It is edited as formatted text or, with the # button, as the Markdown itself.
 - **Widths.** From 1080: list, note, agent. From 760: list and note, with the agent as a tab. Under that, one at a time. The list and the agent can be hidden.
 - **Icons** are SF Symbols on macOS and Lucide elsewhere, always through `Icon`.
 - **Words.** Say what a control does. An error says what happened and what to do next.

@@ -1,5 +1,6 @@
 import { Image, platform } from "nsh";
 import { Symbols } from "dictation";
+import bold from "../../icons/bold.svg";
 import alert from "../../icons/circle-alert.svg";
 import arrowLeft from "../../icons/arrow-left.svg";
 import arrowUp from "../../icons/arrow-up.svg";
@@ -11,7 +12,11 @@ import ellipsis from "../../icons/ellipsis.svg";
 import fileDown from "../../icons/file-down.svg";
 import fileText from "../../icons/file-text.svg";
 import fileUp from "../../icons/file-up.svg";
+import hash from "../../icons/hash.svg";
+import heading from "../../icons/heading.svg";
 import headphones from "../../icons/headphones.svg";
+import italic from "../../icons/italic.svg";
+import list from "../../icons/list.svg";
 import listChecks from "../../icons/list-checks.svg";
 import mail from "../../icons/mail.svg";
 import mic from "../../icons/mic.svg";
@@ -32,7 +37,7 @@ import wand from "../../icons/wand-sparkles.svg";
 import x from "../../icons/x.svg";
 
 const ICONS = {
-  alert, arrowLeft, arrowUp, check, chevronDown, copy, download, ellipsis, fileDown, fileText, fileUp, headphones, listChecks, mail,
+  alert, arrowLeft, arrowUp, bold, check, chevronDown, copy, download, ellipsis, fileDown, fileText, fileUp, hash, heading, headphones, italic, list, listChecks, mail,
   mic, notebook, panelLeft, panelRight, pause, play, plus, search, settings, sparkles, square, terminal, text, trash, wand, x,
 };
 
@@ -43,6 +48,7 @@ const SYMBOLS: Record<IconName, string> = {
   alert: "exclamationmark.circle",
   arrowLeft: "chevron.left",
   arrowUp: "arrow.up",
+  bold: "bold",
   check: "checkmark",
   chevronDown: "chevron.down",
   copy: "doc.on.doc",
@@ -51,7 +57,11 @@ const SYMBOLS: Record<IconName, string> = {
   fileDown: "square.and.arrow.up",
   fileText: "doc.text",
   fileUp: "waveform.badge.plus",
+  hash: "number",
+  heading: "textformat.size",
   headphones: "headphones",
+  italic: "italic",
+  list: "list.bullet",
   listChecks: "checklist",
   mail: "envelope",
   mic: "mic.fill",

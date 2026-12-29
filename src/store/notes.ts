@@ -14,8 +14,12 @@ export const noteById = (id: string) => all().find((n) => n.id === id);
 
 export async function loadNotes() {
   const found = await Notes.all();
-  all.set(found.sort((a, b) => b.created - a.created));
+  all.set(found.map(merged).sort((a, b) => b.created - a.created));
 }
+
+/** Notes used to keep their transcript beside the text. The file changes with the next edit. */
+const merged = (n: Note): Note =>
+  n.segments.length ? { ...n, body: [n.body.trim(), transcript(n.segments)].filter(Boolean).join("\n\n"), segments: [] } : n;
 
 export function createNote(): Note {
   const note: Note = {
@@ -68,18 +72,21 @@ export function removeNote(id: string) {
   Notes.remove(id).catch(() => undefined);
 }
 
-export const isEmpty = (n: Note) => !n.title && !n.body.trim() && !n.segments.length && !n.replies.length;
+export const isEmpty = (n: Note) => !n.title && !n.body.trim() && !n.replies.length;
 
 /** The title, or the first words of a note without one. */
 export function titleOf(n: Note) {
   if (n.title.trim()) return n.title;
-  const text = (n.body.trim() || n.segments[0]?.text || "").split("\n")[0] ?? "";
+  const line = n.body.split("\n").find((l) => l.trim()) ?? "";
+  // Without its Markdown, and without when and by whom it was said.
+  const text = line
+    .replace(/^\s*(#+|[-*+>]|\d+[.)])\s+(\[[ x]\]\s+)?/, "")
+    .replace(/^\*\*\[[\d:]+\][^*]*\*\*\s*/, "")
+    .replace(/\\(?=[^\w\s])|\*\*|`/g, "");
   const words = text.split(/\s+/).slice(0, 8).join(" ");
   if (!words) return "New note";
   return words.length < text.length ? `${words.replace(/[.,;:]$/, "")}…` : words;
 }
-
-export const hasOthers = (segments: readonly Segment[]) => segments.some((s) => !s.mine);
 
 /** `4:05`, `1:02:09`. */
 export function clock(seconds: number) {
@@ -89,19 +96,39 @@ export function clock(seconds: number) {
   return h ? `${h}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`;
 }
 
-/** The transcript as text: with times and speakers when several people speak. */
-export function transcriptText(n: Note) {
-  const others = hasOthers(n.segments);
-  return n.segments
-    .map((s) => (others ? `[${clock(s.start)}] ${s.mine ? "Me" : "Others"}: ${s.text}` : s.text))
-    .join("\n\n");
+/** `[00:18]`, which sorts and lines up. */
+const stamp = (seconds: number) => clock(seconds).padStart(5, "0");
+
+/** Speech as Markdown, a line for each time someone speaks: `- **[00:18] Others:** Agreed.` */
+export function transcript(segments: readonly Segment[]) {
+  // One voice needs no name.
+  const named = segments.some((s) => !s.mine);
+  return segments
+    .map((s) => `- **[${stamp(s.start)}]${named ? (s.mine ? " Me:" : " Others:") : ""}** ${s.text.trim().replace(/[\\`*_<]/g, "\\$&")}`)
+    .join("\n");
+}
+
+/** The note's text with a recording after it, under a heading when there is text already. */
+export function withSpeech(body: string, segments: readonly Segment[], from: number) {
+  const said = transcript(segments);
+  if (!said || !body.trim()) return said || body;
+  const time = new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return `${body.trimEnd()}\n\n## ${stamp(from)} — Recorded ${time}\n\n${said}`;
+}
+
+/** The time of the last line of the transcript that starts in `text`, in seconds. */
+export function timeBefore(text: string) {
+  const found = [...text.matchAll(/\[(\d+(?::\d\d)+)\]|^(?:#+ )?(\d+(?::\d\d)+) —/gm)].at(-1);
+  return (found?.[1] ?? found?.[2] ?? "0").split(":").reduce((sum, part) => sum * 60 + Number(part), 0);
 }
 
 /** The whole note as Markdown. */
 export function markdown(n: Note) {
-  const parts = [`# ${titleOf(n)}`, new Date(n.created).toLocaleString()];
-  if (n.body.trim()) parts.push("## Notes", n.body.trim());
+  const body = n.body.trim();
+  // Its first line may be its title.
+  const parts = !n.title.trim() && body.startsWith("# ") ? [] : [`# ${titleOf(n)}`];
+  parts.push(new Date(n.created).toLocaleString());
+  if (body) parts.push(body);
   for (const r of n.replies) parts.push(`## ${r.title} (${r.agent})`, r.text);
-  if (n.segments.length) parts.push("## Transcript", transcriptText(n));
   return `${parts.join("\n\n")}\n`;
 }

@@ -1,6 +1,8 @@
 import { expect, open, test } from "nsh/test";
 import { BENEFIT } from "./src/store/license";
+import { timeBefore, titleOf, withSpeech } from "./src/store/notes";
 import { readableOn } from "./src/ui/accent";
+import { press, start as startVim } from "./src/ui/vim";
 
 const NOW = Date.now();
 const base = { title: "", created: NOW, body: "", segments: [], seconds: 0, language: "", replies: [] };
@@ -86,16 +88,16 @@ test("lists the notes and finds one by its text", async () => {
   expect(app.shows("text:Buy oat milk")).toBe(false);
 });
 
-test("shows who said what, and keeps edits", async () => {
+test("shows the transcript in the note, and keeps edits", async () => {
   const { app, saved } = await start(WIDE);
   await app.waitFor("text:Launch plan");
   await app.press("text:Launch plan");
-  expect(app.shows("text:Let's ship on Friday.")).toBe(true);
-  expect(app.shows("text:Others")).toBe(true);
-  await app.press("text:My notes");
-  await app.type("label:My notes", "Ask legal");
+  await app.waitFor("text:[00:05] Others: I will write the release notes.");
+  await app.type("label:Note", "");
+  await app.keyboard.press("ctrl+end");
+  await app.type("label:Note", " Ask legal.");
   await app.wait(600);
-  expect(saved.at(-1)?.body).toBe("Ask legal");
+  expect(saved.at(-1)?.body).toBe("- **[00:01] Me:** Let's ship on Friday.\n- **[00:05] Others:** I will write the release notes. Ask legal.");
 });
 
 test("gives a note to the agent and keeps the answer", async () => {
@@ -105,7 +107,7 @@ test("gives a note to the agent and keeps the answer", async () => {
   await app.press("text:Summarize");
   await app.waitFor("label:Copy answer");
   expect(runs[0]?.agent).toBe("claude");
-  expect(runs[0]?.prompt).toContain("[0:05] Others: I will write the release notes.");
+  expect(runs[0]?.prompt).toContain("**[00:05] Others:** I will write the release notes.");
   expect(runs[0]?.prompt.includes("oat milk")).toBe(false);
   expect(runs[0]?.files).toEqual([]);
   await app.wait(600);
@@ -127,6 +129,7 @@ test("on a narrow window shows the list or the note, with the agent as a tab", a
   await app.waitFor("text:Launch plan");
   await app.press("text:Launch plan");
   expect(app.shows("label:Search notes")).toBe(false);
+  expect(app.shows("label:Note")).toBe(true);
   await app.press("text:Agent");
   expect(app.shows("text:Summarize")).toBe(true);
   await app.press("label:All notes");
@@ -163,7 +166,7 @@ test("counts the trial down, and keeps the notes after it", async () => {
   const { app } = await start(WIDE, undefined, NOTES, { license: { trial: LONG_AGO } });
   await app.waitFor("text:Trial over. Get a license");
   await app.press("text:Launch plan");
-  expect(app.shows("text:Let's ship on Friday.")).toBe(true);
+  expect(app.shows("text:[00:01] Me: Let's ship on Friday.")).toBe(true);
 });
 
 test("takes a license, and refuses one for something else", async () => {
@@ -207,7 +210,7 @@ test("hides and shows the panes, and opens settings over the note", async () => 
   await app.press("text:Launch plan");
   await app.press("label:Settings");
   await app.waitFor("text:Quick capture");
-  expect(app.shows("text:Let's ship on Friday.")).toBe(true);
+  expect(app.shows("text:[00:01] Me: Let's ship on Friday.")).toBe(true);
   expect(app.shows("text:Check for updates")).toBe(true);
   await app.press("label:Close settings");
   await app.press("label:Hide sidebar");
@@ -225,20 +228,82 @@ test("writes on the system's accent in what reads on it", () => {
   expect(readableOn("#007aff")).toBe("#ffffff");
 });
 
-test("corrects a line of the transcript, and removes a cleared one", async () => {
+test("edits a note as Markdown, with Vim's keys when wanted", async () => {
   const { app, saved } = await start(WIDE);
   await app.waitFor("text:Launch plan");
-  await app.press("text:Launch plan");
-  await app.clear("label:Said at 0:01");
-  await app.type("label:Said at 0:01", "Let's ship on Monday.");
+  await app.press("label:Settings");
+  await app.press("label:Vim keys");
+  await app.press("label:Close settings");
+  await app.press("text:Buy oat milk");
+  await app.press("label:Edit as Markdown");
+  await app.waitFor("text:NORMAL");
+  await app.type("label:Note, as Markdown", "");
+  for (const key of ["g", "g", "d", "w", "shift+1", "shift+a"]) await app.keyboard.press(key);
+  await app.waitFor("text:INSERT");
+  await app.type("label:Note, as Markdown", "!");
+  await app.keyboard.press("Escape");
+  await app.waitFor("text:NORMAL");
   await app.wait(600);
-  const texts = () => (saved.at(-1) as unknown as { segments: { text: string }[] }).segments.map((s) => s.text);
-  expect(texts()).toEqual(["Let's ship on Monday.", "I will write the release notes."]);
-  await app.clear("label:Said at 0:05");
-  // Leaving the line.
-  await app.press("text:My notes");
-  await app.wait(600);
-  expect(texts()).toEqual(["Let's ship on Monday."]);
+  expect(saved.at(-1)?.body).toBe("oat milk!\nand bread");
+  await app.press("label:Edit as formatted text");
+  expect(app.shows("text:NORMAL")).toBe(false);
+});
+
+test("adds a recording to the text a note has", () => {
+  const said = [{ mine: true, start: 72, end: 74, text: "Run *all* tests." }];
+  expect(withSpeech("", said, 72)).toBe("- **[01:12]** Run \\*all\\* tests.");
+  const more = withSpeech("Agenda\n", said, 72);
+  expect(more).toMatch(/^Agenda\n\n## 01:12 — Recorded .+\n\n- \*\*\[01:12\]\*\* Run/);
+  expect(timeBefore(more)).toBe(72);
+  expect(timeBefore("- **[1:02:09] Me:** Yes")).toBe(3729);
+  expect(titleOf({ ...base, id: "x", body: "- **[00:00] Me:** Let's review." })).toBe("Let's review.");
+});
+
+/** The text and the caret after `keys`, with the caret at `at` first. */
+function vim(text: string, at: number, keys: string[]) {
+  let state = startVim();
+  for (const key of keys) {
+    const done = press(state, text, at, key);
+    if (!done) throw new Error(`${key} is not taken`);
+    state = done.vim;
+    if (done.edit) text = text.slice(0, done.edit.from) + done.edit.text + text.slice(done.edit.to);
+    at = done.at;
+  }
+  return [text, at, state.mode];
+}
+
+test("knows Vim's keys", () => {
+  const text = "one two three\nfour\n\nfive";
+  const cases: [number, string, string, number, string?][] = [
+    [0, "dw", "two three\nfour\n\nfive", 0],
+    [0, "2dw", "three\nfour\n\nfive", 0],
+    [4, "cw", "one  three\nfour\n\nfive", 4, "insert"],
+    [5, "diw", "one  three\nfour\n\nfive", 4],
+    [0, "dd", "four\n\nfive", 0],
+    [20, "dd", "one two three\nfour\n", 19],
+    [0, "yyp", "one two three\none two three\nfour\n\nfive", 14],
+    [4, "D", "one \nfour\n\nfive", 3],
+    [0, "ftx", "one wo three\nfour\n\nfive", 4],
+    [0, "dfe", " two three\nfour\n\nfive", 0],
+    [0, "vex", " two three\nfour\n\nfive", 0],
+    [0, "Vjd", "\nfive", 0],
+    [0, "J", "one two three four\n\nfive", 13],
+    [0, "rX", "Xne two three\nfour\n\nfive", 0],
+    [0, "3x", " two three\nfour\n\nfive", 0],
+    [0, "G", text, 20],
+    [12, "j", text, 17],
+    [0, "$", text, 12],
+    [8, "b", text, 4],
+    [0, "o", "one two three\n\nfour\n\nfive", 14, "insert"],
+    [0, "A", text, 13, "insert"],
+    [0, "ylP", `o${text}`, 0],
+    [0, "!Z", text, 0],
+  ];
+  for (const [at, keys, after, caret, mode] of cases) {
+    expect([keys, ...vim(text, at, [...keys])]).toEqual([keys, after, caret, mode ?? "normal"]);
+  }
+  expect(vim(text, 13, ["i", "escape"])).toEqual([text, 12, "normal"]);
+  expect(vim(text, 0, ["d", "escape", "w"])).toEqual([text, 4, "normal"]);
 });
 
 test("transcribes dropped files into notes of their own", async () => {
@@ -248,7 +313,7 @@ test("transcribes dropped files into notes of their own", async () => {
   await app.waitFor("text:two");
   expect(files).toEqual(["/tmp/My show.mp4", "/tmp/two.mp3"]);
   expect(app.shows("text:My show")).toBe(true);
-  expect(app.shows("text:Welcome to the show.")).toBe(true);
+  expect(app.shows("text:[00:00] Welcome to the show.")).toBe(true);
   expect(app.shows("text:Hark takes audio and video files only.")).toBe(true);
   await app.wait(600);
   expect(saved.map((n) => n.title).sort()).toEqual(["My show", "two"]);

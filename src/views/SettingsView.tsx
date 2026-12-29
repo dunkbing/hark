@@ -57,6 +57,11 @@ export function SettingsView() {
         <Section title="Agent" help="Hark runs the agent you already use, with your own sign-in. A note leaves this computer only when you ask your agent to work on it.">
           <AgentSettings />
         </Section>
+        <Section title="Writing">
+          <SettingRow title="Vim keys" help="When you edit a note as Markdown, with the # button above it.">
+            <Switch label="Vim keys" checked={settings().vim} onChange={(vim) => change({ vim })} />
+          </SettingRow>
+        </Section>
         <Section title="About">
           <SettingRow title={`Hark ${version()}`} help={UPDATES ? "Hark looks for a new version when it opens and once a day." : "New versions are on the website."}>
             <If when={UPDATES} else={<Button label="Website" onPress={() => void openUrl(SITE).catch(notify)} />}>
@@ -111,7 +116,7 @@ function Recording() {
       >
         <Switch label="Computer audio" checked={settings().computer} disabled={hears() === false} onChange={(computer) => change({ computer })} />
       </SettingRow>
-      <SettingRow title="Keep the sound" help="Lets you play back any line of a transcript. An hour takes about 115 MB; it is deleted with the note.">
+      <SettingRow title="Keep the sound" help="Lets you play a note from the line the cursor is in. An hour takes about 115 MB; it is deleted with the note.">
         <Switch label="Keep the sound" checked={settings().keepSound} onChange={(keepSound) => change({ keepSound })} />
       </SettingRow>
       <SettingRow wide title="Names and terms" help="One per line. Hark listens for them, so it spells them right.">

@@ -32,7 +32,7 @@ const rows = computed<Row[]>(() => {
   let day = "";
   for (const note of notes()) {
     if (words.length) {
-      const text = [note.title, note.body, ...note.segments.map((s) => s.text), ...note.replies.map((r) => r.text)]
+      const text = [note.title, note.body, ...note.replies.map((r) => r.text)]
         .join("\n")
         .toLowerCase();
       if (!words.every((w) => text.includes(w))) continue;

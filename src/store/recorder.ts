@@ -9,7 +9,7 @@ import { notify } from "../ui/overlays";
 import { inSettings } from "../views/route";
 import { ready } from "./languages";
 import { access, SHORT, startTrial } from "./license";
-import { backUp, createNote, isEmpty, noteById, removeNote, select, updateNote } from "./notes";
+import { backUp, createNote, isEmpty, noteById, removeNote, select, updateNote, withSpeech } from "./notes";
 import { closePlayer } from "./player";
 import { settings, vocabulary } from "./settings";
 
@@ -71,7 +71,7 @@ effect(() => {
     const s = session();
     const note = s && noteById(s.noteId);
     if (note && settledSegments().length) {
-      backUp(note.id, { segments: [...note.segments, ...settledSegments()], seconds: s.offset + seconds() });
+      backUp(note.id, { body: withSpeech(note.body, settledSegments(), s.offset), seconds: s.offset + seconds() });
     }
   }, 10_000);
   return () => {
@@ -124,7 +124,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
     if (transcript?.segments.length) {
       const said = shift(transcript.segments, note.seconds);
       updateNote(note.id, (n) => ({
-        segments: [...n.segments, ...said],
+        body: withSpeech(n.body, said, n.seconds),
         seconds: n.seconds + transcript.seconds,
         language: transcript.language,
       }));
@@ -212,7 +212,7 @@ async function transcribeOne(path: string) {
     });
     if (transcript?.segments.length) {
       const { segments, seconds, language } = transcript;
-      updateNote(note.id, { segments, seconds, language });
+      updateNote(note.id, (n) => ({ body: withSpeech(n.body, segments, 0), seconds, language }));
       kept = true;
     } else if (transcript) {
       notify(`No speech was heard in “${file}”.`);

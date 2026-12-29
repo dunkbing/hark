@@ -13,7 +13,7 @@ import { inSettings } from "./route";
 /** What the user's agent made of a note, and asking it for more. */
 export function AgentPanel(props: { note: Note }) {
   const run = () => runOf(props.note.id);
-  const material = () => props.note.segments.length > 0 || props.note.body.trim() !== "";
+  const material = () => props.note.body.trim() !== "";
   return (
     <View class="min-h-0 flex-1">
       <Scroll class="flex-1" contentClass="grow gap-7 px-5 py-5">

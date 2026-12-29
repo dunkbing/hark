@@ -2,12 +2,13 @@ import { effect, signal, Text, View } from "nsh";
 import { Button as Base, Slider } from "nsh/base";
 import { languageName, ready } from "../store/languages";
 import { busy, discard, elapsed, fileName, loudness, phase, progress, record, stop } from "../store/recorder";
-import { closePlayer, isRunning, playingNote, playOrPause, position, seek } from "../store/player";
+import { closePlayer, isRunning, playingNote, playFrom, playOrPause, position, seek } from "../store/player";
 import { change, settings } from "../store/settings";
 import { clock, noteById } from "../store/notes";
 import { Button, IconButton } from "../ui/button";
 import { Select } from "../ui/fields";
 import { Icon } from "../ui/icon";
+import { caretTime } from "./NoteEditor";
 import { wide } from "./route";
 
 /** The bar under a note: starts a recording, or shows and ends the running one. */
@@ -41,6 +42,9 @@ function Start(props: { noteId?: string; resumes?: boolean }) {
         <Text class="text-sm font-semibold text-record-foreground">{props.resumes ? "Record more" : "Record"}</Text>
       </Base>
       <View class="min-w-0 flex-row items-center gap-1">
+        <If when={props.resumes ? props.noteId : undefined}>
+          {(id) => <IconButton icon="play" label="Play from the cursor" onPress={() => void playFrom(id(), caretTime())} />}
+        </If>
         <Select
           plain
           icon={settings().computer ? "headphones" : "mic"}
