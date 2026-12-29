@@ -96,7 +96,7 @@ function Rich(props: { id: string }) {
         orderedMarker: "text-muted-foreground",
         nodes: {
           paragraph: "text-[15px] leading-6 text-foreground",
-          heading: "pt-3 text-lg font-semibold text-foreground",
+          heading: "pb-1.5 pt-3 text-lg font-semibold text-foreground",
           "heading[level=1]": "text-xl",
           bulletList: "gap-1.5 pl-6",
           orderedList: "gap-1.5 pl-6",
@@ -165,8 +165,10 @@ function Source(props: { id: string }) {
     text.split("\n").slice(0, p.line).reduce((sum, l) => sum + l.length + 1, 0) + p.column;
 
   const key = (name: string) => {
+    if (!editor) return;
     const done = press(state(), text, at, name);
-    if (!done || !editor) return;
+    // Pressed just after `i`, before the keys were let go of: it is text.
+    if (!done) return name.length === 1 ? editor.insert(name) : undefined;
     if (done.command) {
       state.set(done.vim);
       return editor.run(done.command);
@@ -186,10 +188,11 @@ function Source(props: { id: string }) {
     editor.setSelections([{ anchor: place(back ? to : from), head: place(back ? from : to) }]);
   };
 
+  // Bound again only when this changes: a key pressed meanwhile would be missed.
+  const typing = computed(() => state().mode === "insert");
   effect(() => {
     if (!settings().vim || !focused()) return;
-    const typing = state().mode === "insert";
-    const off = KEYS.filter(([, k]) => !typing || k === "escape").map(([stroke, k]) =>
+    const off = KEYS.filter(([, k]) => !typing() || k === "escape").map(([stroke, k]) =>
       keymap.bind(stroke, () => key(k), { when: "always", overFocused: true, repeat: true }),
     );
     return () => off.forEach((f) => f());
