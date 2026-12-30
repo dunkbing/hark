@@ -1,6 +1,7 @@
 // A note's Markdown, edited as formatted text or as it is written.
 import { computed, effect, keymap, signal, Text, untracked, View } from "nsh";
-import { Button as Base, command, createRichEditor, Editor, type EditorRef, RichEditor, type RichEditorRef, setTextSelection } from "nsh/base";
+import { Button as Base, command, createRichEditor, Editor, type EditorRef, RichEditor, type RichEditorRef, setTextSelection, StarterKit, TableKit } from "nsh/base";
+import { windowState } from "nsh/desktop";
 import type { Note } from "dictation";
 import { isEmpty, noteById, timeBefore, updateNote } from "../store/notes";
 import { playFrom, playingNote, playOrPause } from "../store/player";
@@ -43,7 +44,7 @@ const FORMATS: { icon: IconName; label: string; run: string }[] = [
 function Rich(props: { id: string }) {
   const id = props.id;
   let last = bodyOf(id);
-  const editor = createRichEditor({ content: last, format: "markdown" });
+  const editor = createRichEditor({ content: last, format: "markdown", extensions: [StarterKit, TableKit] });
   let view: RichEditorRef | undefined;
   focusable("note", () => editor.focus());
   atCaret = () => timeBefore(editor.textBetween(0, (editor.resolve(editor.selection.head ?? 0) as { end: number }).end, "\n"));
@@ -88,18 +89,29 @@ function Rich(props: { id: string }) {
       autoCorrect
       class="min-h-0 flex-1"
       classes={{
-        content: "w-full max-w-[720px] self-center px-6 pb-8",
+        content: "w-full max-w-[720px] gap-2 self-center px-6 pb-8",
         placeholder: "text-muted-foreground",
         bulletMarker: "text-muted-foreground",
         orderedMarker: "text-muted-foreground",
+        // The editor draws none of these by itself.
+        taskCheckbox: "mt-1 size-4 rounded border border-muted-foreground checked:border-primary checked:bg-primary",
+        taskCheckmark: "text-[11px] text-primary-foreground",
         nodes: {
           paragraph: "text-[15px] leading-6 text-foreground",
-          heading: "pb-1.5 pt-3 text-lg font-semibold text-foreground",
+          heading: "pt-3 text-lg font-semibold text-foreground",
           "heading[level=1]": "text-xl",
           bulletList: "gap-1.5 pl-6",
           orderedList: "gap-1.5 pl-6",
+          taskList: "gap-1.5",
+          taskItem: "gap-2.5",
+          blockquote: "border-l-2 border-border pl-3",
+          codeBlock: "rounded-(--radius) bg-muted px-3 py-2 font-mono text-[13px] leading-5 text-foreground",
+          horizontalRule: "my-2 h-px bg-border",
+          table: "border-l border-t border-border",
+          tableCell: "border-b border-r border-border px-2 py-1",
+          tableHeader: "border-b border-r border-border bg-muted px-2 py-1 font-semibold",
         },
-        marks: { bold: "font-semibold" },
+        marks: { bold: "font-semibold", italic: "italic", code: "rounded bg-muted font-mono text-[13px]", link: "underline", strike: "line-through" },
       }}
       bubbleMenu={
         picked() ? (
@@ -174,6 +186,13 @@ function Source(props: { id: string }) {
     carets.push(at);
     editor.setSelections([{ anchor: place(at), head: place(at) }]);
   });
+
+  const active = computed(() => focused() && windowState()?.focused !== false);
+  const caret = () => {
+    if (!settings().vim || state().mode === "insert") return "";
+    // Its opacity takes the place of the editor's, which hides it by itself.
+    return active() ? `w-2 opacity-50 ${ahead() ? "-translate-x-2" : ""}` : "opacity-0";
+  };
 
   const key = (name: string) => {
     if (!editor) return;
@@ -261,7 +280,7 @@ function Source(props: { id: string }) {
         lineHeight={22}
         placeholder={PLACEHOLDER}
         accessibilityLabel="Note, as Markdown"
-        classes={{ caret: settings().vim && state().mode !== "insert" ? `w-2 opacity-50 ${ahead() ? "-translate-x-2" : ""}` : "" }}
+        classes={{ caret: caret() }}
         class="min-h-0 flex-1"
       />
       <If when={settings().vim}>

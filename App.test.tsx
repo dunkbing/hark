@@ -311,6 +311,19 @@ test("edits a note as Markdown, with Vim's keys when wanted", async () => {
   expect(app.shows("text:NORMAL")).toBe(false);
 });
 
+test("keeps tables and tasks when a note is edited as formatted text", async () => {
+  const body = "| Who | What |\n| --- | --- |\n| Me | Notes |\n\n- [x] done\n- [ ] not yet\n\nEnd";
+  const { app, saved } = await start(WIDE, undefined, [{ ...base, id: "t", title: "Table", body, segments: [] }]);
+  await app.waitFor("text:Table");
+  await app.press("text:Table");
+  await app.waitFor("text:not yet");
+  await app.type("label:Note", "!");
+  await app.wait(700);
+  const now = saved.at(-1)?.body ?? "";
+  expect(now.replace("!", "")).toBe(body);
+  expect(now).toMatch(/!/);
+});
+
 test("adds a recording to the text a note has", () => {
   const said = [{ mine: true, start: 72, end: 74, text: "Run *all* tests." }];
   expect(withSpeech("", said, 72)).toBe("- **[01:12]** Run \\*all\\* tests.");
