@@ -16,7 +16,9 @@ export interface Settings {
   shortcut: string;
   /** What a recording started with the shortcut does with its text, besides the note. */
   insert: "off" | "paste" | "pasteShift";
-  /** Names and terms, one per line. */
+  /** Pastes the last dictation again, in any app; `""` for none. */
+  again: string;
+  /** Names, terms and replacements, one per line (`words.ts`). */
   vocabulary: string;
   /** The agent's id, or `"custom"`. */
   agent: string;
@@ -40,6 +42,7 @@ const DEFAULTS: Settings = {
   keepSound: true,
   shortcut: "ctrl+shift+space",
   insert: "paste",
+  again: "ctrl+alt+v",
   vocabulary: "",
   agent: "",
   agentCommand: "",
@@ -63,9 +66,3 @@ export function change(some: Partial<Settings>) {
   stored.set({ ...stored(), ...some });
   void Storage.setItem(KEY, JSON.stringify(stored()));
 }
-
-export const vocabulary = () =>
-  settings()
-    .vocabulary.split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);

@@ -4,14 +4,15 @@ import { basename, extname } from "path";
 import { fileURLToPath } from "url";
 import { computed, effect, Notifications, signal } from "nsh";
 import { FileDialog } from "nsh/desktop";
-import { Insert, Recorder, type RecordingState, type Segment, Videos } from "dictation";
+import { Insert, Recorder, type RecordingState, type Segment, type Transcript, Videos } from "dictation";
 import { notify } from "../ui/overlays";
 import { inSettings, openSettings } from "../views/route";
 import { ready } from "./languages";
 import { access, SHORT, startTrial } from "./license";
 import { backUp, createNote, isEmpty, noteById, removeNote, select, updateNote, withSpeech } from "./notes";
 import { closePlayer } from "./player";
-import { settings, vocabulary } from "./settings";
+import { settings } from "./settings";
+import { replacer, terms } from "./words";
 
 interface Session {
   noteId: string;
@@ -32,6 +33,8 @@ const session = signal<Session | null>(null);
 const state = signal<() => RecordingState>(() => ({ phase: "idle", settled: [], open: [], language: null, progress: null }));
 const level = signal<() => number>(() => 0);
 const seconds = signal(0);
+/** What the last quick capture said. */
+let last = "";
 const fetching = signal<number | null>(null);
 
 export const phase = computed(() => state()().phase);
@@ -83,6 +86,22 @@ effect(() => {
   };
 });
 
+/** The transcript with the user's replacements. */
+function corrected(transcript: Transcript | null) {
+  if (!transcript) return null;
+  const replace = replacer(settings().vocabulary);
+  return { ...transcript, text: replace(transcript.text), segments: transcript.segments.map((s) => ({ ...s, text: replace(s.text) })) };
+}
+
+/** Throws a quick capture away: also with the shortcut's own keys, still held. */
+const cancelKeys = () => ["escape", ...(settings().shortcut.includes("+") ? [settings().shortcut.replace(/[^+]+$/, "escape")] : [])];
+
+const paste = (text: string) =>
+  Insert.paste(text, settings().insert === "pasteShift").catch((error) => notify(`${error.message} The text is on the clipboard.`));
+
+/** Pastes what the last quick capture said once more. */
+export const pasteAgain = () => (last ? paste(last) : notify("There is no dictation to paste yet."));
+
 /** Records into the note `noteId`, or a new one. */
 export async function record(options: { noteId?: string; quick?: boolean } = {}) {
   if (session()) return;
@@ -103,7 +122,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
   if (options.quick) {
     void Notifications.requestPermission()
       // Granted later than the recording ended, there is nothing to show.
-      .then((given) => given === "granted" && session() && Notifications.show({ id: NOTICE, title: "Hark is recording", body: "Press the shortcut again to stop.", silent: true }))
+      .then((given) => given === "granted" && session() && Notifications.show({ id: NOTICE, title: "Hark is recording", body: "Press the shortcut again to stop, or Esc to throw it away.", silent: true }))
       .catch(() => undefined);
   }
   const { language, microphone } = settings();
@@ -115,14 +134,15 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
     void Recorder.microphones().then((all) => all.length || notify("No microphone is connected, so only the computer's audio is recorded."), () => undefined);
   }
   try {
-    const transcript = await Recorder.start({
+    const transcript = corrected(await Recorder.start({
       languages: ready().includes(language) ? [language] : ready(),
       microphone: microphone || null,
       computer,
-      vocabulary: vocabulary(),
+      vocabulary: terms(settings().vocabulary),
       keepFor: settings().keepSound ? note.id : null,
       offset: note.seconds,
-    });
+      cancelKeys: options.quick ? cancelKeys() : [],
+    }));
     if (transcript?.interrupted) notify("The microphone was disconnected, so the recording ended. What was said is kept.");
     if (transcript?.segments.length) {
       const said = shift(transcript.segments, note.seconds);
@@ -131,10 +151,9 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
         seconds: n.seconds + transcript.seconds,
         language: transcript.language,
       }));
-      if (options.quick && settings().insert !== "off") {
-        await Insert.paste(transcript.text, settings().insert === "pasteShift").catch((error) =>
-          notify(`${error.message} The text is on the clipboard.`),
-        );
+      if (options.quick) {
+        last = transcript.text;
+        if (settings().insert !== "off") await paste(last);
       }
     } else if (transcript && !transcript.interrupted) {
       notify("Nothing was heard. Check the microphone in Settings.");
@@ -218,13 +237,13 @@ async function recognize(noteId: string, path: string, file: string, link?: stri
   const { language, keepSound } = settings();
   let kept = false;
   try {
-    const transcript = await Recorder.transcribe({
+    const transcript = corrected(await Recorder.transcribe({
       path,
       languages: ready().includes(language) ? [language] : ready(),
-      vocabulary: vocabulary(),
+      vocabulary: terms(settings().vocabulary),
       keepFor: keepSound ? noteId : null,
       atMost: access() === "ended" ? SHORT : null,
-    });
+    }));
     if (!transcript) return false;
     if (transcript.segments.length) {
       const { segments, seconds, language } = transcript;

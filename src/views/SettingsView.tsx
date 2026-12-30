@@ -21,7 +21,7 @@ const SITE = "https://hark.dunkbing.dev";
 
 const SHORTCUT_HELP = {
   off: "Records from any app.",
-  hold: "Records from any app. Press it, or hold it while you talk.",
+  hold: "Press it, or hold it while you talk. Esc throws it away.",
   press: "Records from any app.",
   taken: MAC ? "macOS did not give Hark this shortcut. Try another." : "The desktop did not give Hark this shortcut. Try another, or bind “Hark --toggle” in its keyboard settings.",
 };
@@ -100,7 +100,7 @@ function General() {
       <SettingRow title="Vim keys" help="When you edit a note as Markdown.">
         <Switch label="Vim keys" checked={settings().vim} onChange={(vim) => change({ vim })} />
       </SettingRow>
-      <SettingRow wide title="Names and terms" help="One per line, so Hark spells them right.">
+      <SettingRow wide title="Names and terms" help="One per line, so Hark spells them right. To replace what it hears: my email = me@example.com">
         <TextArea label="Names and terms" placeholder={"Kubernetes\nAnaïs Moreau"} value={settings().vocabulary} onChange={(value) => change({ vocabulary: value })} class="h-16" />
       </SettingRow>
     </View>
@@ -129,17 +129,23 @@ function AgentSettings() {
   );
 }
 
+function Keys(props: { label: string; value: string; onChange: (keys: string) => void }) {
+  return (
+    <ShortcutInput
+      value={props.value}
+      onChange={({ value }) => props.onChange(value)}
+      placeholder="Press keys"
+      accessibilityLabel={props.label}
+      class="h-8 min-w-40 items-center justify-center rounded-(--radius) border border-input px-3 text-[13px] text-foreground focus:border-ring focus:ring-2 focus:ring-ring data-empty:text-muted-foreground"
+    />
+  );
+}
+
 function Shortcuts() {
   return (
     <View>
       <SettingRow title="Quick capture" help={SHORTCUT_HELP[shortcutMode()]}>
-        <ShortcutInput
-          value={settings().shortcut}
-          onChange={({ value }) => change({ shortcut: value })}
-          placeholder="Press keys"
-          accessibilityLabel="Quick capture shortcut"
-          class="h-8 min-w-40 items-center justify-center rounded-(--radius) border border-input px-3 text-[13px] text-foreground focus:border-ring focus:ring-2 focus:ring-ring data-empty:text-muted-foreground"
-        />
+        <Keys label="Quick capture shortcut" value={settings().shortcut} onChange={(shortcut) => change({ shortcut })} />
       </SettingRow>
       <SettingRow title="When it stops">
         <Select
@@ -154,6 +160,9 @@ function Shortcuts() {
           onChange={(insert) => change({ insert: insert as "off" | "paste" | "pasteShift" })}
           class="w-56"
         />
+      </SettingRow>
+      <SettingRow title="Paste again" help="The last quick capture, in any app.">
+        <Keys label="Paste again shortcut" value={settings().again} onChange={(again) => change({ again })} />
       </SettingRow>
       <If when={!allowed()}>
         <SettingRow title="Pasting and holding" help="macOS asks you to allow both, under Accessibility.">

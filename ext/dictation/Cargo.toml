@@ -47,6 +47,13 @@ objc2-core-audio = "0.3"
 objc2-core-foundation = "0.3"
 objc2-foundation = "0.3"
 
+# Pictures on the clipboard, which macOS keeps as they are (src/copied.rs).
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+arboard = { version = "3.7", default-features = false, features = ["image-data"] }
+
+[dev-dependencies]
+arboard = { version = "3.7", default-features = false, features = ["image-data"] }
+
 # Recognition is a tight numeric loop: a debug build could not keep up.
 [profile.dev.package.tinyasr]
 opt-level = 3

@@ -3,6 +3,7 @@
 //! user's agents, hears the global hotkey and types into other apps.
 
 mod agents;
+mod copied;
 mod hotkey;
 mod insert;
 mod media;
@@ -113,6 +114,9 @@ pub struct RecordingOptions {
     pub keep_for: Option<String>,
     /// How many seconds into that note's sound the recording goes on.
     pub offset: f64,
+    /// Keystrokes that cancel it from any app; other apps do not get them
+    /// while it runs. Without effect where the app may not read the keyboard.
+    pub cancel_keys: Vec<String>,
 }
 
 /// An audio or video file to transcribe.
@@ -170,7 +174,11 @@ fn store() -> Result<Store, String> {
 }
 
 /// Runs a request to its end, showing how it goes in `RecordingState`.
-async fn run(request: Request, first: Phase) -> Result<Option<Transcript>, String> {
+async fn run(
+    request: Request,
+    first: Phase,
+    cancel_keys: Vec<String>,
+) -> Result<Option<Transcript>, String> {
     let control = Control::default();
     {
         let mut current = CURRENT.lock().unwrap();
@@ -186,6 +194,19 @@ async fn run(request: Request, first: Phase) -> Result<Option<Transcript>, Strin
         ..Default::default()
     });
     let (send, mut updates) = unbounded_channel();
+    // Dropped with the recording, however it ends: the keys are other apps' too.
+    let keys = blocking({
+        let control = control.clone();
+        move || {
+            let keys: Vec<&str> = cancel_keys.iter().map(String::as_str).collect();
+            (!keys.is_empty()).then(|| {
+                hotkey::hear(&keys, move |_| {
+                    control.cancel();
+                    false
+                })
+            })
+        }
+    });
     recognizer::start(request, control, move |update| {
         let _ = send.send(update);
     });
@@ -203,6 +224,7 @@ async fn run(request: Request, first: Phase) -> Result<Option<Transcript>, Strin
             Update::Done(done) => result = done,
         }
     }
+    drop(keys.await);
     *CURRENT.lock().unwrap() = None;
     level.set(Level(0.0));
     state.set(RecordingState::default());
@@ -250,7 +272,7 @@ impl Recorder {
             languages: options.languages,
             vocabulary: options.vocabulary,
         };
-        run(request, Phase::Starting).await
+        run(request, Phase::Starting, options.cancel_keys).await
     }
 
     /// Transcribes an audio or video file; resolves with the transcript, or
@@ -267,7 +289,7 @@ impl Recorder {
             languages: options.languages,
             vocabulary: options.vocabulary,
         };
-        run(request, Phase::Reading).await
+        run(request, Phase::Reading, Vec::new()).await
     }
 
     /// Ends the recording and settles the text; `start()` then resolves.
@@ -692,12 +714,13 @@ pub struct Hotkey;
 impl Hotkey {
     /// Calls `listener` with `true` when `keystroke` is pressed and `false`
     /// when it is released, in any app. Resolves when `stop()` or another
-    /// `listen()` ends it; rejects where the app may not read the keyboard.
+    /// `listen()` of the same `name` ends it; rejects where the app may not read the keyboard.
     pub async fn listen(
+        name: String,
         keystroke: String,
         #[args(pressed)] listener: Callback<bool>,
     ) -> Result<(), String> {
-        let mut events = blocking(move || hotkey::listen(&keystroke))
+        let mut events = blocking(move || hotkey::listen(&name, &keystroke))
             .await
             .map_err(|e| e.to_string())??;
         while let Some(pressed) = events.recv().await {
@@ -706,9 +729,9 @@ impl Hotkey {
         Ok(())
     }
 
-    /// Stops listening.
-    pub fn stop() {
-        hotkey::stop();
+    /// Stops listening for the hotkey `name`.
+    pub fn stop(name: String) {
+        hotkey::stop(&name);
     }
 }
 
@@ -718,7 +741,7 @@ pub struct Insert;
 
 #[module]
 impl Insert {
-    /// Pastes `text` into the focused app and restores the clipboard's text;
+    /// Pastes `text` into the focused app and restores the clipboard;
     /// `withShift` sends Ctrl+Shift+V, which terminals take outside macOS.
     /// When it rejects, `text` is on the clipboard.
     pub async fn paste(text: String, with_shift: bool) -> Result<(), String> {

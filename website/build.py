@@ -25,7 +25,7 @@ FAQ = [
  ("Which AI agents can I use?", "Claude Code, Codex and Gemini CLI, with the sign-in you already have, or any command that reads text and prints an answer. With a local model, such as one run by Ollama, the summary stays on your computer too."),
  ("Can it transcribe a file I already have?", "Yes. Drop in audio or video: MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV or WebM. Each file becomes a note."),
  ("Can it transcribe a YouTube video?", "Yes, if you have yt-dlp, a free tool, on your computer. Choose YouTube link under the transcribe button and paste the address. The sound is fetched, turned into a note on your computer, and the fetched file is deleted. Use it for videos you may download."),
- ("Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and Hark listens for them so that it spells them right."),
+ ("Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and Hark listens for them so that it spells them right, or have it write something else for what it hears: my email = me@example.com."),
  ("What does it cost?", "Everything is free for a week from your first recording or file. A license is one payment of $5.79 for up to 3 computers. Without one, Hark keeps working, but recordings and files are limited to 10 minutes, without the computer's audio. Your notes stay readable and exportable either way."),
  ("What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."),
 ]
@@ -131,7 +131,7 @@ index = head('Hark: private call transcription and notes for Mac and Linux',
 
   <section class="said" data-at="0:31">
     <h2>Talk into any app</h2>
-    <p>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Space</kbd>, say it, and the text is pasted where you were typing. Every capture is kept as a note too.</p>
+    <p>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Space</kbd>, say it, and the text is pasted where you were typing. <kbd>Esc</kbd> throws it away, and <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> pastes the last one again. Every capture is kept as a note too.</p>
   </section>
 
   <section class="said" data-at="0:38">
@@ -236,7 +236,7 @@ D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.js
 - Speech recognition: on the device, {N} languages, works offline after a download of about 30 to 40 MB per language
 - Calls: records the microphone and the computer's audio as two speakers, "Me" and "Others"; no bot joins the meeting
 - Notes: one Markdown document each, with the transcript in it as lines such as `- **[00:18] Others:** Agreed.`; formatted or Markdown editing, optional Vim keys, shortcuts for everything
-- Dictation: Ctrl+Shift+Space in any app, and the text is pasted there
+- Dictation: Ctrl+Shift+Space in any app, and the text is pasted there; Esc cancels, Ctrl+Alt+V pastes the last one again; the user can list words to replace
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
 - Price: free for a week, then $5.79 once for up to 3 computers; without a license recordings and files are limited to 10 minutes, without the computer's audio
 - Needs: macOS 14.6 or later on Apple silicon, or Linux x86_64 with GTK 4.14 or later

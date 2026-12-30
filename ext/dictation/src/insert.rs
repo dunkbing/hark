@@ -10,6 +10,8 @@ use std::{
 use arboard::Clipboard;
 use enigo::{Direction, Enigo, Key, Keyboard, NewConError, Settings};
 
+use crate::copied::Copied;
+
 /// Kept open: on X11 and Wayland the clipboard's text is served by the app
 /// that set it. Also keeps two pastes from interleaving.
 static CLIPBOARD: Mutex<Option<Clipboard>> = Mutex::new(None);
@@ -21,20 +23,17 @@ pub fn copy(text: &str) -> Result<(), String> {
     with_clipboard(|c| c.set_text(text).map_err(text_error))
 }
 
-/// Pastes `text` and puts back the text that was on the clipboard. On an
+/// Pastes `text` and puts back what was on the clipboard. On an
 /// error, `text` is left on the clipboard for the user to paste.
 pub fn paste(text: &str, with_shift: bool) -> Result<(), String> {
     with_clipboard(|clipboard| {
-        let before = clipboard.get_text().ok();
+        let before = Copied::read(clipboard);
         clipboard.set_text(text).map_err(text_error)?;
         // The clipboard managers of the desktop see it first.
         std::thread::sleep(Duration::from_millis(60));
         press_paste(with_shift)?;
         std::thread::sleep(SETTLE);
-        if let Some(before) = before {
-            clipboard.set_text(before).map_err(text_error)?;
-        }
-        Ok(())
+        before.restore(clipboard)
     })
 }
 
@@ -46,7 +45,7 @@ fn with_clipboard<R>(f: impl FnOnce(&mut Clipboard) -> Result<R, String>) -> Res
     f(slot.as_mut().expect("opened above"))
 }
 
-fn text_error(error: arboard::Error) -> String {
+pub fn text_error(error: arboard::Error) -> String {
     format!("The clipboard could not be used: {error}")
 }
 

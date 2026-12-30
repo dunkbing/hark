@@ -1,9 +1,9 @@
-// The global shortcut. Pressed, it starts or stops a recording; held, it
-// records until released.
+// The global shortcuts. The first, pressed, starts or stops a recording; held,
+// it records until released. The other pastes the last dictation again.
 import { computed, effect, lifecycle, platform, signal } from "nsh";
 import { GlobalShortcut } from "nsh/desktop";
 import { Hotkey, Insert } from "dictation";
-import { busy, stop, toggle } from "./recorder";
+import { busy, pasteAgain, stop, toggle } from "./recorder";
 import { settings } from "./settings";
 
 const HOLD = 400;
@@ -35,7 +35,7 @@ async function listen(keystroke: string, current: () => boolean) {
   works.set("hold");
   try {
     // Runs for as long as it listens.
-    await Hotkey.listen(keystroke, onKey);
+    await Hotkey.listen("capture", keystroke, onKey);
   } catch {
     if (!current()) return;
     // The app may not read the keyboard: the desktop's shortcuts, which
@@ -57,11 +57,27 @@ export function followShortcut() {
     allowed();
     const keystroke = settings().shortcut;
     let live = true;
-    GlobalShortcut.unregisterAll();
-    Hotkey.stop();
-    if (keystroke) void listen(keystroke, () => live);
+    if (!keystroke) return;
+    void listen(keystroke, () => live);
     return () => {
       live = false;
+      GlobalShortcut.unregister(keystroke);
+      Hotkey.stop("capture");
+    };
+  });
+  effect(() => {
+    allowed();
+    const keystroke = settings().again;
+    if (!keystroke) return;
+    let live = true;
+    // Once released, or the app would get its keys with the paste.
+    void Hotkey.listen("again", keystroke, (pressed) => void (pressed || pasteAgain())).catch(() => {
+      if (live) return GlobalShortcut.register(keystroke, pasteAgain).then(() => undefined, () => undefined);
+    });
+    return () => {
+      live = false;
+      GlobalShortcut.unregister(keystroke);
+      Hotkey.stop("again");
     };
   });
 }

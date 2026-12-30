@@ -1,6 +1,7 @@
 import { expect, open, test } from "nsh/test";
 import { BENEFIT } from "./src/store/license";
 import { timeBefore, titleOf, withSpeech } from "./src/store/notes";
+import { replacer, terms } from "./src/store/words";
 import { readableOn } from "./src/ui/accent";
 import { press, start as startVim } from "./src/ui/vim";
 
@@ -27,17 +28,18 @@ interface Run {
   files: { name: string; text: string }[];
 }
 
-async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; license?: object; polar?: Record<string, object>; ytdlp?: boolean } = {}) {
+async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; license?: object; polar?: Record<string, object>; ytdlp?: boolean; settings?: object } = {}) {
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
   const files: string[] = [];
+  const cancelKeys: string[][] = [];
   const app = await open("./App.tsx", {
     platform: more.platform ?? "linux",
     network: more.polar ?? {},
     ...size,
     storage: {
-      settings: JSON.stringify({ languages: ["en"], shortcut: "" }),
+      settings: JSON.stringify({ languages: ["en"], shortcut: "", again: "", ...more.settings }),
       ...(more.license ? { license: JSON.stringify(more.license) } : {}),
     },
     modules: {
@@ -57,7 +59,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
           const segments = path.includes("music") ? [] : [{ mine: true, start: 0, end: 2, text: "Welcome to the show." }];
           return { segments, text: "", language: "en", seconds: 2, interrupted: false };
         },
-        "Recorder.start": async () => ({ segments: [{ mine: true, start: 0, end: 2, text: "The last word." }], text: "", language: "en", seconds: 2, interrupted: false }),
+        "Recorder.start": async (options) => (cancelKeys.push((options as unknown as { cancelKeys: string[] }).cancelKeys), { segments: [{ mine: true, start: 0, end: 2, text: "The last word." }], text: "", language: "en", seconds: 2, interrupted: false }),
         "Videos.available": async () => more.ytdlp ?? false,
         "Videos.fetch": async (url) => {
           files.push(url as string);
@@ -73,7 +75,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
       },
     },
   });
-  return { app, saved, removed, runs, files };
+  return { app, saved, removed, runs, files, cancelKeys };
 }
 
 const WIDE = { width: 1200, height: 800 };
@@ -156,6 +158,25 @@ test("deletes a note only once confirmed", async () => {
   await app.press("role:button[Delete note]");
   await app.wait(300);
   expect(removed).toEqual(["a"]);
+});
+
+test("writes the user's words, and leaves Esc to other apps unless dictating", async () => {
+  const { app, saved, cancelKeys } = await start(WIDE, undefined, NOTES, { settings: { vocabulary: "Kubernetes\nlast word = final say" } });
+  await app.waitFor("text:Launch plan");
+  await app.press("text:Record");
+  await app.wait(700);
+  expect(saved.at(-1)?.body).toContain("The final say.");
+  expect(cancelKeys).toEqual([[]]);
+});
+
+test("replaces whole words, once and whatever their case", () => {
+  const words = "Kubernetes\nE=mc2\nmy email = me@$&.com\nmy = your\nemail address = my email\n東京 = Tokyo\nc++ = C plus plus\n = nothing";
+  expect(terms(words)).toEqual(["Kubernetes", "E=mc2", "= nothing"]);
+  const replace = replacer(words);
+  expect(replace("My  email is in myself, my email.")).toBe("me@$&.com is in myself, me@$&.com.");
+  expect(replace("The email address of my cat")).toBe("The my email of your cat");
+  expect(replace("今日は東京です, c++!")).toBe("今日はTokyoです, C plus plus!");
+  expect(replacer("Kubernetes")("as it was")).toBe("as it was");
 });
 
 test("speaks of macOS on macOS, and asks to be allowed to paste", async () => {
