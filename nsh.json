@@ -1,7 +1,7 @@
 {
   "name": "TinyScribe",
   "id": "io.github.dunkbing.TinyScribe",
-  "version": "0.1.0-beta.4",
+  "version": "0.1.0",
   "icon": "icons/app.png",
   "theme": "theme.json",
   "singleInstance": true,

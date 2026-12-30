@@ -107,7 +107,7 @@ index = head(f'TinyScribe: private call transcription and notes for {SYSTEMS}',
       <a class="button" href="{DMG}">Download for Mac</a>
       <a class="quiet" href="#install">Install on {"Windows or Linux" if EXE else "Linux"}</a>
     </p>
-    <p class="small">Free. Beta {V}. macOS 14.6 or later, Apple silicon.</p>
+    <p class="small">Free. Version {V}. macOS 14.6 or later, Apple silicon.</p>
   </section>
 
   <figure class="shot">
@@ -247,7 +247,7 @@ D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.js
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
 - Price: free, every feature; donations through GitHub Sponsors, Ko-fi or Buy Me a Coffee
 - Needs: macOS 14.6 or later on Apple silicon, {WINDOWS + ", " if EXE else ""}or Linux x86_64 with GTK 4.14 or later
-- Status: beta, version {V}
+- Version: {V}
 - Source: open to read and build for yourself under PolyForm Strict 1.0.0 (not an open source license)
 
 ## Pages
