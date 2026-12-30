@@ -1,4 +1,4 @@
-# Written by build.py
+# Written by build.ts
 public/*.html
 public/tinyscribe-*.png
 public/llms.txt

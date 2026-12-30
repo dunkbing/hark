@@ -52,6 +52,6 @@ if [ "${1:-}" = --publish ]; then
   fi
   if [ "$signed" != 0 ]; then scripts/publish-update.sh; fi
   # Last: it links to the Windows build as well.
-  python3 website/build.py
+  bun website/build.ts
   (cd website && npx --yes cf@1.3.0 deploy ./public)
 fi
