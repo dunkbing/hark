@@ -1,7 +1,7 @@
 // The app's shell: starts the stores, the window and the tray.
 import { cleanup, computed, effect, keymap, mount, platform, signal, Text, View } from "nsh";
 import { Application, currentWindow, Menu, Tray, Window } from "nsh/desktop";
-import type { Note } from "dictation";
+import { Notes, type Note } from "dictation";
 import tray from "./icons/tray.svg";
 import trayRecording from "./icons/tray-recording.svg";
 import { findAgents } from "./src/store/agents";
@@ -27,6 +27,7 @@ const loaded = signal(false);
 const welcomed = signal(false);
 
 async function start() {
+  await Notes.carryOver().catch(notify);
   await loadSettings();
   await Promise.all([loadModels(), loadRecorder(), loadNotes()]);
   welcomed.set(ready().length > 0 || notes().length > 0);

@@ -84,6 +84,34 @@ impl Notes {
     }
 }
 
+/// Moves the notes, languages and settings in `old` to `new`, except those
+/// `new` has. What a failure leaves behind moves the next time.
+pub fn carry_over(old: &Path, new: &Path) -> std::io::Result<()> {
+    for name in ["notes", "models"] {
+        let (from, to) = (old.join(name), new.join(name));
+        if !from.is_dir() {
+            continue;
+        }
+        fs::create_dir_all(&to)?;
+        for entry in fs::read_dir(&from)? {
+            let entry = entry?;
+            let to = to.join(entry.file_name());
+            if !to.exists() {
+                fs::rename(entry.path(), to)?;
+            }
+        }
+    }
+    // The settings and their latest changes, which belong together.
+    let settings = ["storage.log", "storage.json"];
+    if !settings.iter().any(|name| new.join(name).exists()) {
+        for name in settings.iter().filter(|name| old.join(name).exists()) {
+            fs::create_dir_all(new)?;
+            fs::rename(old.join(name), new.join(name))?;
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -103,6 +131,43 @@ mod tests {
         notes.remove("b").unwrap();
         assert_eq!(notes.all::<String>().unwrap(), ["changed"]);
         assert!(notes.save("../x", &"").is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn carries_over_what_is_not_there_yet() {
+        let dir = std::env::temp_dir().join(format!("tinyscribe-carry-{}", std::process::id()));
+        let (old, new) = (dir.join("old"), dir.join("new"));
+        carry_over(&old, &new).unwrap();
+        assert!(!new.exists());
+        for (path, text) in [
+            ("old/notes/a.json", "a"),
+            ("old/notes/a.wav", "sound"),
+            ("old/notes/b.json", "old"),
+            ("new/notes/b.json", "new"),
+            ("old/models/en", "model"),
+            ("old/storage.json", "settings"),
+            ("old/storage.log", "changes"),
+        ] {
+            let path = dir.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        }
+        carry_over(&old, &new).unwrap();
+        // Settings changed since stay.
+        fs::write(old.join("storage.json"), "older").unwrap();
+        carry_over(&old, &new).unwrap();
+        for (path, text) in [
+            ("notes/a.json", "a"),
+            ("notes/a.wav", "sound"),
+            ("notes/b.json", "new"),
+            ("models/en", "model"),
+            ("storage.json", "settings"),
+            ("storage.log", "changes"),
+        ] {
+            assert_eq!(fs::read_to_string(new.join(path)).unwrap(), text, "{path}");
+        }
+        assert_eq!(fs::read_to_string(old.join("notes/b.json")).unwrap(), "old");
         fs::remove_dir_all(dir).unwrap();
     }
 }

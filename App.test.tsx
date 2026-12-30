@@ -41,6 +41,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
     },
     modules: {
       dictation: {
+        "Notes.carryOver": async () => undefined,
         "Notes.all": async () => notes,
         "Notes.save": async (note) => void saved.push(note as (typeof saved)[number]),
         "Notes.remove": async (id) => void removed.push(id as string),

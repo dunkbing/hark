@@ -366,6 +366,21 @@ pub struct Notes;
 
 #[module]
 impl Notes {
+    /// Takes over what the app kept when it was named Hark, under another id.
+    /// Before anything else, settings included, is read.
+    pub async fn carry_over() -> Result<(), String> {
+        let dir = directory()?;
+        // Not for a build made to try something, which has an id of its own.
+        if dir.file_name() != Some("io.github.dunkbing.TinyScribe".as_ref()) {
+            return Ok(());
+        }
+        let old = dir.with_file_name("io.github.dunkbing.Hark");
+        blocking(move || notes::carry_over(&old, &dir))
+            .await
+            .map_err(|e| e.to_string())?
+            .map_err(|e| format!("Not everything from Hark could be brought over: {e}"))
+    }
+
     /// Every note, in no order.
     pub async fn all() -> Result<Vec<Note>, String> {
         let dir = directory()?;
