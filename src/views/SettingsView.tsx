@@ -6,7 +6,7 @@ import { agent, agents, findAgents } from "../store/agents";
 import { videos } from "../store/recorder";
 import { change, settings } from "../store/settings";
 import { allowed, askToAllow, shortcutMode } from "../store/shortcut";
-import { checkForUpdate, version } from "../store/updates";
+import { checkForUpdate, fromStore, version } from "../store/updates";
 import { Button, IconButton } from "../ui/button";
 import { Select, SettingRow, Switch, TextArea, TextField } from "../ui/fields";
 import { KEYS } from "../ui/keys";
@@ -92,9 +92,11 @@ function General() {
       <SettingRow title="Keep the sound" help="To play notes back. About 115 MB an hour.">
         <Switch label="Keep the sound" checked={settings().keepSound} onChange={(keepSound) => change({ keepSound })} />
       </SettingRow>
-      <SettingRow title="Open at login">
-        <Switch label="Open at login" checked={login()} onChange={(on) => void Application.setLaunchAtLogin(on).catch(notify).then(read)} />
-      </SettingRow>
+      <If when={!fromStore}>
+        <SettingRow title="Open at login">
+          <Switch label="Open at login" checked={login()} onChange={(on) => void Application.setLaunchAtLogin(on).catch(notify).then(read)} />
+        </SettingRow>
+      </If>
       <SettingRow title="Vim mode" help="Move and edit in notes with Vim's keys.">
         <Switch label="Vim mode" checked={settings().vim} onChange={(vim) => change({ vim })} />
       </SettingRow>
@@ -188,7 +190,9 @@ function About() {
       <SettingRow title={`TinyScribe ${version()}`}>
         <View class="flex-row gap-2">
           <Button variant="ghost" label="Source" onPress={go("https://github.com/dunkbing/tinyscribe")} />
-          <Button label="Check for updates" onPress={() => void checkForUpdate()} />
+          <If when={!fromStore}>
+            <Button label="Check for updates" onPress={() => void checkForUpdate()} />
+          </If>
         </View>
       </SettingRow>
       <SettingRow wide title="TinyScribe is free" help="If it helps you, a donation helps keep it going.">

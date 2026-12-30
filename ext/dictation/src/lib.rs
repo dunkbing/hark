@@ -4,6 +4,8 @@
 
 mod agents;
 mod copied;
+#[cfg(windows)]
+mod glyph;
 mod hotkey;
 mod insert;
 mod media;
@@ -41,7 +43,8 @@ fn native(registry: &mut Registry) {
         .module::<Models>()
         .module::<Hotkey>()
         .module::<Insert>()
-        .module::<Symbols>();
+        .module::<Symbols>()
+        .module::<Install>();
 }
 
 /// Where a recording is.
@@ -779,18 +782,35 @@ impl Insert {
     }
 }
 
+/// How the app was installed.
+#[module]
+pub struct Install;
+
+#[module]
+impl Install {
+    /// Whether it is from the Microsoft Store, which updates it itself.
+    pub fn from_store() -> bool {
+        // Windows keeps every Store app in this folder.
+        cfg!(windows)
+            && std::env::current_exe()
+                .is_ok_and(|exe| exe.components().any(|c| c.as_os_str() == "WindowsApps"))
+    }
+}
+
 /// The system's own icons.
 #[module]
 pub struct Symbols;
 
 #[module]
 impl Symbols {
-    /// The SF Symbol `name` as an image source to tint; `null` where the
-    /// system has none.
+    /// The icon `name` as an image source to tint: an SF Symbol on macOS, the
+    /// codes of a glyph on Windows. `null` where the system has none.
     pub fn image(name: String) -> Option<String> {
         #[cfg(target_os = "macos")]
         return symbol::image(&name);
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
+        return glyph::image(&name);
+        #[cfg(not(any(target_os = "macos", windows)))]
         {
             let _ = name;
             None

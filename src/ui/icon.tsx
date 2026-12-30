@@ -88,18 +88,61 @@ const SYMBOLS: Record<IconName, string> = {
   x: "xmark",
 };
 
+/** And in Windows' icon font: codes, the first it has is drawn. */
+const GLYPHS: Record<IconName, string> = {
+  alert: "E783",
+  arrowLeft: "E72B",
+  arrowUp: "E74A",
+  bold: "E8DD",
+  check: "E73E",
+  chevronDown: "E70D",
+  coffee: "EC32",
+  copy: "E8C8",
+  cup: "EC32",
+  download: "E896",
+  ellipsis: "E712",
+  fileDown: "E72D",
+  fileText: "E8A5",
+  fileUp: "E8E5",
+  hash: "E943",
+  heading: "E8E9",
+  headphones: "E7F6",
+  heart: "EB51",
+  italic: "E8DB",
+  list: "E8FD",
+  listChecks: "E9D5",
+  mail: "E715",
+  mic: "E720",
+  notebook: "E70B",
+  panelLeft: "E90C",
+  panelRight: "E90D",
+  pause: "E769",
+  play: "E768",
+  plus: "E710",
+  search: "E721",
+  settings: "E713",
+  sparkles: "E99A",
+  square: "EE95 E71A",
+  terminal: "E756",
+  text: "E8E4",
+  trash: "E74D",
+  wand: "E75C",
+  x: "E711",
+};
+
 const drawn = new Map<IconName, string | null>();
 
 function symbol(name: IconName) {
-  if (platform.os !== "macos") return null;
-  if (!drawn.has(name)) drawn.set(name, Symbols.image(SYMBOLS[name]));
+  const names = platform.select({ macos: SYMBOLS, windows: GLYPHS });
+  if (!names) return null;
+  if (!drawn.has(name)) drawn.set(name, Symbols.image(names[name]));
   return drawn.get(name) ?? null;
 }
 
-/** An icon, 16 pt or `small`; `class` gives its tint. SF Symbols on macOS, Lucide elsewhere. */
+/** An icon, 16 pt or `small`; `class` gives its tint. The system's own on macOS and Windows, Lucide elsewhere. */
 export function Icon(props: { name: IconName; small?: boolean; class?: string }) {
-  // Symbols differ in width, so they come centred in a larger square that takes the same room.
+  // SF Symbols differ in width, so they come centred in a larger square that takes the same room.
   const size = () =>
-    symbol(props.name) ? (props.small ? "size-4 -m-px" : "size-[22px] -m-[3px]") : props.small ? "size-3.5" : "size-4";
+    platform.os === "macos" && symbol(props.name) ? (props.small ? "size-4 -m-px" : "size-[22px] -m-[3px]") : props.small ? "size-3.5" : "size-4";
   return <Image src={symbol(props.name) ?? ICONS[props.name]} class={`${size()} shrink-0 ${props.class ?? "tint-foreground"}`} />;
 }

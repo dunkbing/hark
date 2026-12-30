@@ -21,6 +21,11 @@
     },
     "entitlements": { "com.apple.security.device.audio-input": true }
   },
+  "windows": {
+    "identityName": "dunkbing.TinyScribe",
+    "publisher": "CN=1B829976-2005-4D9C-847D-C1CC7E8E8C2B",
+    "publisherDisplayName": "dunkbing"
+  },
   "updater": { "github": "dunkbing/tinyscribe", "publicKey": "2XaRLGO/BHS9y34myATC5AYQfkS5vA0myzJzC9YjAcg=" },
   "dependencies": { "dictation": { "path": "ext/dictation" } },
   "store": {
@@ -32,6 +37,7 @@
         "marketingUrl": "https://tinyscribe.dunkbing.dev"
       }
     },
+    "windows": { "productId": "9NV70X8D1P7X" },
     "linux": {
       "license": "LicenseRef-PolyForm-Strict-1.0.0",
       "developer": "binh.buidang",

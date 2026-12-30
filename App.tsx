@@ -1,6 +1,6 @@
 // The app's shell: starts the stores, the window and the tray.
 import { cleanup, computed, effect, keymap, mount, platform, signal, Text, View } from "nsh";
-import { Application, currentWindow, Menu, Tray, Window } from "nsh/desktop";
+import { Application, currentWindow, Menu, Tray, Window, windowState } from "nsh/desktop";
 import { Notes, type Note } from "dictation";
 import tray from "./icons/tray.svg";
 import trayRecording from "./icons/tray-recording.svg";
@@ -208,9 +208,21 @@ function App() {
       <LinkDialog />
       <Palette run={(name) => does[name]()} />
       <Confirm />
+      <If when={edgeless()}>
+        <View class="absolute inset-x-0 top-0 h-px bg-window-edge" style={{ pointerEvents: "none" }} />
+      </If>
     </View>
   );
 }
+
+/**
+ * Windows 11 draws the frame's top edge above the content. Windows 10 leaves it
+ * out where the title bar is hidden, and the content starts at the very top.
+ */
+const edgeless = computed(() => {
+  const s = platform.os === "windows" ? windowState() : null;
+  return s?.mode === "normal" && s.contentBounds.origin.y <= s.bounds.origin.y;
+});
 
 followAccent();
 start().catch(notify);

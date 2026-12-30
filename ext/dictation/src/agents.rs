@@ -96,6 +96,8 @@ pub fn search_path() -> Vec<PathBuf> {
             "AppData/Roaming/npm",
             #[cfg(windows)]
             "AppData/Local/Microsoft/WinGet/Links",
+            #[cfg(windows)]
+            "AppData/Local/Programs/OpenAI/Codex/bin",
         ] {
             dirs.push(home.join(dir));
         }

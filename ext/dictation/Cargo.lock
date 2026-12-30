@@ -571,6 +571,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "skrifa 0.42.1",
  "symphonia",
  "symphonia-adapter-libopus",
  "tinyasr",

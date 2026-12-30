@@ -10,7 +10,7 @@ TinyScribe is a notes app that listens. The words are the interface; everything 
 - **Colour comes from `theme.json`** (light and dark). Screens in `src/views` never name a colour; they use the controls in `src/ui`.
 - **A note is one Markdown text.** Speech is written into it, a line for each turn: `- **[00:18] Others:** Agreed.` It is edited as formatted text or, with the # button, as the Markdown itself.
 - **Widths.** From 1080: list, note, agent. From 760: list and note, with the agent as a tab. Under that, one at a time. The list and the agent can be hidden.
-- **Icons** are SF Symbols on macOS and Lucide elsewhere, always through `Icon`.
+- **Icons** are SF Symbols on macOS, Segoe Fluent Icons on Windows (MDL2 on Windows 10) and Lucide elsewhere, always through `Icon`.
 - **Keyboard.** Everything can be done without the mouse. Shortcuts live in `src/ui/keys.ts`, which the menus, tooltips and Settings show.
 - **Words.** Say what a control does. An error says what happened and what to do next.
 - **The website** says what the app does. When a feature changes, change `website/build.ts` in the same commit; version, languages and screenshots it takes from here.
