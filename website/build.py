@@ -4,7 +4,7 @@ import html, json, pathlib, shutil, subprocess, urllib.request
 
 R = pathlib.Path(__file__).resolve().parent.parent
 P = R / 'website/public'
-SITE = 'https://hark.dunkbing.dev'
+SITE = 'https://tinyscribe.dunkbing.dev'
 API = 'https://api.github.com/repos/dunkbing/tinyscribe/releases?per_page=20'
 
 # The newest version with a Mac download: the one in nsh.json may not be out yet.

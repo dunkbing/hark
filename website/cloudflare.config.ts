@@ -6,6 +6,7 @@ export default {
     name: "hark",
     compatibilityDate: "2026-12-15",
     assets: { htmlHandling: "auto-trailing-slash", notFoundHandling: "404-page" },
-    domains: ["hark.dunkbing.dev"],
+    // The app was named Hark: a redirect rule of the zone sends its address to the new one.
+    domains: ["tinyscribe.dunkbing.dev", "hark.dunkbing.dev"],
   },
 };

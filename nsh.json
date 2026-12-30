@@ -30,7 +30,7 @@
         "name": "TinyScribe",
         "subtitle": "Notes that listen",
         "description": "Record a thought or a whole call, read it as it is said, and hand it to your own agent.\n\nSpeech is recognized on your computer.",
-        "marketingUrl": "https://hark.dunkbing.dev"
+        "marketingUrl": "https://tinyscribe.dunkbing.dev"
       }
     },
     "linux": {

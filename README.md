@@ -16,7 +16,7 @@ A notes app that listens. Record a thought or a whole call, read it as it is sai
 
 ## Install
 
-**macOS** 14.6 or later, Apple silicon: [download from hark.dunkbing.dev](https://hark.dunkbing.dev).
+**macOS** 14.6 or later, Apple silicon: [download from tinyscribe.dunkbing.dev](https://tinyscribe.dunkbing.dev).
 
 **Windows** 10 (1809) or later, x86_64, from 0.1.0-beta.5 on: `TinyScribe-setup.exe` from the [latest release](https://github.com/dunkbing/tinyscribe/releases/latest). It is not signed yet, so Windows warns first: choose More info, then Run anyway.
 

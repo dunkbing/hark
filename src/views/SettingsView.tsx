@@ -17,7 +17,7 @@ import { Languages } from "./Languages";
 import { inSettings, settingsTab } from "./route";
 
 const MAC = platform.os === "macos";
-const SITE = "https://hark.dunkbing.dev";
+const SITE = "https://tinyscribe.dunkbing.dev";
 
 const SHORTCUT_HELP = {
   off: "Records from any app.",
