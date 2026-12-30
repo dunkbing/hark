@@ -1,5 +1,5 @@
 // A note's Markdown, edited as formatted text or as it is written.
-import { computed, effect, keymap, signal, Text, untracked, View } from "nsh";
+import { Clipboard, computed, effect, keymap, signal, Text, untracked, View } from "nsh";
 import { Button as Base, command, createRichEditor, Editor, type EditorRef, RichEditor, type RichEditorRef, setTextSelection, StarterKit, TableKit } from "nsh/base";
 import { windowState } from "nsh/desktop";
 import type { Note } from "dictation";
@@ -8,7 +8,8 @@ import { playFrom, playingNote, playOrPause } from "../store/player";
 import { settings } from "../store/settings";
 import { Icon, type IconName } from "../ui/icon";
 import { focusable } from "../ui/keys";
-import { type Mode, onLine, press, selected, start } from "../ui/vim";
+import { notify } from "../ui/overlays";
+import { fromClipboard, type Mode, onLine, pastes, press, selected, start, toClipboard } from "../ui/vim";
 
 /** The time of the transcript's line the caret is in, to play from. */
 let atCaret: () => number = () => 0;
@@ -194,11 +195,29 @@ function Source(props: { id: string }) {
     return active() ? `w-2 opacity-50 ${ahead() ? "-translate-x-2" : ""}` : "opacity-0";
   };
 
+  // Keys pressed while the clipboard is read wait for it.
+  let waiting: string[] | null = null;
   const key = (name: string) => {
+    if (waiting) return void waiting.push(name);
+    if (!pastes(state(), name)) return act(name);
+    waiting = [];
+    void Clipboard.readText().catch(() => "").then((held) => {
+      state.set({ ...state(), register: fromClipboard(state().register, held) });
+      act(name);
+      const next = waiting ?? [];
+      waiting = null;
+      next.forEach(key);
+    });
+  };
+
+  const act = (name: string) => {
     if (!editor) return;
+    const { register } = state();
     const done = press(state(), text, at, name);
     // Pressed just after `i`, before the keys were let go of: it is text.
     if (!done) return name.length === 1 ? editor.insert(name) : undefined;
+    // As Vim with `clipboard=unnamedplus`: what is deleted goes there too.
+    if (done.vim.register !== register && done.vim.register.text) void Clipboard.writeText(toClipboard(done.vim.register)).catch(notify);
     if (done.command) {
       state.set(done.vim);
       return editor.run(done.command);

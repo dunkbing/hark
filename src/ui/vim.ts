@@ -37,6 +37,17 @@ export const start = (): Vim => ({
   register: { text: "", lines: false },
 });
 
+/** The register as other apps paste it: whole lines end with a line break. */
+export const toClipboard = ({ text, lines }: Vim["register"]) => (lines ? `${text}\n` : text);
+/** The register after the clipboard held `held`, which another app may have put there. */
+export function fromClipboard(register: Vim["register"], held: string): Vim["register"] {
+  const text = held.replace(/\r\n?/g, "\n");
+  if (!text || text === toClipboard(register)) return register;
+  return text.endsWith("\n") ? { text: text.slice(0, -1), lines: true } : { text, lines: false };
+}
+/** The key puts the register into the text. */
+export const pastes = (vim: Vim, key: string) => (key === "p" || key === "P") && vim.mode === "normal" && !vim.wait && !vim.op;
+
 // `lastIndexOf` takes -1 for 0, where the text may start with a line break.
 const lineStart = (text: string, at: number) => (at ? text.lastIndexOf("\n", at - 1) + 1 : 0);
 const lineEnd = (text: string, at: number) => {

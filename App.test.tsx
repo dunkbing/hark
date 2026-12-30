@@ -29,7 +29,7 @@ interface Run {
   files: { name: string; text: string }[];
 }
 
-async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; ytdlp?: boolean; settings?: object } = {}) {
+async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; ytdlp?: boolean; settings?: object; clipboard?: string } = {}) {
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
@@ -38,6 +38,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
   const app = await open("./App.tsx", {
     platform: more.platform ?? "linux",
     ...size,
+    clipboard: more.clipboard ?? null,
     storage: {
       settings: JSON.stringify({ languages: ["en"], shortcut: "", again: "", ...more.settings }),
     },
@@ -349,6 +350,23 @@ test("keeps tables and tasks when a note is edited as formatted text", async () 
 test("exports the note without the agent's answers", () => {
   const note = { ...base, id: "x", title: "Plan", body: "Ship it.", replies: [{ id: "r", agent: "Claude Code", title: "Summarize", text: "Secret", at: 0 }] };
   expect(markdown(note)).toMatch(/^# Plan\n\n.+\n\nShip it\.\n$/);
+});
+
+test("yanks to the clipboard and pastes from it in Vim mode", async () => {
+  const { app, saved } = await start(WIDE, undefined, NOTES, { settings: { vim: true, source: true }, clipboard: "from elsewhere\r\n" });
+  await app.waitFor("text:Buy oat milk");
+  await app.press("text:Buy oat milk");
+  await app.waitFor("text:NORMAL");
+  await app.type("label:Note, as Markdown", "");
+  // Pressed without a pause: `j` waits for the clipboard.
+  for (const key of ["g", "g", "p", "j", "y", "y"]) await app.keyboard.press(key);
+  await app.wait(700);
+  expect(saved.at(-1)?.body).toBe("Buy oat milk\nfrom elsewhere\nand bread");
+  expect(app.clipboard()).toBe("and bread\n");
+  for (const key of ["0", "d", "w", "shift+p"]) await app.keyboard.press(key);
+  await app.wait(700);
+  expect(app.clipboard()).toBe("and ");
+  expect(saved.at(-1)?.body).toBe("Buy oat milk\nfrom elsewhere\nand bread");
 });
 
 test("adds a recording to the text a note has", () => {
