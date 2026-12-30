@@ -3,14 +3,14 @@
 # archive there and the other system's, fetched if the version's release has it.
 # Takes the directory and a file of release notes. Needs nsh and gh. With an
 # `updater.publicKey` in nsh.json it is signed, into latest.json.sig, with the
-# key in HARK_UPDATE_KEY or ~/.config/hark/update.secret.
+# key in HARK_UPDATE_KEY or update.secret here, which git ignores.
 set -eu
 cd "$(dirname "$0")/.."
 
 set -- "$1" "${2:-}"
 key=
 if grep -q '"publicKey"' nsh.json; then
-  key=${HARK_UPDATE_KEY:-$HOME/.config/hark/update.secret}
+  key=${HARK_UPDATE_KEY:-update.secret}
   [ -f "$key" ] || { echo "The key that signs updates is not at $key." >&2; exit 1; }
 fi
 

@@ -22,7 +22,7 @@
     "entitlements": { "com.apple.security.device.audio-input": true }
   },
   "assets": ["licenses.txt"],
-  "updater": { "github": "dunkbing/hark" },
+  "updater": { "github": "dunkbing/hark", "publicKey": "2XaRLGO/BHS9y34myATC5AYQfkS5vA0myzJzC9YjAcg=" },
   "dependencies": { "dictation": { "path": "ext/dictation" } },
   "store": {
     "locales": {
