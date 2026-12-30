@@ -5,7 +5,7 @@ import html, json, pathlib, shutil, subprocess, urllib.request
 R = pathlib.Path(__file__).resolve().parent.parent
 P = R / 'website/public'
 SITE = 'https://hark.dunkbing.dev'
-API = 'https://api.github.com/repos/dunkbing/hark/releases?per_page=20'
+API = 'https://api.github.com/repos/dunkbing/tinyscribe/releases?per_page=20'
 
 # The newest version with a Mac download: the one in nsh.json may not be out yet.
 with urllib.request.urlopen(urllib.request.Request(API, headers={'User-Agent': 'tinyscribe-website'}), timeout=30) as r:
@@ -38,7 +38,7 @@ app = {"@context":"https://schema.org","@graph":[
  {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"TinyScribe","url":SITE+"/","description":f"A notes app for {SYSTEMS} that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.","applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), " + (WINDOWS + ", " if EXE else "") + "Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/tinyscribe-light.png","isAccessibleForFree":True,
   "featureList":["On-device speech recognition in %d languages"%N,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files, and YouTube links with yt-dlp","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with optional Vim keys","Shortcuts for everything","Exports Markdown and PDF"],
   "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
-  "author":{"@type":"Person","name":"dunkbing","url":"https://github.com/dunkbing"},"sameAs":["https://github.com/dunkbing/hark"]},
+  "author":{"@type":"Person","name":"dunkbing","url":"https://github.com/dunkbing"},"sameAs":["https://github.com/dunkbing/tinyscribe"]},
  {"@type":"WebSite","@id":SITE+"/#site","name":"TinyScribe","url":SITE+"/"},
  {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ]}]}
 def head(title, desc, path, ld=None, kind='website'):
@@ -73,7 +73,7 @@ NAV = '''<body>
   <nav aria-label="Main">
     <a href="/transcribe-calls-on-mac">Guide</a>
     <a href="/#donate">Donate</a>
-    <a href="https://github.com/dunkbing/hark">GitHub</a>
+    <a href="https://github.com/dunkbing/tinyscribe">GitHub</a>
   </nav>
 </header>
 <main id="main">
@@ -84,8 +84,8 @@ FOOT = '''</main>
   <nav aria-label="More">
     <a href="/privacy">Privacy</a>
     <a href="/licenses.txt">Open source</a>
-    <a href="https://github.com/dunkbing/hark/releases">Releases</a>
-    <a href="https://github.com/dunkbing/hark/issues">Help</a>
+    <a href="https://github.com/dunkbing/tinyscribe/releases">Releases</a>
+    <a href="https://github.com/dunkbing/tinyscribe/issues">Help</a>
   </nav>
 </footer>
 </body>
@@ -173,8 +173,8 @@ index = head(f'TinyScribe: private call transcription and notes for {SYSTEMS}',
     <p><a href="{DMG}">Download TinyScribe for Mac</a>, open it and drag TinyScribe to Applications. It needs macOS 14.6 or later and Apple silicon.</p>
 {WINDOWS_INSTALL}    <h3>Linux</h3>
     <p>On x86_64 with GTK 4.14 or later, such as Ubuntu 24.04:</p>
-    <pre tabindex="0"><code>curl -fsSL https://github.com/dunkbing/hark/releases/latest/download/install.sh | sh</code></pre>
-    <p>There is also a .deb and an AppImage among the <a href="https://github.com/dunkbing/hark/releases">releases</a>.</p>
+    <pre tabindex="0"><code>curl -fsSL https://github.com/dunkbing/tinyscribe/releases/latest/download/install.sh | sh</code></pre>
+    <p>There is also a .deb and an AppImage among the <a href="https://github.com/dunkbing/tinyscribe/releases">releases</a>.</p>
   </section>
 
   <section class="said" id="faq" data-at="1:06">
@@ -226,7 +226,7 @@ privacy=head('Privacy: what TinyScribe keeps and what leaves your computer','Tin
     <h2>This website</h2>
     <p>It sets no cookies and has no analytics. It is hosted by Cloudflare, which handles the requests your browser makes.</p>
     <h2>Questions</h2>
-    <p>Ask in the <a href="https://github.com/dunkbing/hark/issues">issues on GitHub</a>. They are public, so leave out anything private.</p>
+    <p>Ask in the <a href="https://github.com/dunkbing/tinyscribe/issues">issues on GitHub</a>. They are public, so leave out anything private.</p>
   </article>
 '''+FOOT
 (P/'privacy.html').write_text(privacy)
@@ -255,7 +255,7 @@ D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.js
 - [TinyScribe]({SITE}/): what it does, price, install, questions
 - [How to transcribe a call on a Mac without a bot]({SITE}/transcribe-calls-on-mac): steps and fixes
 - [Privacy]({SITE}/privacy): every connection the app makes
-- [Source code](https://github.com/dunkbing/hark)
+- [Source code](https://github.com/dunkbing/tinyscribe)
 
 ## Questions
 

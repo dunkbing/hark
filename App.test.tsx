@@ -1,4 +1,6 @@
 import { expect, open, test } from "nsh/test";
+import { resolve } from "path";
+import { pathToFileURL } from "url";
 import { timeBefore, titleOf, withSpeech } from "./src/store/notes";
 import { replacer, terms } from "./src/store/words";
 import { readableOn } from "./src/ui/accent";
@@ -360,12 +362,15 @@ test("knows Vim's keys", () => {
   expect(vim(text, 0, ["d", "escape", "w"])).toEqual([text, 4, "normal"]);
 });
 
+/** A file as the system hands it over; Windows puts its drive first. */
+const dropped = (name: string) => pathToFileURL(resolve("/tmp", name)).href;
+
 test("transcribes dropped files into notes of their own", async () => {
   const { app, saved, files } = await start(WIDE);
   await app.waitFor("text:Launch plan");
-  await app.dropFiles("text:Press Record and talk.", ["file:///tmp/My%20show.mp4", "file:///tmp/two.mp3", "file:///tmp/photo.png"]);
+  await app.dropFiles("text:Press Record and talk.", ["My show.mp4", "two.mp3", "photo.png"].map(dropped));
   await app.waitFor("text:two");
-  expect(files).toEqual(["/tmp/My show.mp4", "/tmp/two.mp3"]);
+  expect(files).toEqual([resolve("/tmp/My show.mp4"), resolve("/tmp/two.mp3")]);
   expect(app.shows("text:My show")).toBe(true);
   expect(app.shows("text:[00:00] Welcome to the show.")).toBe(true);
   expect(app.shows("text:TinyScribe takes audio and video files only.")).toBe(true);
@@ -402,9 +407,9 @@ test("transcribes a YouTube link where yt-dlp is installed", async () => {
 test("a file without speech or that is damaged leaves no note", async () => {
   const { app, saved } = await start(WIDE);
   await app.waitFor("text:Launch plan");
-  await app.dropFiles("text:Press Record and talk.", ["file:///tmp/music.mp3"]);
+  await app.dropFiles("text:Press Record and talk.", [dropped("music.mp3")]);
   await app.waitFor("text:No speech was heard in “music.mp3”.");
-  await app.dropFiles("text:Launch plan", ["file:///tmp/broken.mp4"]);
+  await app.dropFiles("text:Launch plan", [dropped("broken.mp4")]);
   await app.waitFor("text:“broken.mp4”: The file is damaged.");
   await app.wait(600);
   expect(app.shows("text:music")).toBe(false);

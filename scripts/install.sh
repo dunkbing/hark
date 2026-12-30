@@ -1,11 +1,11 @@
 #!/bin/sh
 # Installs TinyScribe for this user, or puts the latest release in its place:
-#   curl -fsSL https://github.com/dunkbing/hark/releases/latest/download/install.sh | sh
+#   curl -fsSL https://github.com/dunkbing/tinyscribe/releases/latest/download/install.sh | sh
 # Everything goes under ~/.local, so TinyScribe can update itself later.
 set -eu
 
 main() {
-  from=${TINYSCRIBE_RELEASE:-https://github.com/dunkbing/hark/releases/latest/download}
+  from=${TINYSCRIBE_RELEASE:-https://github.com/dunkbing/tinyscribe/releases/latest/download}
   data=${XDG_DATA_HOME:-$HOME/.local/share}
   id=io.github.dunkbing.TinyScribe
   app=$HOME/.local/lib/TinyScribe

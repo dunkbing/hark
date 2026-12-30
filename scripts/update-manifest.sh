@@ -20,4 +20,4 @@ for name in $(gh release view "v$version" --json assets --jq '.assets[].name' | 
   [ -e "$1/$name" ] || gh release download "v$version" --pattern "$name" --dir "$1"
 done
 nsh update-manifest $(find "$1" -name "TinyScribe-*.tar.gz" -o -name "TinyScribe-*.zip") ${2:+--notes "$2"} ${key:+--key "$key"} -o "$1" \
-  --base-url "https://github.com/dunkbing/hark/releases/download/v$version"
+  --base-url "https://github.com/dunkbing/tinyscribe/releases/download/v$version"
