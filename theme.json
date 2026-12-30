@@ -26,8 +26,6 @@
       "sidebar-border": "#e5e5e5",
       "hover": "color-mix(in srgb, var(--foreground) 6%, transparent)",
       "record": "#d92d30",
-      "record-foreground": "#ffffff",
-      "record-tint": "color-mix(in srgb, var(--record) 9%, transparent)",
       "scrim": "rgba(0,0,0,0.25)"
     },
     "dark": {
@@ -54,8 +52,6 @@
       "sidebar-border": "#353535",
       "hover": "color-mix(in srgb, var(--foreground) 7%, transparent)",
       "record": "#ff4245",
-      "record-foreground": "#2b0505",
-      "record-tint": "color-mix(in srgb, var(--record) 13%, transparent)",
       "scrim": "rgba(0,0,0,0.5)"
     }
   }

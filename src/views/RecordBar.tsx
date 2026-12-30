@@ -36,10 +36,10 @@ function Start(props: { noteId?: string; resumes?: boolean }) {
     <View class="flex-1 flex-row items-center justify-between gap-2">
       <Base
         onPress={() => void record(props.noteId ? { noteId: props.noteId } : {})}
-        class={`${PILL} bg-record hover:bg-record/90 active:bg-record/80`}
+        class={`${PILL} bg-secondary hover:bg-accent active:bg-border`}
       >
-        <Icon name="mic" class="tint-record-foreground" />
-        <Text class="text-sm font-semibold text-record-foreground">{props.resumes ? "Record more" : "Record"}</Text>
+        <Icon name="mic" class="tint-record" />
+        <Text class="text-sm font-medium text-secondary-foreground">{props.resumes ? "Record more" : "Record"}</Text>
       </Base>
       <View class="min-w-0 flex-row items-center gap-1">
         <If when={props.resumes ? props.noteId : undefined}>

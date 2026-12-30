@@ -2,7 +2,7 @@
 
 TinyScribe is a notes app that listens. The words are the interface; everything else stays quiet.
 
-- **One accent, one alarm.** Greys are the system's, and so is the accent (`primary`): the user's own, from the system's settings. It fills a control and never colours text, as it may be yellow. Red (`record`) appears only while recording, or on the button that starts it.
+- **One accent, one alarm.** Greys are the system's, and so is the accent (`primary`): the user's own, from the system's settings. It fills a control and never colours text, as it may be yellow. Red (`record`) appears only while recording, and on the microphone of the button that starts it.
 - **No cards.** Panes are divided by one-pixel lines and space. Shadows belong to things that float: menus, dialogs, notices.
 - **Type.** Titles 24 semibold, reading text 15/24, controls 13, details 12. Times and counts use tabular figures.
 - **Controls** are 32 high; the record button is 40 and the only pill.
