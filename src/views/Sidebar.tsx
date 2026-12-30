@@ -10,6 +10,7 @@ import { Icon } from "../ui/icon";
 import { focus, focusable } from "../ui/keys";
 import { Menu, MenuItem, notify } from "../ui/overlays";
 import { askingLink } from "./LinkDialog";
+import { DonateCard } from "./Donate";
 import { RecordBar } from "./RecordBar";
 import { inSettings, openSettings, wide } from "./route";
 
@@ -129,6 +130,7 @@ export function Sidebar(props: { fill?: boolean }) {
           }}
         </List>
       </If>
+      <DonateCard />
       <If when={props.fill}>
         <RecordBar />
       </If>

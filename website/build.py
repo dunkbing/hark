@@ -26,7 +26,7 @@ FAQ = [
  ("Can it transcribe a file I already have?", "Yes. Drop in audio or video: MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV or WebM. Each file becomes a note."),
  ("Can it transcribe a YouTube video?", "Yes, if you have yt-dlp, a free tool, on your computer. Choose YouTube link under the transcribe button and paste the address. The sound is fetched, turned into a note on your computer, and the fetched file is deleted. Use it for videos you may download."),
  ("Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and TinyScribe listens for them so that it spells them right, or have it write something else for what it hears: my email = me@example.com."),
- ("What does it cost?", "Nothing. Every feature is free, with no trial, account or limit. If TinyScribe helps you, you can donate through GitHub Sponsors or Buy Me a Coffee."),
+ ("What does it cost?", "Nothing. Every feature is free, with no trial, account or limit. If TinyScribe helps you, you can donate through GitHub Sponsors, Ko-fi or Buy Me a Coffee. The app asks about it every few months at most, until you tell it not to."),
  ("What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."),
 ]
 app = {"@context":"https://schema.org","@graph":[
@@ -156,7 +156,7 @@ index = head('TinyScribe: private call transcription and notes for Mac and Linux
   <section class="said" id="donate" data-at="0:52">
     <h2>Free</h2>
     <p>Every feature, with no trial, account or limit.</p>
-    <p>If TinyScribe helps you, a donation helps keep it going: <a href="https://github.com/sponsors/dunkbing">GitHub Sponsors</a> or <a href="https://buymeacoffee.com/dangbinh48a">Buy Me a Coffee</a>.</p>
+    <p>If TinyScribe helps you, a donation helps keep it going: <a href="https://github.com/sponsors/dunkbing">GitHub Sponsors</a>, <a href="https://ko-fi.com/dunkbing">Ko-fi</a> or <a href="https://buymeacoffee.com/dangbinh48a">Buy Me a Coffee</a>.</p>
   </section>
 
   <section class="said" id="install" data-at="0:58">
@@ -237,7 +237,7 @@ D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.js
 - Notes: one Markdown document each, with the transcript in it as lines such as `- **[00:18] Others:** Agreed.`; formatted or Markdown editing, optional Vim keys, shortcuts for everything
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there; Esc cancels, Ctrl+Alt+V pastes the last one again; the user can list words to replace
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
-- Price: free, every feature; donations through GitHub Sponsors or Buy Me a Coffee
+- Price: free, every feature; donations through GitHub Sponsors, Ko-fi or Buy Me a Coffee
 - Needs: macOS 14.6 or later on Apple silicon, or Linux x86_64 with GTK 4.14 or later
 - Status: beta, version {V}
 - Source: open to read and build for yourself under PolyForm Strict 1.0.0 (not an open source license)

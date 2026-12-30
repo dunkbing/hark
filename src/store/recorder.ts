@@ -7,6 +7,7 @@ import { FileDialog } from "nsh/desktop";
 import { Insert, Recorder, type RecordingState, type Segment, type Transcript, Videos } from "dictation";
 import { notify } from "../ui/overlays";
 import { inSettings, openSettings } from "../views/route";
+import { mayAsk } from "./donation";
 import { ready } from "./languages";
 import { backUp, createNote, isEmpty, noteById, removeNote, select, updateNote, withSpeech } from "./notes";
 import { closePlayer } from "./player";
@@ -120,6 +121,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
   if (computer) {
     void Recorder.microphones().then((all) => all.length || notify("No microphone is connected, so only the computer's audio is recorded."), () => undefined);
   }
+  let written = false;
   try {
     const transcript = corrected(await Recorder.start({
       languages: ready().includes(language) ? [language] : ready(),
@@ -138,6 +140,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
         seconds: n.seconds + transcript.seconds,
         language: transcript.language,
       }));
+      written = !transcript.interrupted;
       if (options.quick) {
         last = transcript.text;
         if (settings().insert !== "off") await paste(last);
@@ -154,6 +157,8 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
     const after = noteById(note.id);
     if (s?.fresh && after && isEmpty(after)) removeNote(note.id);
   }
+  // After a quick capture the user is in another app.
+  if (written && !options.quick) mayAsk();
 }
 
 export const stop = () => Recorder.stop();

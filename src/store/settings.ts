@@ -32,6 +32,8 @@ export interface Settings {
   source: boolean;
   /** Vim's keys in that Markdown. */
   vim: boolean;
+  /** When the user was last asked to donate; `0` for not yet. */
+  askedToDonate: number | "never";
 }
 
 const DEFAULTS: Settings = {
@@ -50,6 +52,7 @@ const DEFAULTS: Settings = {
   showAgent: true,
   source: false,
   vim: false,
+  askedToDonate: 0,
 };
 
 const KEY = "settings";

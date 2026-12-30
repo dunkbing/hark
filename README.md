@@ -37,4 +37,4 @@ nsh package --target linux && .nsh/out/TinyScribe/TinyScribe
 
 ## License
 
-TinyScribe is free. If it helps you, you can [sponsor it](https://github.com/sponsors/dunkbing) or [buy me a coffee](https://buymeacoffee.com/dangbinh48a). The source is open to read and build for yourself: [PolyForm Strict 1.0.0](LICENSE). Made with [tinyasr](https://github.com/dkaraush/tinyasr) and [others](licenses.txt).
+TinyScribe is free. If it helps you, you can [sponsor it](https://github.com/sponsors/dunkbing), support it on [Ko-fi](https://ko-fi.com/dunkbing) or [buy me a coffee](https://buymeacoffee.com/dangbinh48a). The source is open to read and build for yourself: [PolyForm Strict 1.0.0](LICENSE). Made with [tinyasr](https://github.com/dkaraush/tinyasr) and [others](licenses.txt).

@@ -165,6 +165,31 @@ test("writes the user's words, and leaves Esc to other apps unless dictating", a
   expect(cancelKeys).toEqual([[]]);
 });
 
+test("asks for a donation seldom, and only after a while", async () => {
+  const day = 86_400_000;
+  const used = (days: number) => Array.from({ length: 10 }, (_, i) => ({ ...base, id: `n${i}`, title: `Note ${i}`, seconds: 5, created: NOW - days * day }));
+  const record = async (notes: typeof NOTES, askedToDonate: number | "never" = 0) => {
+    const { app } = await start(WIDE, undefined, notes, { settings: { askedToDonate } });
+    await app.waitFor("text:Record");
+    await app.press("text:Record");
+    await app.wait(700);
+    return app;
+  };
+  const asks = "text:Don't ask again";
+  expect((await record(NOTES)).shows(asks)).toBe(false);
+  expect((await record(used(3))).shows(asks)).toBe(false);
+  expect((await record(used(20), NOW - 30 * day)).shows(asks)).toBe(false);
+  expect((await record(used(20), "never")).shows(asks)).toBe(false);
+  expect((await record(used(20), NOW - 100 * day)).shows(asks)).toBe(true);
+
+  const app = await record(used(20));
+  expect(app.shows(asks)).toBe(true);
+  await app.press("text:Donate");
+  await app.waitFor("text:Buy me a coffee");
+  expect(app.shows("text:Ko-fi")).toBe(true);
+  expect(app.shows(asks)).toBe(false);
+});
+
 test("replaces whole words, once and whatever their case", () => {
   const words = "Kubernetes\nE=mc2\nmy email = me@$&.com\nmy = your\nemail address = my email\n東京 = Tokyo\nc++ = C plus plus\n = nothing";
   expect(terms(words)).toEqual(["Kubernetes", "E=mc2", "= nothing"]);

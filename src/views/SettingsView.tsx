@@ -12,6 +12,7 @@ import { Select, SettingRow, Switch, TextArea, TextField } from "../ui/fields";
 import { KEYS } from "../ui/keys";
 import { Notice, notify } from "../ui/overlays";
 import { Segmented } from "../ui/segmented";
+import { DonateButtons } from "./Donate";
 import { Languages } from "./Languages";
 import { inSettings, settingsTab } from "./route";
 
@@ -191,11 +192,8 @@ function About() {
           <Button label="Check for updates" onPress={() => void checkForUpdate()} />
         </View>
       </SettingRow>
-      <SettingRow title="TinyScribe is free" help="If it helps you, a donation helps keep it going.">
-        <View class="flex-row gap-2">
-          <Button label="Sponsor" onPress={go("https://github.com/sponsors/dunkbing")} />
-          <Button label="Buy me a coffee" onPress={go("https://buymeacoffee.com/dangbinh48a")} />
-        </View>
+      <SettingRow wide title="TinyScribe is free" help="If it helps you, a donation helps keep it going.">
+        <DonateButtons />
       </SettingRow>
     </View>
   );
