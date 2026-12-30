@@ -12,7 +12,7 @@ const HOLD = 400;
 const works = signal<"hold" | "press" | "taken">("hold");
 export const shortcutMode = computed(() => (settings().shortcut ? works() : "off"));
 
-/** Whether Hark may use the keyboard in other apps: macOS leaves that to the user. */
+/** Whether TinyScribe may use the keyboard in other apps: macOS leaves that to the user. */
 export const allowed = signal(true);
 export const askToAllow = () => Insert.allowed(true).then(allowed.set);
 

@@ -22,7 +22,7 @@ const SHORTCUT_HELP = {
   off: "Records from any app.",
   hold: "Press it, or hold it while you talk. Esc throws it away.",
   press: "Records from any app.",
-  taken: MAC ? "macOS did not give Hark this shortcut. Try another." : "The desktop did not give Hark this shortcut. Try another, or bind “Hark --toggle” in its keyboard settings.",
+  taken: MAC ? "macOS did not give TinyScribe this shortcut. Try another." : "The desktop did not give TinyScribe this shortcut. Try another, or bind “TinyScribe --toggle” in its keyboard settings.",
 };
 
 const TABS = [
@@ -98,7 +98,7 @@ function General() {
       <SettingRow title="Vim keys" help="When you edit a note as Markdown.">
         <Switch label="Vim keys" checked={settings().vim} onChange={(vim) => change({ vim })} />
       </SettingRow>
-      <SettingRow wide title="Names and terms" help="One per line, so Hark spells them right. To replace what it hears: my email = me@example.com">
+      <SettingRow wide title="Names and terms" help="One per line, so TinyScribe spells them right. To replace what it hears: my email = me@example.com">
         <TextArea label="Names and terms" placeholder={"Kubernetes\nAnaïs Moreau"} value={settings().vocabulary} onChange={(value) => change({ vocabulary: value })} class="h-16" />
       </SettingRow>
     </View>
@@ -185,13 +185,13 @@ function About() {
   const go = (url: string) => () => void openUrl(url).catch(notify);
   return (
     <View>
-      <SettingRow title={`Hark ${version()}`}>
+      <SettingRow title={`TinyScribe ${version()}`}>
         <View class="flex-row gap-2">
           <Button variant="ghost" label="Open source" onPress={go(`${SITE}/licenses.txt`)} />
           <Button label="Check for updates" onPress={() => void checkForUpdate()} />
         </View>
       </SettingRow>
-      <SettingRow title="Hark is free" help="If it helps you, a donation helps keep it going.">
+      <SettingRow title="TinyScribe is free" help="If it helps you, a donation helps keep it going.">
         <View class="flex-row gap-2">
           <Button label="Sponsor" onPress={go("https://github.com/sponsors/dunkbing")} />
           <Button label="Buy me a coffee" onPress={go("https://buymeacoffee.com/dangbinh48a")} />

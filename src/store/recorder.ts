@@ -111,7 +111,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
   if (options.quick) {
     void Notifications.requestPermission()
       // Granted later than the recording ended, there is nothing to show.
-      .then((given) => given === "granted" && session() && Notifications.show({ id: NOTICE, title: "Hark is recording", body: "Press the shortcut again to stop, or Esc to throw it away.", silent: true }))
+      .then((given) => given === "granted" && session() && Notifications.show({ id: NOTICE, title: "TinyScribe is recording", body: "Press the shortcut again to stop, or Esc to throw it away.", silent: true }))
       .catch(() => undefined);
   }
   const { language, microphone } = settings();
@@ -160,7 +160,7 @@ export const stop = () => Recorder.stop();
 export const discard = () => (isFetching() ? Videos.cancel() : Recorder.cancel());
 
 export function toggle(quick: boolean) {
-  if (fileName()) notify("Hark is transcribing a file. Record once it is done.");
+  if (fileName()) notify("TinyScribe is transcribing a file. Record once it is done.");
   else if (session()) stop();
   else void record({ quick });
 }
@@ -184,7 +184,7 @@ export async function chooseFiles() {
 export function dropFiles(uris: readonly string[]) {
   const paths = uris.filter((u) => u.startsWith("file:")).map((u) => fileURLToPath(u));
   const known = paths.filter((p) => [...AUDIO, ...VIDEO].includes(extname(p).slice(1).toLowerCase()));
-  if (known.length < paths.length) notify("Hark takes audio and video files only.");
+  if (known.length < paths.length) notify("TinyScribe takes audio and video files only.");
   return transcribe(known);
 }
 
@@ -268,7 +268,7 @@ export async function transcribeVideo(link: string) {
     openSettings("languages");
     return notify("Pick the language spoken in the video first.");
   }
-  if (session()) return notify(fileName() ? "Hark is transcribing already. Try again once it is done." : "Stop the recording before transcribing a video.");
+  if (session()) return notify(fileName() ? "TinyScribe is transcribing already. Try again once it is done." : "Stop the recording before transcribing a video.");
   const note = createNote();
   updateNote(note.id, { title: "Video" });
   begin(note.id, link);

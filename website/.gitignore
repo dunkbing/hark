@@ -1,6 +1,6 @@
 # Written by build.py
 public/*.html
-public/hark-*.png
+public/tinyscribe-*.png
 public/licenses.txt
 public/llms.txt
 public/robots.txt

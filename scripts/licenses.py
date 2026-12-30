@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes licenses.txt, the notices of the code in Hark's packages: run it when
+"""Writes licenses.txt, the notices of the code in TinyScribe's packages: run it when
 the dependencies change, after an `nsh check` or `nsh package`."""
 import json, pathlib, re, subprocess
 
@@ -47,7 +47,7 @@ for p in packages.values():
     if not files and not re.match("nsh-|objc2|ratex-|rust-i18n-|quickjs-jit-", p["name"]):
         missing.append(p)
 
-out = ["Hark is made with the work of others. These are its parts and their licenses.",
+out = ["TinyScribe is made with the work of others. These are its parts and their licenses.",
        "The source of each is at its address, which is where to get that of the parts under MPL-2.0.", ""]
 for p in sorted(packages.values(), key=lambda p: p["name"].lower()):
     out.append(f"{p['name']} {p['version']}: {p['license'] or 'see below'}. {p['repository'] or ''}".rstrip(" ."))

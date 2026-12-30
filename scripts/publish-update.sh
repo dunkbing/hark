@@ -2,7 +2,7 @@
 # Signs the update of the version in nsh.json and makes its release the latest,
 # which is where installed apps and install.sh look. Waits for the Linux build.
 # Runs where the signing key is, never on GitHub: whoever takes over the GitHub
-# account still cannot update anyone's Hark. Needs nsh and gh.
+# account still cannot update anyone's TinyScribe. Needs nsh and gh.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -15,7 +15,7 @@ trap 'rm -rf "$tmp" "$assets"' EXIT
 # Uploaded together, in no certain order.
 complete() {
   gh release view "v$version" --json assets --jq '.assets[].name' > "$assets" 2>/dev/null || return 1
-  for name in SHA256SUMS install.sh '.*\.deb' '.*\.AppImage' 'Hark-.*-linux-x86_64\.tar\.gz'; do
+  for name in SHA256SUMS install.sh '.*\.deb' '.*\.AppImage' 'TinyScribe-.*-linux-x86_64\.tar\.gz'; do
     grep -qx "$name" "$assets" || return 1
   done
 }
@@ -29,4 +29,4 @@ mkdir "$tmp/update"
 scripts/update-manifest.sh "$tmp/update" "$tmp/notes.md"
 gh release upload "v$version" "$tmp/update/latest.json" "$tmp/update/latest.json.sig" --clobber
 gh release edit "v$version" --latest
-echo "Hark $version is live."
+echo "TinyScribe $version is live."

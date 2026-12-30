@@ -369,7 +369,7 @@ mod tests {
 
     #[test]
     fn an_agent_finds_its_files_and_they_go_with_the_run() {
-        let parent = std::env::temp_dir().join(format!("hark-agent-{}", std::process::id()));
+        let parent = std::env::temp_dir().join(format!("tinyscribe-agent-{}", std::process::id()));
         let dir = Workspace::new(&parent, "r1").unwrap();
         dir.write("a.md", "from a file").unwrap();
         assert!(dir.write("../a.md", "").is_err());

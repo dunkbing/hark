@@ -22,7 +22,7 @@ use objc2_core_foundation::CFDictionary;
 use objc2_foundation::{NSArray, NSDictionary, NSNumber, NSString};
 
 /// What the ids of these devices start with.
-pub const PREFIX: &str = "io.github.dunkbing.Hark.tap.";
+pub const PREFIX: &str = "io.github.dunkbing.TinyScribe.tap.";
 
 /// Recorded until dropped; drop the stream that reads it first.
 pub struct Tap {
@@ -66,7 +66,7 @@ impl Tap {
         let settings = dictionary(&[
             (
                 kAudioAggregateDeviceNameKey,
-                &NSString::from_str("Hark computer audio"),
+                &NSString::from_str("TinyScribe computer audio"),
             ),
             (kAudioAggregateDeviceUIDKey, &NSString::from_str(&made.uid)),
             (kAudioAggregateDeviceIsPrivateKey, &yes),

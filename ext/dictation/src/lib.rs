@@ -1,4 +1,4 @@
-//! Hark's engine, imported from `dictation` in TSX: it records and
+//! TinyScribe's engine, imported from `dictation` in TSX: it records and
 //! recognizes speech, keeps the languages' models and the notes, runs the
 //! user's agents, hears the global hotkey and types into other apps.
 

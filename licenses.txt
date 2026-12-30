@@ -1,4 +1,4 @@
-Hark is made with the work of others. These are its parts and their licenses.
+TinyScribe is made with the work of others. These are its parts and their licenses.
 The source of each is at its address, which is where to get that of the parts under MPL-2.0.
 
 adler2 2.0.1: 0BSD OR MIT OR Apache-2.0. https://github.com/oyvindln/adler2

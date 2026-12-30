@@ -43,7 +43,7 @@ impl Media {
                 Default::default(),
                 Default::default(),
             )
-            .map_err(|_| "Hark cannot read this kind of file.")?;
+            .map_err(|_| "TinyScribe cannot read this kind of file.")?;
 
         let mut codecs = CodecRegistry::new();
         symphonia::default::register_enabled_codecs(&mut codecs);
@@ -62,11 +62,11 @@ impl Media {
             .filter(|t| t.codec_params.as_ref().is_some_and(|p| p.audio().is_some()))
             .peekable();
         if sound.peek().is_none() {
-            return Err("There is no sound in this file that Hark can read.".into());
+            return Err("There is no sound in this file that TinyScribe can read.".into());
         }
         let (track, seconds, decoder) = sound
             .find_map(decoder)
-            .ok_or("Hark cannot read the sound in this file.")?;
+            .ok_or("TinyScribe cannot read the sound in this file.")?;
         Ok(Self {
             format,
             decoder,
@@ -120,7 +120,7 @@ impl Media {
             self.decoded = true;
         }
         if !self.decoded {
-            return Err("There is no sound in this file that Hark can read.".into());
+            return Err("There is no sound in this file that TinyScribe can read.".into());
         }
         Ok((!out.is_empty()).then_some(out))
     }

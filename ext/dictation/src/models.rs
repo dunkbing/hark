@@ -299,7 +299,7 @@ mod tests {
     }
 
     fn part(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("hark-test-{}-{name}", std::process::id()))
+        std::env::temp_dir().join(format!("tinyscribe-test-{}-{name}", std::process::id()))
     }
 
     #[test]

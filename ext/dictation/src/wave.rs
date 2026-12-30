@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn mixes_inputs_and_goes_on_where_told() {
-        let path = std::env::temp_dir().join(format!("hark-wave-{}.wav", std::process::id()));
+        let path = std::env::temp_dir().join(format!("tinyscribe-wave-{}.wav", std::process::id()));
         let sample =
             |bytes: &[u8], i: usize| i16::from_le_bytes([bytes[44 + i * 2], bytes[45 + i * 2]]);
 

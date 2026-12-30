@@ -6,7 +6,7 @@ import { Languages } from "./Languages";
 import { RecordBar } from "./RecordBar";
 import { ShowList } from "./Sidebar";
 
-/** The first run: a language is all Hark needs. */
+/** The first run: a language is all TinyScribe needs. */
 export function Welcome() {
   return (
     <View class="flex-1 bg-background">
@@ -17,7 +17,7 @@ export function Welcome() {
         <View class="gap-3">
           <Text role="header" class="text-3xl font-semibold tracking-tight text-foreground">What do you speak?</Text>
           <Text class="text-[15px] leading-6 text-muted-foreground">
-            Hark writes down what you and others say, on this computer and without the internet. It downloads each language once.
+            TinyScribe writes down what you and others say, on this computer and without the internet. It downloads each language once.
           </Text>
         </View>
         <Languages />
@@ -39,7 +39,7 @@ export function NothingOpen() {
         <Text role="header" class="text-2xl font-semibold tracking-tight text-foreground">Press Record and talk.</Text>
         <Text class="max-w-sm text-[15px] leading-6 text-muted-foreground">
           {shortcutMode() === "hold" || shortcutMode() === "press"
-            ? `Or press ${keymap.label(settings().shortcut)} in any app, and Hark types what you say there.`
+            ? `Or press ${keymap.label(settings().shortcut)} in any app, and TinyScribe types what you say there.`
             : "Your words become a note as you say them."}
           {" You can also drop an audio or video file here."}
         </Text>

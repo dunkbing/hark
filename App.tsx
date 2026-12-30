@@ -36,7 +36,7 @@ async function start() {
   await Promise.all([findAgents(), findVideos()]);
 }
 
-/** `Hark --toggle` and `Hark --cancel`, for a desktop's own shortcuts. */
+/** `TinyScribe --toggle` and `TinyScribe --cancel`, for a desktop's own shortcuts. */
 function command(args: readonly string[]) {
   if (args.includes("--toggle")) toggle(true);
   else if (args.includes("--cancel")) discard();
@@ -95,7 +95,7 @@ function App() {
     effect(() => {
       Menu.setApplicationMenu([
         {
-          label: "Hark",
+          label: "TinyScribe",
           submenu: [
             { role: "about" },
             { label: "Check for Updates…", onSelect: () => void checkForUpdate() },
@@ -159,11 +159,11 @@ function App() {
   effect(() => {
     Tray.set({
       icon: recording() ? trayRecording : tray,
-      tooltip: recording() ? "Hark is recording" : "Hark",
+      tooltip: recording() ? "TinyScribe is recording" : "TinyScribe",
       onClick: () => win.focus(),
       menu: [
         { label: recording() ? "Stop Recording" : "Record", onSelect: startOrStop },
-        { label: "Open Hark", onSelect: () => win.focus() },
+        { label: "Open TinyScribe", onSelect: () => win.focus() },
         { type: "separator" },
         { label: "Quit", onSelect: quit },
       ],

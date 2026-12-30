@@ -197,7 +197,7 @@ impl Loaded {
     fn asr(&mut self, store: &Store, language: &str) -> Result<&Models, String> {
         let entry = CATALOG
             .for_language(language)
-            .ok_or_else(|| format!("Hark does not know the language {language:?}."))?;
+            .ok_or_else(|| format!("TinyScribe does not know the language {language:?}."))?;
         let path = store.model(&entry.id);
         if self.asr.as_ref().is_none_or(|(p, _)| *p != path) {
             self.asr = None;
@@ -831,31 +831,31 @@ mod tests {
     }
 
     /// Records for real: needs a sound server playing speech into the inputs
-    /// and the models in `$HARK_DATA/models`; `$HARK_LANGUAGES` are the
-    /// candidates and `$HARK_SECONDS` how long to listen.
+    /// and the models in `$TINYSCRIBE_DATA/models`; `$TINYSCRIBE_LANGUAGES` are the
+    /// candidates and `$TINYSCRIBE_SECONDS` how long to listen.
     #[test]
     #[ignore = "needs sound and models"]
     fn records_a_call() {
         let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("set {name}"));
         let request = Request {
-            store: Store::new(var("HARK_DATA").as_ref()),
+            store: Store::new(var("TINYSCRIBE_DATA").as_ref()),
             source: Source::Inputs(vec![
                 (Speaker::Me, Input::Microphone(None)),
                 (Speaker::Others, Input::Computer),
             ]),
-            languages: var("HARK_LANGUAGES")
+            languages: var("TINYSCRIBE_LANGUAGES")
                 .split(',')
                 .map(str::to_owned)
                 .collect(),
             vocabulary: Vec::new(),
             keep: Some((
-                std::path::Path::new(&var("HARK_DATA")).join("test.wav"),
+                std::path::Path::new(&var("TINYSCRIBE_DATA")).join("test.wav"),
                 0.0,
             )),
         };
         let (control, (send, updates)) = (Control::default(), channel());
         start(request, control.clone(), move |u| drop(send.send(u)));
-        let (from, seconds) = (Instant::now(), var("HARK_SECONDS").parse().unwrap());
+        let (from, seconds) = (Instant::now(), var("TINYSCRIBE_SECONDS").parse().unwrap());
         let mut loudest = 0.0f32;
         for update in updates {
             if from.elapsed() > Duration::from_secs(seconds) {
@@ -884,21 +884,21 @@ mod tests {
         assert!(loudest > 0.3, "{loudest}");
     }
 
-    /// Needs the models in `$HARK_DATA/models` and speech in `$HARK_FILE`;
-    /// `$HARK_LANGUAGES` are the candidates.
+    /// Needs the models in `$TINYSCRIBE_DATA/models` and speech in `$TINYSCRIBE_FILE`;
+    /// `$TINYSCRIBE_LANGUAGES` are the candidates.
     #[test]
     #[ignore = "needs models and a file"]
     fn transcribes_a_file() {
         let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("set {name}"));
         let request = Request {
-            store: Store::new(var("HARK_DATA").as_ref()),
-            source: Source::File(var("HARK_FILE").into()),
-            languages: var("HARK_LANGUAGES")
+            store: Store::new(var("TINYSCRIBE_DATA").as_ref()),
+            source: Source::File(var("TINYSCRIBE_FILE").into()),
+            languages: var("TINYSCRIBE_LANGUAGES")
                 .split(',')
                 .map(str::to_owned)
                 .collect(),
             vocabulary: Vec::new(),
-            keep: Some((Path::new(&var("HARK_DATA")).join("test.wav"), 0.0)),
+            keep: Some((Path::new(&var("TINYSCRIBE_DATA")).join("test.wav"), 0.0)),
         };
         let (send, updates) = channel();
         let from = Instant::now();

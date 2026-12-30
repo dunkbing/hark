@@ -1,13 +1,13 @@
 {
-  "name": "Hark",
-  "id": "io.github.dunkbing.Hark",
+  "name": "TinyScribe",
+  "id": "io.github.dunkbing.TinyScribe",
   "version": "0.1.0-beta.4",
   "icon": "icons/app.png",
   "theme": "theme.json",
   "singleInstance": true,
   "application": { "quitMode": "explicit" },
   "window": {
-    "title": "Hark",
+    "title": "TinyScribe",
     "defaultSize": { "width": 1180, "height": 760 },
     "minSize": { "width": 380, "height": 520 },
     "closeOnPress": false
@@ -16,8 +16,8 @@
     "infoPlist": {
       "LSApplicationCategoryType": "public.app-category.productivity",
       "LSMinimumSystemVersion": "14.6",
-      "NSMicrophoneUsageDescription": "Hark writes down what you say. The sound stays on this Mac.",
-      "NSAudioCaptureUsageDescription": "Hark writes down what others say in a call. The sound stays on this Mac."
+      "NSMicrophoneUsageDescription": "TinyScribe writes down what you say. The sound stays on this Mac.",
+      "NSAudioCaptureUsageDescription": "TinyScribe writes down what others say in a call. The sound stays on this Mac."
     },
     "entitlements": { "com.apple.security.device.audio-input": true }
   },
@@ -27,7 +27,7 @@
   "store": {
     "locales": {
       "en-US": {
-        "name": "Hark",
+        "name": "TinyScribe",
         "subtitle": "Notes that listen",
         "description": "Record a thought or a whole call, read it as it is said, and hand it to your own agent.\n\nSpeech is recognized on your computer.",
         "marketingUrl": "https://hark.dunkbing.dev"

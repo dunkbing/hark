@@ -1,4 +1,4 @@
-import { computed, effect, keymap, List, signal, Text, View } from "nsh";
+import { computed, effect, keymap, List, platform, signal, Text, View } from "nsh";
 import { Button as Base, TitleBar } from "nsh/base";
 import type { Note } from "dictation";
 import { clock, notes, select, selected, createNote, titleOf } from "../store/notes";
@@ -70,9 +70,12 @@ export function Sidebar(props: { fill?: boolean }) {
   return (
     <View class={`bg-sidebar ${props.fill ? "flex-1" : "w-72 border-r border-sidebar-border"}`}>
       <TitleBar class="h-12">
-        <View class="flex-1 flex-row items-center justify-between pl-4 pr-2">
-          <Text role="header" class="text-sm font-semibold text-sidebar-foreground">Hark</Text>
-          <View class="flex-row">
+        <View class="flex-1 flex-row items-center pl-4 pr-2">
+          {/* On a Mac the window's buttons leave no room for it. */}
+          <If when={props.fill || platform.os !== "macos"}>
+            <Text role="header" class="text-sm font-semibold text-sidebar-foreground">TinyScribe</Text>
+          </If>
+          <View class="ml-auto flex-row">
             <IconButton icon="settings" label="Settings" keys="settings" onPress={() => openSettings()} />
             <If when={videos()} else={<IconButton icon="fileUp" label="Transcribe a file" keys="files" onPress={() => void chooseFiles().catch(notify)} />}>
               <Menu

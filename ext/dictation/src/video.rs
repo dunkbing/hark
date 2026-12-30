@@ -55,7 +55,7 @@ fn fetch_with(
             "!is_live",
         ])
         // One stream as it comes: joining or converting would need ffmpeg.
-        // Opus first, as some of YouTube's AAC is a kind Hark cannot read.
+        // Opus first, as some of YouTube's AAC is a kind TinyScribe cannot read.
         .args(["-f", "ba[acodec=opus]/ba[ext=m4a]/ba/b", "--fixup", "never"])
         .args(["--no-part", "-o", "sound.%(ext)s"])
         .args(["--no-simulate", "--print", "before_dl:T%(title)s"])
@@ -155,7 +155,8 @@ mod tests {
 
     /// Runs `script` in place of yt-dlp.
     fn with(name: &str, script: &str, url: &str) -> (Result<Option<Fetched>, String>, Vec<f64>) {
-        let root = std::env::temp_dir().join(format!("hark-video-{name}-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("tinyscribe-video-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let program = root.join("yt-dlp");
         std::fs::write(&program, format!("#!/bin/sh\n{script}")).unwrap();

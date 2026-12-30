@@ -317,7 +317,7 @@ fn render(title: &str, markdown: &str, language: &str) -> Result<Vec<u8>, String
     document.set_metadata(
         Metadata::new()
             .title(title.to_owned())
-            .creator("Hark".into()),
+            .creator("TinyScribe".into()),
     );
     let mut fonts = Fonts::new();
     let count = pages.len();
@@ -474,12 +474,12 @@ mod tests {
         }
     }
 
-    /// Writes `$HARK_MARKDOWN` as `$HARK_PDF`, to look at.
+    /// Writes `$TINYSCRIBE_MARKDOWN` as `$TINYSCRIBE_PDF`, to look at.
     #[test]
     #[ignore = "writes a file to look at"]
     fn writes_a_file() {
         let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("set {name}"));
-        let markdown = std::fs::read_to_string(var("HARK_MARKDOWN")).unwrap();
-        write(var("HARK_PDF").as_ref(), "Sample", &markdown, "en").unwrap();
+        let markdown = std::fs::read_to_string(var("TINYSCRIBE_MARKDOWN")).unwrap();
+        write(var("TINYSCRIBE_PDF").as_ref(), "Sample", &markdown, "en").unwrap();
     }
 }

@@ -23,7 +23,7 @@ export function AgentPanel(props: { note: Note }) {
           else={
             <Text class="text-[13px] leading-5 text-muted-foreground">
               {!agent()
-                ? "Bring your own agent. Hark works with Claude Code, Codex and Gemini CLI, or any command that reads text and prints an answer."
+                ? "Bring your own agent. TinyScribe works with Claude Code, Codex and Gemini CLI, or any command that reads text and prints an answer."
                 : material()
                   ? "Pick a task below or ask for anything. The answer is kept with this note."
                   : "Record or write something for your agent to work on, or ask about all your notes."}

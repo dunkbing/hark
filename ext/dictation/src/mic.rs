@@ -56,7 +56,7 @@ pub fn microphones() -> Result<Vec<(String, String)>, String> {
 
 /// Whether what the computer plays can be recorded here.
 pub fn can_hear_computer() -> bool {
-    // macOS can from 14.6 on, the oldest Hark runs on (nsh.json).
+    // macOS can from 14.6 on, the oldest TinyScribe runs on (nsh.json).
     cfg!(target_os = "macos") || computer(&cpal::default_host()).is_ok()
 }
 

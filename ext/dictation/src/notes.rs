@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn keeps_notes_apart_and_skips_damaged_ones() {
-        let dir = std::env::temp_dir().join(format!("hark-notes-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tinyscribe-notes-{}", std::process::id()));
         let notes = Notes::new(&dir);
         assert_eq!(notes.all::<String>().unwrap(), Vec::<String>::new());
         notes.save("a-1", &"first").unwrap();

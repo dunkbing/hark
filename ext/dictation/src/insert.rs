@@ -76,7 +76,7 @@ fn press_paste(with_shift: bool) -> Result<(), String> {
     let failed = |e: &dyn std::fmt::Display| format!("The paste shortcut could not be sent: {e}");
     let mut keys = Enigo::new(&Settings::default()).map_err(|e| match e {
         NewConError::NoPermission => {
-            "To paste for you, Hark must be allowed in System Settings, Privacy & Security, Accessibility.".into()
+            "To paste for you, TinyScribe must be allowed in System Settings, Privacy & Security, Accessibility.".into()
         }
         e => failed(&e),
     })?;

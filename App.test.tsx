@@ -193,7 +193,7 @@ test("hides and shows the panes, and opens settings over the note", async () => 
   expect(app.shows("text:[00:01] Me: Let's ship on Friday.")).toBe(true);
   await app.press("text:About");
   expect(app.shows("text:Check for updates")).toBe(true);
-  expect(app.shows("text:Hark is free")).toBe(true);
+  expect(app.shows("text:TinyScribe is free")).toBe(true);
   await app.press("label:Close settings");
   await app.press("label:Hide sidebar");
   expect(app.shows("label:Search notes")).toBe(false);
@@ -342,7 +342,7 @@ test("transcribes dropped files into notes of their own", async () => {
   expect(files).toEqual(["/tmp/My show.mp4", "/tmp/two.mp3"]);
   expect(app.shows("text:My show")).toBe(true);
   expect(app.shows("text:[00:00] Welcome to the show.")).toBe(true);
-  expect(app.shows("text:Hark takes audio and video files only.")).toBe(true);
+  expect(app.shows("text:TinyScribe takes audio and video files only.")).toBe(true);
   await app.wait(600);
   expect(saved.map((n) => n.title).sort()).toEqual(["My show", "two"]);
 });

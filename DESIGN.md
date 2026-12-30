@@ -1,6 +1,6 @@
 # Design
 
-Hark is a notes app that listens. The words are the interface; everything else stays quiet.
+TinyScribe is a notes app that listens. The words are the interface; everything else stays quiet.
 
 - **One accent, one alarm.** Greys are the system's, and so is the accent (`primary`): the user's own, from the system's settings. It fills a control and never colours text, as it may be yellow. Red (`record`) appears only while recording, or on the button that starts it.
 - **No cards.** Panes are divided by one-pixel lines and space. Shadows belong to things that float: menus, dialogs, notices.
