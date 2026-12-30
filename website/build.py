@@ -1,5 +1,5 @@
 """Writes the website into public/, from what the app is now: its version,
-languages, screenshots and licenses. Run it with `python3 website/build.py`."""
+languages and screenshots. Run it with `python3 website/build.py`."""
 import html, json, pathlib, shutil, subprocess, urllib.request
 
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -19,7 +19,6 @@ WINDOWS = 'Windows 10 (1809) or later on x86_64'
 
 for name in ('light', 'dark'):
     shutil.copy(R / f'docs/{name}.png', P / f'tinyscribe-{name}.png')
-shutil.copy(R / 'licenses.txt', P / 'licenses.txt')
 langs = sorted({l['name'] for m in json.load(open(R/'ext/dictation/src/catalog.json'))['models'] for l in m['languages']})
 N = len(langs)
 FAQ = [
@@ -83,7 +82,6 @@ FOOT = '''</main>
   <p>TinyScribe is made by <a href="https://github.com/dunkbing">dunkbing</a>.</p>
   <nav aria-label="More">
     <a href="/privacy">Privacy</a>
-    <a href="/licenses.txt">Open source</a>
     <a href="https://github.com/dunkbing/tinyscribe/releases">Releases</a>
     <a href="https://github.com/dunkbing/tinyscribe/issues">Help</a>
   </nav>

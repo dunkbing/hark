@@ -25,4 +25,4 @@ With Rust and [Native Shell](https://nsh.dev): `nsh package --target macos --sig
 
 ## License
 
-Free, under [PolyForm Strict 1.0.0](LICENSE): read the source and build it for yourself. Donate through [GitHub Sponsors](https://github.com/sponsors/dunkbing), [Ko-fi](https://ko-fi.com/dunkbing) or [Buy Me a Coffee](https://buymeacoffee.com/dangbinh48a). Made with [tinyasr](https://github.com/dkaraush/tinyasr) and [others](licenses.txt).
+Free, under [PolyForm Strict 1.0.0](LICENSE): read the source and build it for yourself. Donate through [GitHub Sponsors](https://github.com/sponsors/dunkbing), [Ko-fi](https://ko-fi.com/dunkbing) or [Buy Me a Coffee](https://buymeacoffee.com/dangbinh48a). Made with [tinyasr](https://github.com/dkaraush/tinyasr).

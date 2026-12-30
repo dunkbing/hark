@@ -17,7 +17,6 @@ import { Languages } from "./Languages";
 import { inSettings, settingsTab } from "./route";
 
 const MAC = platform.os === "macos";
-const SITE = "https://tinyscribe.dunkbing.dev";
 
 const SHORTCUT_HELP = {
   off: "Records from any app.",
@@ -188,7 +187,7 @@ function About() {
     <View>
       <SettingRow title={`TinyScribe ${version()}`}>
         <View class="flex-row gap-2">
-          <Button variant="ghost" label="Open source" onPress={go(`${SITE}/licenses.txt`)} />
+          <Button variant="ghost" label="Source code" onPress={go("https://github.com/dunkbing/tinyscribe")} />
           <Button label="Check for updates" onPress={() => void checkForUpdate()} />
         </View>
       </SettingRow>
