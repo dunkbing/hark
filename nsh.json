@@ -2,7 +2,7 @@
   "name": "TinyScribe",
   "id": "io.github.dunkbing.TinyScribe",
   "version": "0.1.0",
-  "icon": "icons/app.png",
+  "icon": { "macos": "icons/app.icon", "windows": "icons/app.png", "linux": "icons/app.png" },
   "theme": "theme.json",
   "singleInstance": true,
   "application": { "quitMode": "explicit" },
