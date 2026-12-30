@@ -87,7 +87,7 @@ const noteFiles = () =>
     .map((n) => {
       const day = new Date(n.created).toISOString().slice(0, 10);
       const words = titleOf(n).replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 60);
-      return { name: `${day}-${words}-${n.id.slice(0, 4)}.md`, text: markdown(n) };
+      return { name: `${day}-${words}-${n.id.slice(0, 4)}.md`, text: [markdown(n), ...n.replies.map((r) => `## ${r.title} (${r.agent})\n\n${r.text}\n`)].join("\n") };
     });
 
 /** What the agent is given to answer from all the notes. */

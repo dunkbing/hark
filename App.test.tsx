@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 import { resolve } from "path";
 import { pathToFileURL } from "url";
-import { timeBefore, titleOf, withSpeech } from "./src/store/notes";
+import { markdown, timeBefore, titleOf, withSpeech } from "./src/store/notes";
 import { replacer, terms } from "./src/store/words";
 import { readableOn } from "./src/ui/accent";
 import { press, start as startVim } from "./src/ui/vim";
@@ -343,6 +343,11 @@ test("keeps tables and tasks when a note is edited as formatted text", async () 
   const now = saved.at(-1)?.body ?? "";
   expect(now.replace("!", "")).toBe(body);
   expect(now).toMatch(/!/);
+});
+
+test("exports the note without the agent's answers", () => {
+  const note = { ...base, id: "x", title: "Plan", body: "Ship it.", replies: [{ id: "r", agent: "Claude Code", title: "Summarize", text: "Secret", at: 0 }] };
+  expect(markdown(note)).toMatch(/^# Plan\n\n.+\n\nShip it\.\n$/);
 });
 
 test("adds a recording to the text a note has", () => {

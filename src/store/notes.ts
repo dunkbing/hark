@@ -122,13 +122,12 @@ export function timeBefore(text: string) {
   return (found?.[1] ?? found?.[2] ?? "0").split(":").reduce((sum, part) => sum * 60 + Number(part), 0);
 }
 
-/** The whole note as Markdown. */
+/** The note as Markdown, without what agents answered. */
 export function markdown(n: Note) {
   const body = n.body.trim();
   // Its first line may be its title.
   const parts = !n.title.trim() && body.startsWith("# ") ? [] : [`# ${titleOf(n)}`];
   parts.push(new Date(n.created).toLocaleString());
   if (body) parts.push(body);
-  for (const r of n.replies) parts.push(`## ${r.title} (${r.agent})`, r.text);
   return `${parts.join("\n\n")}\n`;
 }
