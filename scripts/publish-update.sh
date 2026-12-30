@@ -1,7 +1,8 @@
 #!/bin/sh
 # Signs the update of the version in nsh.json and makes its release the latest,
-# which is where installed apps and install.sh look. Waits for the Linux and
-# Windows builds.
+# which is where installed apps and install.sh look. Waits for the Linux build,
+# from GitHub, and the Windows one, built by hand (`nsh package --target windows`)
+# and uploaded to the release.
 # Runs where the signing key is, never on GitHub: whoever takes over the GitHub
 # account still cannot update anyone's TinyScribe. Needs nsh and gh.
 set -eu
