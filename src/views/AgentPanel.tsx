@@ -1,4 +1,4 @@
-import { Scroll, signal, Text, View } from "nsh";
+import { computed, effect, Scroll, type ScrollRef, signal, Text, View } from "nsh";
 import { Button as Base, TextView } from "nsh/base";
 import { Insert, type Note, type Reply } from "dictation";
 import { agent, agents, ask, cancelRun, runOf, TASKS, type Run } from "../store/agents";
@@ -15,24 +15,54 @@ import { openSettings } from "./route";
 export function AgentPanel(props: { note: Note }) {
   const run = () => runOf(props.note.id);
   const material = () => props.note.body.trim() !== "";
+  let scroll: ScrollRef | undefined;
+  // The newest answer is the last: it stays in view until the user scrolls up.
+  let follows = true;
+  let offset = 0;
+  const follow = () => follows && scroll?.scrollTo({ y: 1e6, animated: false });
+  const toEnd = () => {
+    follows = true;
+    setTimeout(follow);
+  };
+  // Not on every edit of the note, nor when an answer is done.
+  const shown = computed(() => props.note.id);
+  const asked = computed(() => run()?.id);
+  effect(() => {
+    if (shown()) toEnd();
+  });
+  effect(() => {
+    if (asked()) toEnd();
+  });
   return (
     <View class="min-h-0 flex-1">
-      <Scroll class="flex-1" contentClass="grow gap-7 px-5 py-5">
-        <If
-          when={props.note.replies.length || run()}
-          else={
-            <Text class="text-[13px] leading-5 text-muted-foreground">
-              {!agent()
-                ? "Bring your own agent. TinyScribe works with Claude Code, Codex and Gemini CLI, or any command that reads text and prints an answer."
-                : material()
-                  ? "Pick a task below or ask for anything. The answer is kept with this note."
-                  : "Record or write something for your agent to work on, or ask about all your notes."}
-            </Text>
-          }
-        >
-          <If when={run()}>{(r) => <Working run={r()} />}</If>
-          <Each of={[...props.note.replies].reverse()} key={(r) => r.id}>{(reply) => <Answer noteId={props.note.id} reply={reply()} />}</Each>
-        </If>
+      <Scroll
+        ref={(r) => (scroll = r)}
+        class="flex-1"
+        onLayout={follow}
+        onScroll={(e) => {
+          const y = e.offset.y;
+          if (y >= e.contentSize.height - e.size.height - 24) follows = true;
+          else if (y < offset) follows = false;
+          offset = y;
+        }}
+      >
+        <View class="gap-7 px-5 py-5" onLayout={follow}>
+          <If
+            when={props.note.replies.length || run()}
+            else={
+              <Text class="text-[13px] leading-5 text-muted-foreground">
+                {!agent()
+                  ? "Bring your own agent. TinyScribe works with Claude Code, Codex and Gemini CLI, or any command that reads text and prints an answer."
+                  : material()
+                    ? "Pick a task below or ask for anything. The answer is kept with this note."
+                    : "Record or write something for your agent to work on, or ask about all your notes."}
+              </Text>
+            }
+          >
+            <Each of={props.note.replies} key={(r) => r.id}>{(reply) => <Answer noteId={props.note.id} reply={reply()} />}</Each>
+            <If when={run()}>{(r) => <Working run={r()} />}</If>
+          </If>
+        </View>
       </Scroll>
       <If when={agent()} else={<Connect />}>
         <Composer note={props.note} material={material()} running={run() !== null} />

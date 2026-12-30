@@ -134,6 +134,27 @@ test("gives a note to the agent and keeps the answer", async () => {
   expect(saved.at(-1)?.replies.length).toBe(1);
 });
 
+test("shows the newest answer last, and stays there until scrolled up", async () => {
+  const long = (what: string) => Array.from({ length: 30 }, (_, i) => `${what} ${i}`).join("\n\n");
+  const replies = ["First", "Second"].map((title, at) => ({ id: title, agent: "Claude Code", title, text: long(title), at }));
+  const { app } = await start(WIDE, () => long("Third"), [{ ...base, id: "a", title: "Chat", body: "Words", segments: [], replies: replies as never[] }]);
+  await app.waitFor("text:Chat");
+  await app.press("text:Chat");
+  await app.wait(200);
+  const seen = (text: string) => {
+    const box = app.layout(`text:${text}`);
+    return !!box && !box.clipped;
+  };
+  expect(seen("Second 29")).toBe(true);
+  expect(seen("First 0")).toBe(false);
+  await app.press("text:Summarize");
+  await app.waitFor("text:Third 29");
+  await app.wait(200);
+  expect(seen("Third 29")).toBe(true);
+  const order = app.texts().filter((t) => ["First", "Second", "Summarize"].includes(t));
+  expect(order.slice(0, 3)).toEqual(["First", "Second", "Summarize"]);
+});
+
 test("keeps nothing of a cancelled answer", async () => {
   const { app, saved } = await start(WIDE, () => null);
   await app.waitFor("text:Launch plan");
