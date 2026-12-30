@@ -6,7 +6,7 @@ import tray from "./icons/tray.svg";
 import trayRecording from "./icons/tray-recording.svg";
 import { findAgents } from "./src/store/agents";
 import { loadModels, ready } from "./src/store/languages";
-import { createNote, flushNotes, loadNotes, notes, select, selected } from "./src/store/notes";
+import { createNote, flushNotes, loadNotes, notes, select, selected, UNTITLED } from "./src/store/notes";
 import { busy, chooseFiles, discard, dropFiles, fileName, findVideos, loadRecorder, record, stop, toggle, videos } from "./src/store/recorder";
 import { change, loadSettings, settings } from "./src/store/settings";
 import { followShortcut } from "./src/store/shortcut";
@@ -51,7 +51,7 @@ function App() {
   win.on("closePress", () => win.hide());
   cleanup(Application.on("secondInstance", ({ args }) => void (command(args) || win.focus())));
 
-  const newNote = () => ready().length && open(createNote().id);
+  const newNote = () => ready().length && open(createNote(UNTITLED).id);
   const startOrStop = () => toggle(false);
   const chooseSome = () => void chooseFiles().then(() => win.focus(), notify);
   const recording = () => busy() && !fileName();

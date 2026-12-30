@@ -4,7 +4,7 @@ import { FileDialog } from "nsh/desktop";
 import { writeFile } from "fs/promises";
 import { Insert, Notes, type Note } from "dictation";
 import { languageName } from "../store/languages";
-import { clock, markdown, removeNote, select, titleOf, updateNote } from "../store/notes";
+import { clock, markdown, removeNote, select, titleOf, UNTITLED, updateNote } from "../store/notes";
 import { fileName, openSegments, phase, recordingNote, settledSegments } from "../store/recorder";
 import { change, settings } from "../store/settings";
 import { IconButton } from "../ui/button";
@@ -95,6 +95,7 @@ function Heading(props: { note: Note; live: boolean }) {
         value={props.note.title}
         onChange={({ value }) => updateNote(props.note.id, { title: value })}
         placeholder={titleOf({ ...props.note, title: "" })}
+        selectTextOnFocus={props.note.title === UNTITLED}
         onSubmit={() => focus("note")}
         accessibilityLabel="Title"
         class="text-2xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground"

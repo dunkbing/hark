@@ -1,7 +1,7 @@
 import { computed, effect, keymap, List, platform, signal, Text, View } from "nsh";
 import { Button as Base, TitleBar } from "nsh/base";
 import type { Note } from "dictation";
-import { clock, notes, select, selected, createNote, titleOf } from "../store/notes";
+import { clock, notes, select, selected, createNote, titleOf, UNTITLED } from "../store/notes";
 import { change, settings } from "../store/settings";
 import { chooseFiles, fileName, recordingNote, videos } from "../store/recorder";
 import { Button, IconButton } from "../ui/button";
@@ -90,7 +90,7 @@ export function Sidebar(props: { fill?: boolean }) {
                 <MenuItem icon="play" label="YouTube link…" onSelect={() => askingLink.set(true)} />
               </Menu>
             </If>
-            <IconButton icon="plus" label="New note" keys="newNote" onPress={() => open(createNote().id)} />
+            <IconButton icon="plus" label="New note" keys="newNote" onPress={() => open(createNote(UNTITLED).id)} />
             <If when={!props.fill}>
               <IconButton icon="panelLeft" label="Hide sidebar" keys="list" onPress={() => change({ showList: false })} />
             </If>

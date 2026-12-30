@@ -450,6 +450,17 @@ test("goes to a note or a command from the palette", async () => {
   await app.waitFor("text:Summarize");
 });
 
+test("a new note is untitled until it is given a title", async () => {
+  const { app, saved } = await start(WIDE, undefined, NOTES);
+  await app.waitFor("text:Launch plan");
+  await app.keyboard.press("mod+n");
+  await app.waitFor("text:Untitled");
+  await app.type("label:Note", "Some words");
+  await app.wait(700);
+  expect(saved.at(-1)).toMatchObject({ title: "Untitled", body: "Some words" });
+  expect(app.shows("text:Untitled")).toBe(true);
+});
+
 test("adds a recording to the text a note has", () => {
   const said = [{ mine: true, start: 72, end: 74, text: "Run *all* tests." }];
   expect(withSpeech("", said, 72)).toBe("- **[01:12]** Run \\*all\\* tests.");

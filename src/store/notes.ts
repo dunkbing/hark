@@ -21,10 +21,13 @@ export async function loadNotes() {
 const merged = (n: Note): Note =>
   n.segments.length ? { ...n, body: [n.body.trim(), transcript(n.segments)].filter(Boolean).join("\n\n"), segments: [] } : n;
 
-export function createNote(): Note {
+/** The title of a note that is written, until it is given another. */
+export const UNTITLED = "Untitled";
+
+export function createNote(title = ""): Note {
   const note: Note = {
     id: crypto.randomUUID(),
-    title: "",
+    title,
     created: Date.now(),
     body: "",
     segments: [],
@@ -72,7 +75,8 @@ export function removeNote(id: string) {
   Notes.remove(id).catch(() => undefined);
 }
 
-export const isEmpty = (n: Note) => !n.title && !n.body.trim() && !n.replies.length;
+const isNamed = (n: Note) => !!n.title.trim() && n.title !== UNTITLED;
+export const isEmpty = (n: Note) => !isNamed(n) && !n.body.trim() && !n.replies.length;
 
 /** The title, or the first words of a note without one. */
 export function titleOf(n: Note) {
@@ -84,7 +88,7 @@ export function titleOf(n: Note) {
     .replace(/^\*\*\[[\d:]+\][^*]*\*\*\s*/, "")
     .replace(/\\(?=[^\w\s])|\*\*|`/g, "");
   const words = text.split(/\s+/).slice(0, 8).join(" ");
-  if (!words) return "New note";
+  if (!words) return UNTITLED;
   return words.length < text.length ? `${words.replace(/[.,;:]$/, "")}…` : words;
 }
 
@@ -126,7 +130,7 @@ export function timeBefore(text: string) {
 export function markdown(n: Note) {
   const body = n.body.trim();
   // Its first line may be its title.
-  const parts = !n.title.trim() && body.startsWith("# ") ? [] : [`# ${titleOf(n)}`];
+  const parts = !isNamed(n) && body.startsWith("# ") ? [] : [`# ${titleOf(n)}`];
   parts.push(new Date(n.created).toLocaleString());
   if (body) parts.push(body);
   return `${parts.join("\n\n")}\n`;
