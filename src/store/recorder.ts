@@ -8,7 +8,6 @@ import { Insert, Recorder, type RecordingState, type Segment, type Transcript, V
 import { notify } from "../ui/overlays";
 import { inSettings, openSettings } from "../views/route";
 import { ready } from "./languages";
-import { access, SHORT, startTrial } from "./license";
 import { backUp, createNote, isEmpty, noteById, removeNote, select, updateNote, withSpeech } from "./notes";
 import { closePlayer } from "./player";
 import { settings } from "./settings";
@@ -20,8 +19,6 @@ interface Session {
   offset: number;
   /** Made for this recording: it goes again when nothing was said. */
   fresh: boolean;
-  /** The trial is over and there is no license: it ends by itself. */
-  short: boolean;
   /** The file being transcribed; not a recording. */
   file?: string;
 }
@@ -66,13 +63,7 @@ export const openSegments = computed(() => shift(state()().open, session()?.offs
 effect(() => {
   if (phase() !== "recording") return;
   const from = Date.now();
-  const tick = setInterval(() => {
-    seconds.set(Math.floor((Date.now() - from) / 1000));
-    if (session()?.short && seconds() >= SHORT) {
-      stop();
-      notify(`Without a license a recording ends after ${SHORT / 60} minutes. You can record more, or buy a license in Settings.`);
-    }
-  }, 250);
+  const tick = setInterval(() => seconds.set(Math.floor((Date.now() - from) / 1000)), 250);
   const copy = setInterval(() => {
     const s = session();
     const note = s && noteById(s.noteId);
@@ -112,9 +103,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
   inSettings.set(false);
   const existing = options.noteId ? noteById(options.noteId) : undefined;
   const note = existing ?? createNote();
-  startTrial();
-  const short = access() === "ended";
-  session.set({ noteId: note.id, offset: note.seconds, fresh: !existing, short });
+  session.set({ noteId: note.id, offset: note.seconds, fresh: !existing });
   seconds.set(0);
   // It would record itself.
   closePlayer();
@@ -127,9 +116,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
   }
   const { language, microphone } = settings();
   // A quick capture is the user's own words, for the app they are in.
-  const wanted = settings().computer && !options.quick;
-  const computer = wanted && !short;
-  if (wanted && short) notify("Only the microphone is recorded: the computer's audio needs a license, in Settings.");
+  const computer = settings().computer && !options.quick;
   if (computer) {
     void Recorder.microphones().then((all) => all.length || notify("No microphone is connected, so only the computer's audio is recorded."), () => undefined);
   }
@@ -226,8 +213,7 @@ async function transcribeOne(path: string) {
 }
 
 function begin(noteId: string, file: string) {
-  startTrial();
-  session.set({ noteId, offset: 0, fresh: true, short: false, file });
+  session.set({ noteId, offset: 0, fresh: true, file });
   closePlayer();
   select(noteId);
 }
@@ -242,7 +228,6 @@ async function recognize(noteId: string, path: string, file: string, link?: stri
       languages: ready().includes(language) ? [language] : ready(),
       vocabulary: terms(settings().vocabulary),
       keepFor: keepSound ? noteId : null,
-      atMost: access() === "ended" ? SHORT : null,
     }));
     if (!transcript) return false;
     if (transcript.segments.length) {

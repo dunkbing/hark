@@ -3,7 +3,6 @@ import { Button as Base, TitleBar } from "nsh/base";
 import type { Note } from "dictation";
 import { clock, notes, select, selected, createNote, titleOf } from "../store/notes";
 import { change, settings } from "../store/settings";
-import { access, daysLeft } from "../store/license";
 import { chooseFiles, fileName, recordingNote, videos } from "../store/recorder";
 import { Button, IconButton } from "../ui/button";
 import { SearchField } from "../ui/fields";
@@ -11,7 +10,6 @@ import { Icon } from "../ui/icon";
 import { focus, focusable } from "../ui/keys";
 import { Menu, MenuItem, notify } from "../ui/overlays";
 import { askingLink } from "./LinkDialog";
-import { days } from "./LicenseSettings";
 import { RecordBar } from "./RecordBar";
 import { inSettings, openSettings, wide } from "./route";
 
@@ -127,15 +125,6 @@ export function Sidebar(props: { fill?: boolean }) {
             );
           }}
         </List>
-      </If>
-      <If when={access() === "trial" || access() === "ended"}>
-        <View class="border-t border-sidebar-border p-2">
-          <Button
-            variant="ghost"
-            label={access() === "ended" ? "Trial over. Get a license" : `${days(daysLeft())} left to try Hark`}
-            onPress={() => openSettings("license")}
-          />
-        </View>
       </If>
       <If when={props.fill}>
         <RecordBar />

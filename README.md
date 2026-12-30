@@ -37,4 +37,4 @@ nsh package --target linux && .nsh/out/Hark/Hark
 
 ## License
 
-Free for a week, then [one payment](https://hark.dunkbing.dev/#price). The source is open to read and build for yourself: [PolyForm Strict 1.0.0](LICENSE). Made with [tinyasr](https://github.com/dkaraush/tinyasr) and [others](licenses.txt).
+Hark is free. If it helps you, you can [sponsor it](https://github.com/sponsors/dunkbing) or [buy me a coffee](https://buymeacoffee.com/dangbinh48a). The source is open to read and build for yourself: [PolyForm Strict 1.0.0](LICENSE). Made with [tinyasr](https://github.com/dkaraush/tinyasr) and [others](licenses.txt).

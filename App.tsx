@@ -6,7 +6,6 @@ import tray from "./icons/tray.svg";
 import trayRecording from "./icons/tray-recording.svg";
 import { findAgents } from "./src/store/agents";
 import { loadModels, ready } from "./src/store/languages";
-import { loadLicense } from "./src/store/license";
 import { createNote, flushNotes, loadNotes, notes, select, selected } from "./src/store/notes";
 import { busy, chooseFiles, discard, dropFiles, fileName, findVideos, loadRecorder, record, stop, toggle, videos } from "./src/store/recorder";
 import { change, loadSettings, settings } from "./src/store/settings";
@@ -29,7 +28,7 @@ const welcomed = signal(false);
 
 async function start() {
   await loadSettings();
-  await Promise.all([loadModels(), loadRecorder(), loadNotes(), loadLicense()]);
+  await Promise.all([loadModels(), loadRecorder(), loadNotes()]);
   welcomed.set(ready().length > 0 || notes().length > 0);
   loaded.set(true);
   followShortcut();

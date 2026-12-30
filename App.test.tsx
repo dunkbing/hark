@@ -1,5 +1,4 @@
 import { expect, open, test } from "nsh/test";
-import { BENEFIT } from "./src/store/license";
 import { timeBefore, titleOf, withSpeech } from "./src/store/notes";
 import { replacer, terms } from "./src/store/words";
 import { readableOn } from "./src/ui/accent";
@@ -28,7 +27,7 @@ interface Run {
   files: { name: string; text: string }[];
 }
 
-async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; license?: object; polar?: Record<string, object>; ytdlp?: boolean; settings?: object } = {}) {
+async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; ytdlp?: boolean; settings?: object } = {}) {
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
@@ -36,11 +35,9 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
   const cancelKeys: string[][] = [];
   const app = await open("./App.tsx", {
     platform: more.platform ?? "linux",
-    network: more.polar ?? {},
     ...size,
     storage: {
       settings: JSON.stringify({ languages: ["en"], shortcut: "", again: "", ...more.settings }),
-      ...(more.license ? { license: JSON.stringify(more.license) } : {}),
     },
     modules: {
       dictation: {
@@ -54,7 +51,6 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
         "Recorder.transcribe": async (options) => {
           const { path } = options as unknown as { path: string };
           files.push(path);
-          if (path.includes("long") && (options as unknown as { atMost: number | null }).atMost === 600) throw new Error("It is too long.");
           if (path.includes("broken")) throw new Error("The file is damaged.");
           const segments = path.includes("music") ? [] : [{ mine: true, start: 0, end: 2, text: "Welcome to the show." }];
           return { segments, text: "", language: "en", seconds: 2, interrupted: false };
@@ -188,53 +184,6 @@ test("speaks of macOS on macOS, and asks to be allowed to paste", async () => {
   expect(app.shows("text:macOS asks you to allow both, under Accessibility.")).toBe(true);
 });
 
-const LONG_AGO = NOW - 8 * 86_400_000;
-const POLAR = "POST https://api.polar.sh/v1/customer-portal/license-keys";
-
-test("counts the trial down, and keeps the notes after it", async () => {
-  const during = await start(WIDE, undefined, NOTES, { license: { trial: NOW - 86_400_000 } });
-  await during.app.waitFor("text:6 days left to try Hark");
-  const { app } = await start(WIDE, undefined, NOTES, { license: { trial: LONG_AGO } });
-  await app.waitFor("text:Trial over. Get a license");
-  await app.press("text:Launch plan");
-  expect(app.shows("text:[00:01] Me: Let's ship on Friday.")).toBe(true);
-});
-
-test("takes a license, and refuses one for something else", async () => {
-  let benefit = "another-app";
-  const { app } = await start(WIDE, undefined, NOTES, {
-    license: { trial: LONG_AGO },
-    polar: {
-      [`${POLAR}/activate`]: (() => ({ body: { id: "act", license_key: { benefit_id: benefit } } })) as unknown as object,
-      [`${POLAR}/deactivate`]: { status: 204 },
-    },
-  });
-  await app.waitFor("text:Trial over. Get a license");
-  await app.press("text:Trial over. Get a license");
-  await app.type("label:License key", "HARK-1");
-  await app.press("text:Activate");
-  await app.waitFor("text:This is not a valid license key for Hark. Copy it again from your receipt.");
-  expect(app.shows("text:Trial over. Get a license")).toBe(true);
-  benefit = BENEFIT;
-  await app.press("text:Activate");
-  await app.waitFor("text:Thank you for buying Hark.");
-  expect(app.shows("text:Trial over. Get a license")).toBe(false);
-});
-
-const LICENSE = { trial: LONG_AGO, license: { key: "HARK-1", activation: "act", checked: LONG_AGO } };
-
-test("keeps a license offline, and drops a refunded one", async () => {
-  const offline = await start(WIDE, undefined, NOTES, { license: LICENSE, polar: { [`${POLAR}/validate`]: { error: "offline" } } });
-  await offline.app.waitFor("text:Launch plan");
-  await offline.app.wait(200);
-  expect(offline.app.shows("text:Trial over. Get a license")).toBe(false);
-  const refunded = await start(WIDE, undefined, NOTES, {
-    license: LICENSE,
-    polar: { [`${POLAR}/validate`]: { status: 404, body: { error: "ResourceNotFound", detail: "Not found" } } },
-  });
-  await refunded.app.waitFor("text:Trial over. Get a license");
-});
-
 test("hides and shows the panes, and opens settings over the note", async () => {
   const { app } = await start(WIDE);
   await app.waitFor("text:Launch plan");
@@ -242,8 +191,9 @@ test("hides and shows the panes, and opens settings over the note", async () => 
   await app.press("label:Settings");
   await app.waitFor("text:Names and terms");
   expect(app.shows("text:[00:01] Me: Let's ship on Friday.")).toBe(true);
-  await app.press("text:License");
+  await app.press("text:About");
   expect(app.shows("text:Check for updates")).toBe(true);
+  expect(app.shows("text:Hark is free")).toBe(true);
   await app.press("label:Close settings");
   await app.press("label:Hide sidebar");
   expect(app.shows("label:Search notes")).toBe(false);
@@ -395,21 +345,6 @@ test("transcribes dropped files into notes of their own", async () => {
   expect(app.shows("text:Hark takes audio and video files only.")).toBe(true);
   await app.wait(600);
   expect(saved.map((n) => n.title).sort()).toEqual(["My show", "two"]);
-});
-
-test("files start the trial, and are short after it", async () => {
-  const during = await start(WIDE);
-  await during.app.waitFor("text:Launch plan");
-  await during.app.dropFiles("text:Press Record and talk.", ["file:///tmp/long.mp3"]);
-  await during.app.waitFor("text:[00:00] Welcome to the show.");
-  expect(during.app.shows("text:7 days left to try Hark")).toBe(true);
-  const { app, saved } = await start(WIDE, undefined, NOTES, { license: { trial: LONG_AGO } });
-  await app.waitFor("text:Launch plan");
-  await app.dropFiles("text:Press Record and talk.", ["file:///tmp/long.mp3", "file:///tmp/two.mp3"]);
-  await app.waitFor("text:[00:00] Welcome to the show.");
-  expect(app.shows("text:“long.mp3”: It is too long.")).toBe(true);
-  await app.wait(600);
-  expect(saved.map((n) => n.title)).toEqual(["two"]);
 });
 
 test("transcribes a YouTube link where yt-dlp is installed", async () => {

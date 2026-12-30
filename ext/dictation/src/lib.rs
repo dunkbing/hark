@@ -130,8 +130,6 @@ pub struct FileOptions {
     pub vocabulary: Vec<String>,
     /// The note the sound is kept with; not kept without it.
     pub keep_for: Option<String>,
-    /// How many seconds it may last: a longer one is refused.
-    pub at_most: Option<f64>,
 }
 
 /// A finished recording.
@@ -285,7 +283,7 @@ impl Recorder {
         let request = Request {
             keep,
             store: store()?,
-            source: Source::File(options.path.into(), options.at_most),
+            source: Source::File(options.path.into()),
             languages: options.languages,
             vocabulary: options.vocabulary,
         };

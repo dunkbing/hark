@@ -3,7 +3,7 @@ import { selected } from "../store/notes";
 
 /** Settings are open, in a dialog. */
 export const inSettings = signal(false);
-export const settingsTab = signal<"general" | "languages" | "shortcuts" | "license">("general");
+export const settingsTab = signal<"general" | "languages" | "shortcuts" | "about">("general");
 export function openSettings(tab: ReturnType<typeof settingsTab> = "general") {
   settingsTab.set(tab);
   inSettings.set(true);

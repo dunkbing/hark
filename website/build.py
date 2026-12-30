@@ -26,13 +26,13 @@ FAQ = [
  ("Can it transcribe a file I already have?", "Yes. Drop in audio or video: MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV or WebM. Each file becomes a note."),
  ("Can it transcribe a YouTube video?", "Yes, if you have yt-dlp, a free tool, on your computer. Choose YouTube link under the transcribe button and paste the address. The sound is fetched, turned into a note on your computer, and the fetched file is deleted. Use it for videos you may download."),
  ("Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and Hark listens for them so that it spells them right, or have it write something else for what it hears: my email = me@example.com."),
- ("What does it cost?", "Everything is free for a week from your first recording or file. A license is one payment of $5.79 for up to 3 computers. Without one, Hark keeps working, but recordings and files are limited to 10 minutes, without the computer's audio. Your notes stay readable and exportable either way."),
+ ("What does it cost?", "Nothing. Every feature is free, with no trial, account or limit. If Hark helps you, you can donate through GitHub Sponsors or Buy Me a Coffee."),
  ("What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."),
 ]
 app = {"@context":"https://schema.org","@graph":[
- {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"Hark","url":SITE+"/","description":"A notes app for Mac and Linux that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.","applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/hark-light.png","isAccessibleForFree":False,
+ {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"Hark","url":SITE+"/","description":"A notes app for Mac and Linux that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.","applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/hark-light.png","isAccessibleForFree":True,
   "featureList":["On-device speech recognition in %d languages"%N,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files, and YouTube links with yt-dlp","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with optional Vim keys","Shortcuts for everything","Exports Markdown and PDF"],
-  "offers":{"@type":"Offer","price":"5.79","priceCurrency":"USD","description":"One payment for up to 3 computers, after a free week"},
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
   "author":{"@type":"Person","name":"dunkbing","url":"https://github.com/dunkbing"},"sameAs":["https://github.com/dunkbing/hark"]},
  {"@type":"WebSite","@id":SITE+"/#site","name":"Hark","url":SITE+"/"},
  {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ]}]}
@@ -67,7 +67,7 @@ NAV = '''<body>
   <a class="name" href="/"><img src="/icon.svg" alt="" width="28" height="28">Hark</a>
   <nav aria-label="Main">
     <a href="/transcribe-calls-on-mac">Guide</a>
-    <a href="/#price">Price</a>
+    <a href="/#donate">Donate</a>
     <a href="https://github.com/dunkbing/hark">GitHub</a>
   </nav>
 </header>
@@ -99,7 +99,7 @@ index = head('Hark: private call transcription and notes for Mac and Linux',
       <a class="button" href="{DMG}">Download for Mac</a>
       <a class="quiet" href="#install">Install on Linux</a>
     </p>
-    <p class="small">Free for a week, then $5.79 once. Beta {V}. macOS 14.6 or later, Apple silicon.</p>
+    <p class="small">Free. Beta {V}. macOS 14.6 or later, Apple silicon.</p>
   </section>
 
   <figure class="shot">
@@ -153,10 +153,10 @@ index = head('Hark: private call transcription and notes for Mac and Linux',
     </details>
   </section>
 
-  <section class="said" id="price" data-at="0:52">
-    <h2>$5.79, once</h2>
-    <p>Everything is free for a week from your first recording or file. A license is one payment for up to 3 computers, and you buy it in the app's settings.</p>
-    <p>Without one, recordings and files are limited to 10 minutes, without the computer's audio. Your notes stay yours to read and export.</p>
+  <section class="said" id="donate" data-at="0:52">
+    <h2>Free</h2>
+    <p>Every feature, with no trial, account or limit.</p>
+    <p>If Hark helps you, a donation helps keep it going: <a href="https://github.com/sponsors/dunkbing">GitHub Sponsors</a> or <a href="https://buymeacoffee.com/dangbinh48a">Buy Me a Coffee</a>.</p>
   </section>
 
   <section class="said" id="install" data-at="0:58">
@@ -212,7 +212,6 @@ privacy=head('Privacy: what Hark keeps and what leaves your computer','Hark reco
     <ul>
       <li><b>Languages.</b> Speech models are downloaded from their public hosts, GitHub and Hugging Face, when you pick a language.</li>
       <li><b>Your agent.</b> When you ask, the note you chose, or all your notes if you say so, goes to the agent you picked. What happens to it there is covered by that agent's own terms.</li>
-      <li><b>Your license.</b> Activating a key, and checking it at most once a day, sends the key and a name for this computer to Polar, which sells Hark. Polar also handles your payment details; Hark never sees them.</li>
       <li><b>YouTube links.</b> When you paste one, yt-dlp on your computer gets the sound from YouTube, which sees the request as it would a visit.</li>
       <li><b>Updates.</b> Hark asks GitHub when it starts and once a day whether there is a new version.</li>
     </ul>
@@ -238,7 +237,7 @@ D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.js
 - Notes: one Markdown document each, with the transcript in it as lines such as `- **[00:18] Others:** Agreed.`; formatted or Markdown editing, optional Vim keys, shortcuts for everything
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there; Esc cancels, Ctrl+Alt+V pastes the last one again; the user can list words to replace
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
-- Price: free for a week, then $5.79 once for up to 3 computers; without a license recordings and files are limited to 10 minutes, without the computer's audio
+- Price: free, every feature; donations through GitHub Sponsors or Buy Me a Coffee
 - Needs: macOS 14.6 or later on Apple silicon, or Linux x86_64 with GTK 4.14 or later
 - Status: beta, version {V}
 - Source: open to read and build for yourself under PolyForm Strict 1.0.0 (not an open source license)

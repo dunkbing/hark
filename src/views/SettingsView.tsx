@@ -13,7 +13,6 @@ import { KEYS } from "../ui/keys";
 import { Notice, notify } from "../ui/overlays";
 import { Segmented } from "../ui/segmented";
 import { Languages } from "./Languages";
-import { LicenseSettings } from "./LicenseSettings";
 import { inSettings, settingsTab } from "./route";
 
 const MAC = platform.os === "macos";
@@ -30,7 +29,7 @@ const TABS = [
   { value: "general" as const, label: "General" },
   { value: "languages" as const, label: "Languages" },
   { value: "shortcuts" as const, label: "Shortcuts" },
-  { value: "license" as const, label: "License" },
+  { value: "about" as const, label: "About" },
 ];
 
 export function SettingsView() {
@@ -60,8 +59,7 @@ export function SettingsView() {
         <If when={settingsTab() === "shortcuts"}>
           <Shortcuts />
         </If>
-        <If when={settingsTab() === "license"}>
-          <LicenseSettings />
+        <If when={settingsTab() === "about"}>
           <About />
         </If>
       </Scroll>
@@ -184,12 +182,19 @@ function Shortcuts() {
 }
 
 function About() {
+  const go = (url: string) => () => void openUrl(url).catch(notify);
   return (
-    <View class="mt-3 border-t border-border pt-3">
+    <View>
       <SettingRow title={`Hark ${version()}`}>
         <View class="flex-row gap-2">
-          <Button variant="ghost" label="Open source" onPress={() => void openUrl(`${SITE}/licenses.txt`).catch(notify)} />
+          <Button variant="ghost" label="Open source" onPress={go(`${SITE}/licenses.txt`)} />
           <Button label="Check for updates" onPress={() => void checkForUpdate()} />
+        </View>
+      </SettingRow>
+      <SettingRow title="Hark is free" help="If it helps you, a donation helps keep it going.">
+        <View class="flex-row gap-2">
+          <Button label="Sponsor" onPress={go("https://github.com/sponsors/dunkbing")} />
+          <Button label="Buy me a coffee" onPress={go("https://buymeacoffee.com/dangbinh48a")} />
         </View>
       </SettingRow>
     </View>
