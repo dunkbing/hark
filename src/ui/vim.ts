@@ -49,7 +49,7 @@ const firstWord = (text: string, at: number) => {
   return indent < 0 ? from : from + indent;
 };
 /** In normal mode the caret is on a character, never after the last. */
-const onLine = (text: string, at: number) => {
+export const onLine = (text: string, at: number) => {
   const from = lineStart(text, at);
   return Math.max(from, Math.min(at, lineEnd(text, at) - 1));
 };

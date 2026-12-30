@@ -300,8 +300,13 @@ test("edits a note as Markdown, with Vim's keys when wanted", async () => {
   await app.type("label:Note, as Markdown", "!");
   await app.keyboard.press("Escape");
   await app.waitFor("text:NORMAL");
+  // The editor's own End goes after the last character; Vim's caret does not.
+  for (const key of ["End", "x"]) {
+    await app.keyboard.press(key);
+    await app.wait(50);
+  }
   await app.wait(600);
-  expect(saved.at(-1)?.body).toBe("oat milk!\nand bread");
+  expect(saved.at(-1)?.body).toBe("oat milk\nand bread");
   await app.press("label:Edit as formatted text");
   expect(app.shows("text:NORMAL")).toBe(false);
 });

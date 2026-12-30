@@ -7,7 +7,7 @@ import { playFrom, playingNote, playOrPause } from "../store/player";
 import { settings } from "../store/settings";
 import { Icon, type IconName } from "../ui/icon";
 import { focusable } from "../ui/keys";
-import { type Mode, press, selected, start } from "../ui/vim";
+import { type Mode, onLine, press, selected, start } from "../ui/vim";
 
 /** The time of the transcript's line the caret is in, to play from. */
 let atCaret: () => number = () => 0;
@@ -153,6 +153,8 @@ function Source(props: { id: string }) {
   let carets: number[] = [];
   const state = signal(start());
   const focused = signal(false);
+  // A selection ends after its last character, where Vim's caret is on it.
+  const ahead = signal(false);
   atCaret = () => timeBefore(`${text.slice(0, at)}${text.slice(at).split("\n")[0]}`);
 
   const place = (offset: number) => {
@@ -161,6 +163,17 @@ function Source(props: { id: string }) {
   };
   const offset = (p: { line: number; column: number }) =>
     text.split("\n").slice(0, p.line).reduce((sum, l) => sum + l.length + 1, 0) + p.column;
+
+  // The mouse, the arrows and undo leave the caret after a line's last
+  // character. Later, as its news may come before the text's.
+  const settle = () => setTimeout(() => {
+    if (!editor || !settings().vim || state().mode !== "normal") return;
+    const on = onLine(text, at);
+    if (on === at) return;
+    at = on;
+    carets.push(at);
+    editor.setSelections([{ anchor: place(at), head: place(at) }]);
+  });
 
   const key = (name: string) => {
     if (!editor) return;
@@ -190,6 +203,7 @@ function Source(props: { id: string }) {
   const typing = computed(() => state().mode === "insert");
   effect(() => {
     if (!settings().vim || !focused()) return;
+    settle();
     const off = KEYS.filter(([, k]) => !typing() || k === "escape").map(([stroke, k]) =>
       keymap.bind(stroke, () => key(k), { when: "always", overFocused: true, repeat: true }),
     );
@@ -210,6 +224,7 @@ function Source(props: { id: string }) {
             echoes = [];
             // The caret's news may come before the text's.
             at = offset(head);
+            settle();
           }
           updateNote(id, { body: value });
         }}
@@ -218,6 +233,7 @@ function Source(props: { id: string }) {
           if (!last) return;
           head = last.head;
           const to = offset(head);
+          ahead.set(offset(last.anchor) < to && head.column > 0);
           const echo = carets.indexOf(to);
           if (echo >= 0) return void (carets = carets.slice(echo + 1));
           carets = [];
@@ -230,6 +246,7 @@ function Source(props: { id: string }) {
             state.set({ ...state(), mode: "visual", anchor: from < to ? from : from - 1 });
             at = from < to ? to - 1 : to;
           } else if (mode !== "normal") state.set({ ...state(), mode: "normal" });
+          settle();
         }}
         onFocus={() => focused.set(true)}
         onBlur={() => focused.set(false)}
@@ -244,7 +261,7 @@ function Source(props: { id: string }) {
         lineHeight={22}
         placeholder={PLACEHOLDER}
         accessibilityLabel="Note, as Markdown"
-        classes={{ caret: settings().vim && state().mode !== "insert" ? "w-2 opacity-50" : "" }}
+        classes={{ caret: settings().vim && state().mode !== "insert" ? `w-2 opacity-50 ${ahead() ? "-translate-x-2" : ""}` : "" }}
         class="min-h-0 flex-1"
       />
       <If when={settings().vim}>
