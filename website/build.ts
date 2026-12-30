@@ -34,7 +34,7 @@ const N = langs.length;
 const FAQ = [
   ["Does TinyScribe send my recordings anywhere?", "No. Speech is recognized by a model that runs on your computer, and notes are files on your disk. Text leaves your computer only when you ask your agent to work on a note, and then it goes to the agent you chose."],
   ["Does a bot join my call?", "No. TinyScribe records your microphone and what your computer plays, so nobody new appears in the meeting. That works with Zoom, Google Meet, Teams, FaceTime or anything else you can hear. Tell people when you record them; in many places the law asks for it."],
-  ["What format are my notes in?", "Markdown. The transcript is written into the note, a line for each turn with its time and speaker, next to whatever you write yourself. Edit it as formatted text or as the Markdown itself, with Vim keys if you like, and copy or export it as it is."],
+  ["What format are my notes in?", "Markdown. The transcript is written into the note, a line for each turn with its time and speaker, next to whatever you write yourself. Edit it as formatted text or as the Markdown itself, with Vim mode if you like, and copy or export it as it is."],
   ["Does it work offline?", "Yes. Each language is one download of about 30 to 40 MB. After that, recording and transcription need no internet."],
   ["Which AI agents can I use?", "Claude Code, Codex and Gemini CLI, with the sign-in you already have, or any command that reads text and prints an answer. With a local model, such as one run by Ollama, the summary stays on your computer too."],
   ["Can it transcribe a file I already have?", "Yes. Drop in audio or video: MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV or WebM. Each file becomes a note."],
@@ -45,7 +45,7 @@ const FAQ = [
 ];
 const app = {"@context":"https://schema.org","@graph":[
  {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"TinyScribe","url":SITE+"/","description":`A notes app for ${SYSTEMS} that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.`,"applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), " + needsWindows + "Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/tinyscribe-light.png","isAccessibleForFree":true,
-  "featureList":[`On-device speech recognition in ${N} languages`,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files, and YouTube links with yt-dlp","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with optional Vim keys","Shortcuts for everything","Exports Markdown and PDF"],
+  "featureList":[`On-device speech recognition in ${N} languages`,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files, and YouTube links with yt-dlp","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with an optional Vim mode","Shortcuts for everything","Exports Markdown and PDF"],
   "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
   "author":{"@type":"Person","name":"dunkbing","url":"https://github.com/dunkbing"},"sameAs":["https://github.com/dunkbing/tinyscribe"]},
  {"@type":"WebSite","@id":SITE+"/#site","name":"TinyScribe","url":SITE+"/"},
@@ -141,7 +141,7 @@ const index = head(`TinyScribe: private call transcription and notes for ${SYSTE
 
   <section class="said" data-at="0:18">
     <h2>One note, in Markdown</h2>
-    <p>What was said is written into the note, each turn with its time and speaker, next to what you type yourself. Edit it as formatted text or as plain Markdown, with Vim keys if you like them. Put the cursor on a line and press Play to hear it again.</p>
+    <p>What was said is written into the note, each turn with its time and speaker, next to what you type yourself. Edit it as formatted text or as plain Markdown, with Vim mode if you like it. Put the cursor on a line and press Play to hear it again.</p>
   </section>
 
   <section class="said" data-at="0:23">
@@ -257,7 +257,7 @@ write("llms.txt", `# TinyScribe
 
 - Speech recognition: on the device, ${N} languages, works offline after a download of about 30 to 40 MB per language
 - Calls: records the microphone and the computer's audio as two speakers, "Me" and "Others"; no bot joins the meeting
-- Notes: one Markdown document each, with the transcript in it as lines such as \`- **[00:18] Others:** Agreed.\`; formatted or Markdown editing, optional Vim keys, shortcuts for everything
+- Notes: one Markdown document each, with the transcript in it as lines such as \`- **[00:18] Others:** Agreed.\`; formatted or Markdown editing, an optional Vim mode, shortcuts for everything
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there; Esc cancels, Ctrl+Alt+V pastes the last one again; the user can list words to replace
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
 - Price: free, every feature; donations through GitHub Sponsors, Ko-fi or Buy Me a Coffee
