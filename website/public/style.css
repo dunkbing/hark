@@ -31,6 +31,8 @@ footer { margin-top: 112px; border-top: 1px solid var(--line); color: var(--soft
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 32px 0 16px; }
 .button { display: inline-block; background: var(--ink); color: var(--on-ink); font-weight: 600; text-decoration: none; padding: 12px 22px; border-radius: 999px; }
 .button:hover { opacity: .88; }
+.for:not(.mac), .on-windows .for:not(.windows), .on-linux .for:not(.linux) { display: none; }
+.on-windows .for.windows, .on-linux .for.linux { display: block; }
 .quiet { font-weight: 500; padding: 12px 0; }
 .small { font-size: 15px; color: var(--soft); }
 

@@ -23,7 +23,9 @@ const mac = files.find((f) => f.url.endsWith(".dmg"));
 if (!mac) throw new Error("No release has a Mac download.");
 const { url: DMG, version: V } = mac;
 // Windows is on the site from its first release on.
-const EXE = files.find((f) => f.url.endsWith("-setup.exe"))?.url;
+const windows = files.find((f) => f.url.endsWith("-setup.exe"));
+const EXE = windows?.url;
+const linux = files.find((f) => f.url.endsWith(".deb"));
 const SYSTEMS = EXE ? "Mac, Windows and Linux" : "Mac and Linux";
 const WINDOWS = "Windows 10 (1809) or later on x86_64";
 const needsWindows = EXE ? `${WINDOWS}, ` : "";
@@ -76,6 +78,7 @@ function head(title: string, desc: string, path: string, ld?: object, kind = "we
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.png">
 <link rel="stylesheet" href="/style.css">
+<script src="/os.js"></script>
 ${data}</head>
 `;
 }
@@ -110,16 +113,24 @@ const faq = FAQ.map(([q, a]) => `      <div class="line">
 const windowsInstall = !EXE ? "" : `    <h3>Windows</h3>
     <p><a href="${EXE}">Download TinyScribe for Windows</a> and open it. It needs ${WINDOWS}. It is not signed yet, so Windows warns first: choose More info, then Run anyway.</p>
 `;
+// One shows, by the class `os.js` gives the page; without it, the Mac's.
+const hero = [
+  { os: "mac", href: DMG, label: "Download for Mac", others: EXE ? "Windows or Linux" : "Linux", needs: `Version ${V}. macOS 14.6 or later, Apple silicon.` },
+  { os: "windows", href: EXE ?? "#install", label: "Download for Windows", others: "Mac or Linux", needs: `Version ${windows?.version}. ${WINDOWS}. It is not signed yet: choose More info, then Run anyway.` },
+  { os: "linux", href: "#install", label: "Install on Linux", others: EXE ? "Mac or Windows" : "Mac", needs: `Version ${linux?.version ?? V}. x86_64 with GTK 4.14 or later.` },
+].filter((d) => d.os !== "windows" || EXE).map((d) => `    <div class="for ${d.os}">
+      <p class="get">
+        <a class="button" href="${d.href}">${d.label}</a>
+        <a class="quiet" href="#install">Install on ${d.others}</a>
+      </p>
+      <p class="small">Free. ${d.needs}</p>
+    </div>`).join("\n");
 const index = head(`TinyScribe: private call transcription and notes for ${SYSTEMS}`,
   `Record a call or a thought and read it as it is said. TinyScribe transcribes ${N} languages on your own computer and hands notes to Claude Code, Codex or any agent you use.`, "/", app) + NAV + `  <section class="hero">
     <div class="wave" aria-hidden="true">${"<i></i>".repeat(5)}</div>
     <h1>Notes that listen.</h1>
     <p class="lead">TinyScribe writes down your calls and your thoughts on your own computer, then hands them to the AI agent you already use.</p>
-    <p class="get">
-      <a class="button" href="${DMG}">Download for Mac</a>
-      <a class="quiet" href="#install">Install on ${EXE ? "Windows or Linux" : "Linux"}</a>
-    </p>
-    <p class="small">Free. Version ${V}. macOS 14.6 or later, Apple silicon.</p>
+${hero}
   </section>
 
   <figure class="shot">
