@@ -12,17 +12,24 @@ export function DonateButtons() {
   };
   return (
     <View class="flex-row flex-wrap gap-2">
-      <Button label="Sponsor" onPress={go("https://github.com/sponsors/dunkbing")} />
-      <Button label="Ko-fi" onPress={go("https://ko-fi.com/dunkbing")} />
-      <Button label="Buy me a coffee" onPress={go("https://buymeacoffee.com/dangbinh48a")} />
+      <Button icon="heart" label="Sponsor" onPress={go("https://github.com/sponsors/dunkbing")} />
+      <Button icon="coffee" label="Ko-fi" onPress={go("https://ko-fi.com/dunkbing")} />
+      <Button icon="cup" label="Buy me a coffee" onPress={go("https://buymeacoffee.com/dangbinh48a")} />
     </View>
   );
 }
 
-/** Asks under the list of notes, in no one's way. */
+/** Under the list of notes: a quiet button, which now and then becomes a card that asks. */
 export function DonateCard() {
   return (
-    <If when={asking()}>
+    <If
+      when={asking()}
+      else={
+        <View class="flex-row p-2">
+          <Button variant="ghost" icon="heart" label="Donate" onPress={() => openSettings("about")} />
+        </View>
+      }
+    >
       <View class="gap-2 border-t border-sidebar-border py-3 pl-4 pr-2">
         <View class="flex-row items-start gap-2">
           <Text class="min-w-0 flex-1 pt-1.5 text-[13px] leading-5 text-sidebar-foreground">

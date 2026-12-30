@@ -95,8 +95,8 @@ function General() {
       <SettingRow title="Open at login">
         <Switch label="Open at login" checked={login()} onChange={(on) => void Application.setLaunchAtLogin(on).catch(notify).then(read)} />
       </SettingRow>
-      <SettingRow title="Vim keys" help="When you edit a note as Markdown.">
-        <Switch label="Vim keys" checked={settings().vim} onChange={(vim) => change({ vim })} />
+      <SettingRow title="Vim mode" help="When you edit a note as Markdown.">
+        <Switch label="Vim mode" checked={settings().vim} onChange={(vim) => change({ vim })} />
       </SettingRow>
       <SettingRow wide title="Names and terms" help="One per line, so TinyScribe spells them right. To replace what it hears: my email = me@example.com">
         <TextArea label="Names and terms" placeholder={"Kubernetes\nAnaïs Moreau"} value={settings().vocabulary} onChange={(value) => change({ vocabulary: value })} class="h-16" />
@@ -187,7 +187,7 @@ function About() {
     <View>
       <SettingRow title={`TinyScribe ${version()}`}>
         <View class="flex-row gap-2">
-          <Button variant="ghost" label="Source code" onPress={go("https://github.com/dunkbing/tinyscribe")} />
+          <Button variant="ghost" label="Source" onPress={go("https://github.com/dunkbing/tinyscribe")} />
           <Button label="Check for updates" onPress={() => void checkForUpdate()} />
         </View>
       </SettingRow>

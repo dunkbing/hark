@@ -17,15 +17,26 @@ const matches = (query: string) => {
   return [...mine, ...common];
 };
 
-/** The languages to choose from, with their downloads. */
-export function Languages() {
+const ROW = 48;
+
+/** The languages to choose from, with their downloads. `fit` shows only as many as there is room for, so nothing scrolls. */
+export function Languages(props: { fit?: boolean }) {
   const query = signal("");
+  const room = signal(0);
+  const found = () => matches(query());
+  const rows = () => Math.floor(room() / ROW);
+  const cut = () => props.fit === true && found().length > rows();
+  // While searching, the last row says how many more there are.
+  const shown = () => (cut() ? found().slice(0, Math.max(0, query().trim() ? rows() - 1 : rows())) : found());
   return (
-    <View class="gap-2">
+    <View class={`gap-2 ${props.fit ? "min-h-0 flex-1" : ""}`}>
       <SearchField value={query()} onChange={query.set} label={`Search ${LANGUAGES.length} languages`} />
-      <View>
-        <Each of={matches(query())} key={(l) => l.code}>{(language) => <Row language={language()} />}</Each>
-        <If when={!matches(query()).length}>
+      <View class={props.fit ? "min-h-0 flex-1 overflow-hidden" : ""} onLayout={(e) => room.set(e.bounds.size.height)}>
+        <Each of={shown()} key={(l) => l.code}>{(language) => <Row language={language()} />}</Each>
+        <If when={cut() && query().trim()}>
+          <Text class="py-3 text-[13px] text-muted-foreground">{`${found().length - shown().length} more. Keep typing to find yours.`}</Text>
+        </If>
+        <If when={!found().length}>
           <Text class="py-3 text-[13px] text-muted-foreground">There is no model for this language yet.</Text>
         </If>
       </View>

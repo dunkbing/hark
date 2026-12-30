@@ -88,6 +88,16 @@ test("asks for a language on the first run", async () => {
   expect(app.shows("text:Spanish")).toBe(false);
 });
 
+test("the first run fits a small window without scrolling", async () => {
+  const { app } = await start({ width: 380, height: 520 }, undefined, []);
+  await app.waitFor("text:English");
+  expect(app.shows("text:Japanese")).toBe(false);
+  await app.type("label:Search 94 languages", "an");
+  await app.waitFor("text:40 more. Keep typing to find yours.");
+  const big = await start({ width: 1180, height: 760 }, undefined, []);
+  await big.app.waitFor("text:Japanese");
+});
+
 test("lists the notes and finds one by its text", async () => {
   const { app } = await start(WIDE);
   await app.waitFor("text:Launch plan");
@@ -166,6 +176,13 @@ test("writes the user's words, and leaves Esc to other apps unless dictating", a
   await app.wait(700);
   expect(saved.at(-1)?.body).toContain("The final say.");
   expect(cancelKeys).toEqual([[]]);
+});
+
+test("the list ends with a way to donate", async () => {
+  const { app } = await start(WIDE);
+  await app.waitFor("text:Launch plan");
+  await app.press("text:Donate");
+  await app.waitFor("text:Buy me a coffee");
 });
 
 test("asks for a donation seldom, and only after a while", async () => {
@@ -272,7 +289,7 @@ test("edits a note as Markdown, with Vim's keys when wanted", async () => {
   const { app, saved } = await start(WIDE);
   await app.waitFor("text:Launch plan");
   await app.press("label:Settings");
-  await app.press("label:Vim keys");
+  await app.press("label:Vim mode");
   await app.press("label:Close settings");
   await app.press("text:Buy oat milk");
   await app.press("label:Edit as Markdown");

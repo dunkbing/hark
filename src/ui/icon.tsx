@@ -6,7 +6,9 @@ import arrowLeft from "../../icons/arrow-left.svg";
 import arrowUp from "../../icons/arrow-up.svg";
 import check from "../../icons/check.svg";
 import chevronDown from "../../icons/chevron-down.svg";
+import coffee from "../../icons/coffee.svg";
 import copy from "../../icons/copy.svg";
+import cup from "../../icons/cup-soda.svg";
 import download from "../../icons/download.svg";
 import ellipsis from "../../icons/ellipsis.svg";
 import fileDown from "../../icons/file-down.svg";
@@ -15,6 +17,7 @@ import fileUp from "../../icons/file-up.svg";
 import hash from "../../icons/hash.svg";
 import heading from "../../icons/heading.svg";
 import headphones from "../../icons/headphones.svg";
+import heart from "../../icons/heart.svg";
 import italic from "../../icons/italic.svg";
 import list from "../../icons/list.svg";
 import listChecks from "../../icons/list-checks.svg";
@@ -37,7 +40,7 @@ import wand from "../../icons/wand-sparkles.svg";
 import x from "../../icons/x.svg";
 
 const ICONS = {
-  alert, arrowLeft, arrowUp, bold, check, chevronDown, copy, download, ellipsis, fileDown, fileText, fileUp, hash, heading, headphones, italic, list, listChecks, mail,
+  alert, arrowLeft, arrowUp, bold, check, chevronDown, coffee, copy, cup, download, ellipsis, fileDown, fileText, fileUp, hash, heading, headphones, heart, italic, list, listChecks, mail,
   mic, notebook, panelLeft, panelRight, pause, play, plus, search, settings, sparkles, square, terminal, text, trash, wand, x,
 };
 
@@ -51,7 +54,9 @@ const SYMBOLS: Record<IconName, string> = {
   bold: "bold",
   check: "checkmark",
   chevronDown: "chevron.down",
+  coffee: "mug",
   copy: "doc.on.doc",
+  cup: "cup.and.saucer",
   download: "arrow.down.circle",
   ellipsis: "ellipsis",
   fileDown: "square.and.arrow.up",
@@ -60,6 +65,7 @@ const SYMBOLS: Record<IconName, string> = {
   hash: "number",
   heading: "textformat.size",
   headphones: "headphones",
+  heart: "heart",
   italic: "italic",
   list: "list.bullet",
   listChecks: "checklist",
