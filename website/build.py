@@ -9,8 +9,13 @@ API = 'https://api.github.com/repos/dunkbing/hark/releases?per_page=20'
 
 # The newest version with a Mac download: the one in nsh.json may not be out yet.
 with urllib.request.urlopen(urllib.request.Request(API, headers={'User-Agent': 'tinyscribe-website'}), timeout=30) as r:
-    DMG, V = next((a['browser_download_url'], rel['tag_name'].removeprefix('v'))
-                  for rel in json.load(r) if not rel['draft'] for a in rel['assets'] if a['name'].endswith('.dmg'))
+    FILES = [(a['browser_download_url'], rel['tag_name'].removeprefix('v'))
+             for rel in json.load(r) if not rel['draft'] for a in rel['assets']]
+DMG, V = next(f for f in FILES if f[0].endswith('.dmg'))
+# Windows is on the site from its first release on.
+EXE = next((url for url, _ in FILES if url.endswith('-setup.exe')), None)
+SYSTEMS = 'Mac, Windows and Linux' if EXE else 'Mac and Linux'
+WINDOWS = 'Windows 10 (1809) or later on x86_64'
 
 for name in ('light', 'dark'):
     shutil.copy(R / f'docs/{name}.png', P / f'tinyscribe-{name}.png')
@@ -27,10 +32,10 @@ FAQ = [
  ("Can it transcribe a YouTube video?", "Yes, if you have yt-dlp, a free tool, on your computer. Choose YouTube link under the transcribe button and paste the address. The sound is fetched, turned into a note on your computer, and the fetched file is deleted. Use it for videos you may download."),
  ("Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and TinyScribe listens for them so that it spells them right, or have it write something else for what it hears: my email = me@example.com."),
  ("What does it cost?", "Nothing. Every feature is free, with no trial, account or limit. If TinyScribe helps you, you can donate through GitHub Sponsors, Ko-fi or Buy Me a Coffee. The app asks about it every few months at most, until you tell it not to."),
- ("What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."),
+ ("What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, " + (WINDOWS + ", " if EXE else "") + "or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."),
 ]
 app = {"@context":"https://schema.org","@graph":[
- {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"TinyScribe","url":SITE+"/","description":"A notes app for Mac and Linux that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.","applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/tinyscribe-light.png","isAccessibleForFree":True,
+ {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"TinyScribe","url":SITE+"/","description":f"A notes app for {SYSTEMS} that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.","applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), " + (WINDOWS + ", " if EXE else "") + "Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/tinyscribe-light.png","isAccessibleForFree":True,
   "featureList":["On-device speech recognition in %d languages"%N,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files, and YouTube links with yt-dlp","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with optional Vim keys","Shortcuts for everything","Exports Markdown and PDF"],
   "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
   "author":{"@type":"Person","name":"dunkbing","url":"https://github.com/dunkbing"},"sameAs":["https://github.com/dunkbing/hark"]},
@@ -90,14 +95,17 @@ faq = '\n'.join(f'''      <div class="line">
         <h3>{html.escape(q)}</h3>
         <p>{html.escape(a)}</p>
       </div>''' for q,a in FAQ)
-index = head('TinyScribe: private call transcription and notes for Mac and Linux',
+WINDOWS_INSTALL = f'''    <h3>Windows</h3>
+    <p><a href="{EXE}">Download TinyScribe for Windows</a> and open it. It needs {WINDOWS}. It is not signed yet, so Windows warns first: choose More info, then Run anyway.</p>
+''' if EXE else ''
+index = head(f'TinyScribe: private call transcription and notes for {SYSTEMS}',
  f'Record a call or a thought and read it as it is said. TinyScribe transcribes {N} languages on your own computer and hands notes to Claude Code, Codex or any agent you use.', '/', app) + NAV + f'''  <section class="hero">
     <div class="wave" aria-hidden="true">{"".join("<i></i>" for _ in range(5))}</div>
     <h1>Notes that listen.</h1>
     <p class="lead">TinyScribe writes down your calls and your thoughts on your own computer, then hands them to the AI agent you already use.</p>
     <p class="get">
       <a class="button" href="{DMG}">Download for Mac</a>
-      <a class="quiet" href="#install">Install on Linux</a>
+      <a class="quiet" href="#install">Install on {"Windows or Linux" if EXE else "Linux"}</a>
     </p>
     <p class="small">Free. Beta {V}. macOS 14.6 or later, Apple silicon.</p>
   </section>
@@ -163,7 +171,7 @@ index = head('TinyScribe: private call transcription and notes for Mac and Linux
     <h2>Install</h2>
     <h3>Mac</h3>
     <p><a href="{DMG}">Download TinyScribe for Mac</a>, open it and drag TinyScribe to Applications. It needs macOS 14.6 or later and Apple silicon.</p>
-    <h3>Linux</h3>
+{WINDOWS_INSTALL}    <h3>Linux</h3>
     <p>On x86_64 with GTK 4.14 or later, such as Ubuntu 24.04:</p>
     <pre tabindex="0"><code>curl -fsSL https://github.com/dunkbing/hark/releases/latest/download/install.sh | sh</code></pre>
     <p>There is also a .deb and an AppImage among the <a href="https://github.com/dunkbing/hark/releases">releases</a>.</p>
@@ -230,7 +238,7 @@ D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.js
 (P/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 (P/'llms.txt').write_text(f'''# TinyScribe
 
-> TinyScribe is a notes app for Mac and Linux that records calls and thoughts, transcribes them on the user's computer, and hands notes to the user's own AI agent (Claude Code, Codex, Gemini CLI or any command).
+> TinyScribe is a notes app for {SYSTEMS} that records calls and thoughts, transcribes them on the user's computer, and hands notes to the user's own AI agent (Claude Code, Codex, Gemini CLI or any command).
 
 - Speech recognition: on the device, {N} languages, works offline after a download of about 30 to 40 MB per language
 - Calls: records the microphone and the computer's audio as two speakers, "Me" and "Others"; no bot joins the meeting
@@ -238,7 +246,7 @@ D = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'website', 'nsh.js
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there; Esc cancels, Ctrl+Alt+V pastes the last one again; the user can list words to replace
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
 - Price: free, every feature; donations through GitHub Sponsors, Ko-fi or Buy Me a Coffee
-- Needs: macOS 14.6 or later on Apple silicon, or Linux x86_64 with GTK 4.14 or later
+- Needs: macOS 14.6 or later on Apple silicon, {WINDOWS + ", " if EXE else ""}or Linux x86_64 with GTK 4.14 or later
 - Status: beta, version {V}
 - Source: open to read and build for yourself under PolyForm Strict 1.0.0 (not an open source license)
 

@@ -63,11 +63,13 @@ pub fn allowed(ask: bool) -> bool {
 /// asks the keyboard layout, which only the main thread may.
 /// shortcut: on Dvorak that place is another letter, find the key on the main
 /// thread when someone needs it.
-const V: Key = if cfg!(target_os = "macos") {
-    Key::Other(9)
-} else {
-    Key::Unicode('v')
-};
+#[cfg(target_os = "macos")]
+const V: Key = Key::Other(9);
+/// The same in every layout: by letter, a Cyrillic one has none.
+#[cfg(windows)]
+const V: Key = Key::V;
+#[cfg(target_os = "linux")]
+const V: Key = Key::Unicode('v');
 
 fn press_paste(with_shift: bool) -> Result<(), String> {
     if std::env::var_os("WAYLAND_DISPLAY").is_some() && helper(with_shift) {

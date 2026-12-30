@@ -2,12 +2,11 @@
 
 use std::{
     io::{BufRead, BufReader, Read},
-    os::unix::process::CommandExt,
     path::{Path, PathBuf},
     process::{Command, Stdio},
 };
 
-use crate::agents::{RUNS, cancel as end, find, search_path};
+use crate::agents::{RUNS, alone, cancel as end, find, search_path};
 
 const PROGRAM: &str = "yt-dlp";
 const RUN: &str = "video";
@@ -46,10 +45,13 @@ fn fetch_with(
     clear(dir);
     std::fs::create_dir_all(dir).map_err(|e| format!("Could not create {}: {e}", dir.display()))?;
     let path = std::env::join_paths(search_path()).map_err(|e| e.to_string())?;
-    let mut child = Command::new(program)
+    let mut child = alone(&mut Command::new(program))
         // The user's settings may convert, rename or split what is fetched.
         .args([
             "--ignore-config",
+            // Windows has another by default.
+            "--encoding",
+            "utf-8",
             "--no-playlist",
             "--match-filters",
             "!is_live",
@@ -68,12 +70,9 @@ fn fetch_with(
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .process_group(0)
         .spawn()
         .map_err(|e| format!("yt-dlp could not be started: {e}"))?;
-    RUNS.lock()
-        .unwrap()
-        .insert(RUN.to_owned(), child.id().cast_signed());
+    RUNS.lock().unwrap().insert(RUN.to_owned(), child.id());
 
     let mut stderr = child.stderr.take().expect("piped");
     let errors = std::thread::spawn(move || {
@@ -148,7 +147,7 @@ pub fn clear(dir: &Path) {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use std::os::unix::fs::PermissionsExt;

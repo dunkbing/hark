@@ -23,7 +23,7 @@ const SHORTCUT_HELP = {
   off: "Records from any app.",
   hold: "Press it, or hold it while you talk. Esc throws it away.",
   press: "Records from any app.",
-  taken: MAC ? "macOS did not give TinyScribe this shortcut. Try another." : "The desktop did not give TinyScribe this shortcut. Try another, or bind “TinyScribe --toggle” in its keyboard settings.",
+  taken: MAC ? "macOS did not give TinyScribe this shortcut. Try another." : platform.os === "windows" ? "Windows did not give TinyScribe this shortcut. Try another." : "The desktop did not give TinyScribe this shortcut. Try another, or bind “TinyScribe --toggle” in its keyboard settings.",
 };
 
 const TABS = [

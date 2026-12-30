@@ -1,6 +1,7 @@
 #!/bin/sh
 # Signs the update of the version in nsh.json and makes its release the latest,
-# which is where installed apps and install.sh look. Waits for the Linux build.
+# which is where installed apps and install.sh look. Waits for the Linux and
+# Windows builds.
 # Runs where the signing key is, never on GitHub: whoever takes over the GitHub
 # account still cannot update anyone's TinyScribe. Needs nsh and gh.
 set -eu
@@ -15,12 +16,13 @@ trap 'rm -rf "$tmp" "$assets"' EXIT
 # Uploaded together, in no certain order.
 complete() {
   gh release view "v$version" --json assets --jq '.assets[].name' > "$assets" 2>/dev/null || return 1
-  for name in SHA256SUMS install.sh '.*\.deb' '.*\.AppImage' 'TinyScribe-.*-linux-x86_64\.tar\.gz'; do
+  for name in SHA256SUMS install.sh '.*\.deb' '.*\.AppImage' 'TinyScribe-.*-linux-x86_64\.tar\.gz' \
+    TinyScribe-setup.exe 'TinyScribe-.*-windows-x86_64\.zip'; do
     grep -qx "$name" "$assets" || return 1
   done
 }
 until complete; do
-  echo "Waiting for the Linux build of v$version on GitHub…"
+  echo "Waiting for the Linux and Windows builds of v$version on GitHub…"
   sleep 60
 done
 

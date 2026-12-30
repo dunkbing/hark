@@ -28,7 +28,7 @@ pub enum Input {
 pub const NO_MICROPHONE: &str = "No microphone is connected.";
 
 /// The suffix of the source PulseAudio and PipeWire make for each output.
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "linux")]
 const MONITOR: &str = ".monitor";
 
 /// An open input. Dropping it stops capture.
@@ -71,9 +71,14 @@ type Source = ();
 fn is_computer(id: &str) -> bool {
     id.contains(crate::tap::PREFIX)
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "linux")]
 fn is_computer(id: &str) -> bool {
     id.ends_with(MONITOR)
+}
+/// Windows does not list outputs among its inputs.
+#[cfg(windows)]
+fn is_computer(_: &str) -> bool {
+    false
 }
 
 const UNHEARD: &str = "The computer's sound cannot be recorded here.";
@@ -84,7 +89,12 @@ fn computer(host: &cpal::Host) -> Result<(cpal::Device, Source), String> {
     let device = host.device_by_id(&cpal::DeviceId::new(host.id(), &tap.uid));
     Ok((device.ok_or(UNHEARD)?, Some(tap)))
 }
-#[cfg(not(target_os = "macos"))]
+/// Windows records an output as it is.
+#[cfg(windows)]
+fn computer(host: &cpal::Host) -> Result<(cpal::Device, Source), String> {
+    Ok((host.default_output_device().ok_or(UNHEARD)?, ()))
+}
+#[cfg(target_os = "linux")]
 fn computer(host: &cpal::Host) -> Result<(cpal::Device, Source), String> {
     let find = || {
         let output = host.default_output_device()?.id().ok()?.to_string();
@@ -112,7 +122,12 @@ impl Mic {
             ),
             Input::Computer => computer(&host)?,
         };
-        let config = device.default_input_config().map_err(text)?;
+        let config = if cfg!(windows) && *input == Input::Computer {
+            device.default_output_config()
+        } else {
+            device.default_input_config()
+        }
+        .map_err(text)?;
         let (rate, format) = (config.sample_rate(), config.sample_format());
         let (stream, samples) = match format {
             SampleFormat::F32 => build::<f32>(&device, config),

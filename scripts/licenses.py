@@ -7,6 +7,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 TARGETS = {
     "macos-app": ["aarch64-apple-darwin"],
     "linux-app": ["x86_64-unknown-linux-gnu"],
+    "windows-app": ["x86_64-pc-windows-msvc"],
 }
 NAMES = re.compile(r"^(licen[cs]e|copying|notice|copyright|unlicense)", re.I)
 

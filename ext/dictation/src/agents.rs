@@ -6,7 +6,6 @@ use std::{
     collections::HashMap,
     ffi::OsString,
     io::{BufRead, BufReader, Read, Write},
-    os::unix::process::CommandExt,
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::{LazyLock, Mutex},
@@ -70,6 +69,11 @@ pub const KNOWN: [Known; 3] = [
     },
 ];
 
+#[cfg(unix)]
+use std::os::unix::process::CommandExt;
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
+
 /// Where installers put programs, besides `PATH`: an app started from the
 /// desktop does not get the one the user's shell sets up.
 pub fn search_path() -> Vec<PathBuf> {
@@ -88,6 +92,10 @@ pub fn search_path() -> Vec<PathBuf> {
             ".local/share/pnpm",
             "Library/pnpm",
             "bin",
+            #[cfg(windows)]
+            "AppData/Roaming/npm",
+            #[cfg(windows)]
+            "AppData/Local/Microsoft/WinGet/Links",
         ] {
             dirs.push(home.join(dir));
         }
@@ -102,6 +110,8 @@ pub fn search_path() -> Vec<PathBuf> {
             dirs.extend(node.into_iter().rev());
         }
     }
+    // Not on Windows, where any user may make these.
+    #[cfg(unix)]
     dirs.extend(
         [
             "/opt/homebrew/bin",
@@ -114,6 +124,16 @@ pub fn search_path() -> Vec<PathBuf> {
     dirs
 }
 
+#[cfg(windows)]
+pub fn find(program: &str) -> Option<PathBuf> {
+    // npm's programs are `.cmd` files.
+    search_path()
+        .into_iter()
+        .flat_map(|dir| ["exe", "cmd"].map(|kind| dir.join(format!("{program}.{kind}"))))
+        .find(|path| path.is_absolute() && path.is_file())
+}
+
+#[cfg(unix)]
 pub fn find(program: &str) -> Option<PathBuf> {
     use std::os::unix::fs::PermissionsExt;
     search_path()
@@ -162,8 +182,34 @@ impl Drop for Workspace {
     }
 }
 
-/// The process groups of the runs, by the app's id for them.
-pub static RUNS: LazyLock<Mutex<HashMap<String, i32>>> = LazyLock::new(Default::default);
+/// The processes of the runs, by the app's id for them.
+pub static RUNS: LazyLock<Mutex<HashMap<String, u32>>> = LazyLock::new(Default::default);
+
+/// Sets a command up so that `cancel` ends what it started as well.
+pub fn alone(command: &mut Command) -> &mut Command {
+    #[cfg(unix)]
+    return command.process_group(0);
+    // CREATE_NO_WINDOW: or a terminal opens over the app.
+    #[cfg(windows)]
+    return command.creation_flags(0x0800_0000);
+}
+
+/// The user's own command, as their system's shell reads it.
+fn shell(command: &str) -> Command {
+    #[cfg(unix)]
+    {
+        let mut shell = Command::new("sh");
+        shell.args(["-c", command]);
+        shell
+    }
+    #[cfg(windows)]
+    {
+        let mut shell = Command::new("cmd");
+        // With /S, cmd takes off the outer quotes and nothing else.
+        shell.raw_arg(format!("/D /S /C \"{command}\""));
+        shell
+    }
+}
 
 /// Runs an agent (a `KNOWN` id, or `"custom"` with a shell command) on
 /// `prompt` in `dir`, handing over its answer as it grows. `None` when
@@ -180,9 +226,7 @@ pub fn run(
         if custom.trim().is_empty() {
             return Err("Enter your agent's command in Settings first.".into());
         }
-        let mut command = Command::new("sh");
-        command.args(["-c", custom]);
-        ("The command", command, Output::Text)
+        ("The command", shell(custom), Output::Text)
     } else {
         let known = KNOWN
             .iter()
@@ -195,20 +239,16 @@ pub fn run(
         (known.name, command, known.output)
     };
     let path: OsString = std::env::join_paths(search_path()).map_err(|e| e.to_string())?;
-    let mut child = command
+    let mut child = alone(&mut command)
         .current_dir(dir)
         // Agents started by a script (`#!/usr/bin/env node`) need it too.
         .env("PATH", path)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        // A group of its own, so cancelling ends what it started as well.
-        .process_group(0)
         .spawn()
         .map_err(|e| format!("{name} could not be started: {e}"))?;
-    RUNS.lock()
-        .unwrap()
-        .insert(run.to_owned(), child.id().cast_signed());
+    RUNS.lock().unwrap().insert(run.to_owned(), child.id());
 
     // Threads for the pipes read or written on the side: an agent that fills
     // one while we wait on another would never end.
@@ -270,10 +310,22 @@ pub fn run(
 
 /// Ends a run; `run` then returns `None`.
 pub fn cancel(run: &str) {
-    if let Some(group) = RUNS.lock().unwrap().remove(run) {
+    if let Some(process) = RUNS.lock().unwrap().remove(run) {
         // SAFETY: a plain system call. The group is one `run` made, and its
         // leader is not waited for before it leaves `RUNS`.
-        unsafe { libc::killpg(group, libc::SIGTERM) };
+        #[cfg(unix)]
+        unsafe {
+            libc::killpg(process.cast_signed(), libc::SIGTERM)
+        };
+        // shortcut: misses a program whose parent has ended, use a job object
+        // when an agent leaves some behind.
+        #[cfg(windows)]
+        if let Err(e) = alone(&mut Command::new("taskkill"))
+            .args(["/T", "/F", "/PID", &process.to_string()])
+            .output()
+        {
+            log::error!("a run could not be ended: {e}");
+        }
     }
 }
 
@@ -361,6 +413,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn a_command_gets_the_prompt_and_streams_its_answer() {
         let (result, seen) = custom("t1", "echo Hello; cat", "world");
         assert_eq!(result.unwrap().unwrap(), "Hello\nworld");
@@ -368,6 +421,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn an_agent_finds_its_files_and_they_go_with_the_run() {
         let parent = std::env::temp_dir().join(format!("tinyscribe-agent-{}", std::process::id()));
         let dir = Workspace::new(&parent, "r1").unwrap();
@@ -388,6 +442,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn a_prompt_larger_than_a_pipe_does_not_block() {
         let prompt = "x".repeat(1 << 20);
         let (result, _) = custom("t2", "cat", &prompt);
@@ -400,6 +455,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn failures_say_what_the_agent_said() {
         let error = custom("t4", "echo 'not signed in' >&2; exit 3", "")
             .0
@@ -418,6 +474,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn cancelling_ends_the_agent_and_its_children() {
         let start = std::time::Instant::now();
         let thread = std::thread::spawn(|| custom("t7", "sleep 30 & wait; echo late", ""));
@@ -427,6 +484,30 @@ mod tests {
         cancel("t7");
         assert_eq!(thread.join().unwrap().0.unwrap(), None);
         assert!(start.elapsed().as_secs() < 5);
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn commands_run_in_cmd_and_end_with_their_children() {
+        let (result, _) = custom("w1", "echo Hello& findstr \"^\"", "world");
+        assert_eq!(result.unwrap().unwrap(), "Hello\r\nworld");
+        let error = custom("w2", "echo not signed in>&2& exit 3", "").0;
+        let error = error.unwrap_err();
+        assert!(
+            error.contains("not signed in") && error.contains('3'),
+            "{error}"
+        );
+        let start = std::time::Instant::now();
+        let thread =
+            std::thread::spawn(|| custom("w3", "ping -n 30 127.0.0.1 >nul& echo late", ""));
+        while !RUNS.lock().unwrap().contains_key("w3") {
+            std::thread::yield_now();
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        cancel("w3");
+        assert_eq!(thread.join().unwrap().0.unwrap(), None);
+        assert!(start.elapsed().as_secs() < 10);
+        assert!(find("cmd").is_some());
     }
 
     #[test]

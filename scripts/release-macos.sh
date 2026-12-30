@@ -2,7 +2,7 @@
 # Builds a signed and notarized dist/TinyScribe-<version>-macos-arm64.dmg, and the
 # archive that installed apps update from. Needs a Developer ID certificate in the keychain and `asc` signed in to its team.
 # With --publish it goes on the release of the version's tag, which must be
-# pushed, the website is put up again to link to it, and the update is signed.
+# pushed, the update is signed, and the website is put up again to link to it.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -50,7 +50,8 @@ if [ "${1:-}" = --publish ]; then
     scripts/update-manifest.sh "$root/update" "$root/notes.md"
     gh release upload "v$version" "$root/update/latest.json" --clobber
   fi
+  if [ "$signed" != 0 ]; then scripts/publish-update.sh; fi
+  # Last: it links to the Windows build as well.
   python3 website/build.py
   (cd website && npx --yes cf@1.3.0 deploy ./public)
-  if [ "$signed" != 0 ]; then scripts/publish-update.sh; fi
 fi
