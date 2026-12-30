@@ -5,9 +5,9 @@ import { windowState } from "nsh/desktop";
 import type { Note } from "dictation";
 import { isEmpty, noteById, timeBefore, updateNote } from "../store/notes";
 import { playFrom, playingNote, playOrPause } from "../store/player";
-import { settings } from "../store/settings";
+import { change, settings } from "../store/settings";
 import { Icon, type IconName } from "../ui/icon";
-import { focusable } from "../ui/keys";
+import { focus, focusable } from "../ui/keys";
 import { notify } from "../ui/overlays";
 import { fromClipboard, type Mode, onLine, pastes, press, selected, start, toClipboard } from "../ui/vim";
 
@@ -15,6 +15,15 @@ import { fromClipboard, type Mode, onLine, pastes, press, selected, start, toCli
 let atCaret: () => number = () => 0;
 /** Plays a note from the line the caret is in, or pauses it. */
 export const playHere = (id: string) => (playingNote() === id ? playOrPause() : void playFrom(id, atCaret()));
+
+/** The note's text has the keyboard. */
+let editing = false;
+/** Between formatted text and Markdown; who was writing goes on in the other. */
+export function switchSource() {
+  const was = editing;
+  change({ source: !settings().source });
+  if (was) focus("note");
+}
 
 const PLACEHOLDER = "Write, or press Record. What is said is written here too.";
 
@@ -82,6 +91,8 @@ function Rich(props: { id: string }) {
       editor={editor}
       autoFocus={isNew(id)}
       onChange={changed}
+      onFocus={() => (editing = true)}
+      onBlur={() => (editing = false)}
       onCompositionChange={({ composing }) => composing || (changed(), follow(bodyOf(id)))}
       onSelectionChange={() => picked.set(editor.selection.type === "text" && editor.selection.anchor !== editor.selection.head)}
       placeholder={PLACEHOLDER}
@@ -286,8 +297,8 @@ function Source(props: { id: string }) {
           } else if (mode !== "normal") state.set({ ...state(), mode: "normal" });
           settle();
         }}
-        onFocus={() => focused.set(true)}
-        onBlur={() => focused.set(false)}
+        onFocus={() => (focused.set(true), (editing = true))}
+        onBlur={() => (focused.set(false), (editing = false))}
         language="markdown"
         softWrap
         lineNumbers={false}

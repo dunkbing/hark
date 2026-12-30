@@ -37,6 +37,8 @@ export function AgentPanel(props: { note: Note }) {
     <View class="min-h-0 flex-1">
       <Scroll
         ref={(r) => (scroll = r)}
+        // A press on an answer leaves the note its caret.
+        focusable={false}
         class="flex-1"
         onLayout={follow}
         onScroll={(e) => {

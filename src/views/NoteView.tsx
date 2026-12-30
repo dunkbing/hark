@@ -14,7 +14,7 @@ import { focus } from "../ui/keys";
 import { confirm, Menu, MenuItem, notify } from "../ui/overlays";
 import { Segmented } from "../ui/segmented";
 import { AgentPanel } from "./AgentPanel";
-import { NoteEditor } from "./NoteEditor";
+import { NoteEditor, switchSource } from "./NoteEditor";
 import { RecordBar } from "./RecordBar";
 import { part, roomy, wide } from "./route";
 import { ShowList } from "./Sidebar";
@@ -30,7 +30,8 @@ export function NoteView(props: { note: Note }) {
     <View class="min-w-0 flex-1 flex-row bg-background">
       <View class="min-w-0 flex-1">
         <TitleBar class="h-12">
-          <View class="flex-1 flex-row items-center justify-between gap-2 px-3">
+          {/* Its buttons leave the note its caret. */}
+          <View focusable={false} class="flex-1 flex-row items-center justify-between gap-2 px-3">
             <View class="flex-row items-center gap-1">
               <ShowList />
               <If when={!wide()}>
@@ -194,7 +195,7 @@ function NoteMenu(props: { note: Note }) {
         icon={settings().source ? "text" : "hash"}
         label={settings().source ? "Edit as formatted text" : "Edit as Markdown"}
         keys="source"
-        onPress={() => change({ source: !settings().source })}
+        onPress={switchSource}
       />
       <IconButton
         icon={copied.on() ? "check" : "copy"}

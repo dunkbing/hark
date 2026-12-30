@@ -15,7 +15,7 @@ import { followAccent } from "./src/ui/accent";
 import { focus, type KeyName, KEYS } from "./src/ui/keys";
 import { Confirm, Notice, notify } from "./src/ui/overlays";
 import { askingLink, LinkDialog } from "./src/views/LinkDialog";
-import { playHere } from "./src/views/NoteEditor";
+import { playHere, switchSource } from "./src/views/NoteEditor";
 import { askToRemove, copyNote, NoteView } from "./src/views/NoteView";
 import { inSettings, openSettings, part, roomy, wide } from "./src/views/route";
 import { SettingsView } from "./src/views/SettingsView";
@@ -77,7 +77,7 @@ function App() {
       else part.set("agent");
       focus("ask");
     }),
-    source: () => change({ source: !settings().source }),
+    source: switchSource,
     copy: withNote((n) => void copyNote(n).then(() => notify("The note is on the clipboard."), notify)),
     remove: withNote(askToRemove),
     list: () => change({ showList: !settings().showList }),

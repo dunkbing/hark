@@ -331,6 +331,13 @@ test("edits a note as Markdown, with Vim's keys when wanted", async () => {
   await app.wait(600);
   expect(saved.at(-1)?.body).toBe("oat milk\nand bread");
   await app.press("label:Edit as formatted text");
+  // Who was writing goes on writing.
+  await app.wait(200);
+  await app.keyboard.press("mod+shift+m");
+  await app.wait(200);
+  await app.keyboard.press("i");
+  await app.waitFor("text:INSERT");
+  await app.press("label:Edit as formatted text");
   expect(app.shows("text:NORMAL")).toBe(false);
 });
 
