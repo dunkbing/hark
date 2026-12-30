@@ -1,6 +1,7 @@
 // Handing notes to the user's own agent.
 import { signal } from "nsh";
 import { Agents, type Agent, type Note } from "dictation";
+import type { Tint } from "../ui/button";
 import type { IconName } from "../ui/icon";
 import { notify } from "../ui/overlays";
 import { isEmpty, markdown, noteById, notes, titleOf, updateNote } from "./notes";
@@ -9,6 +10,7 @@ import { change, settings } from "./settings";
 export interface Task {
   title: string;
   icon: IconName;
+  tint: Tint;
   prompt: string;
 }
 
@@ -16,24 +18,28 @@ export const TASKS: readonly Task[] = [
   {
     title: "Summarize",
     icon: "text",
+    tint: "blue",
     prompt:
       "Summarize this. Start with one or two sentences on what it was about, then the main points as a short bulleted list, then any decisions. Leave out a part that has nothing in it.",
   },
   {
     title: "Action items",
     icon: "listChecks",
+    tint: "green",
     prompt:
       "List the action items as Markdown tasks (`- [ ]`), each with who does it and by when if that was said. If there are none, say so in one sentence.",
   },
   {
     title: "Clean up",
     icon: "wand",
+    tint: "purple",
     prompt:
       "Rewrite the transcript as clean text: fix recognition mistakes that are clear from context, and remove filler words and repetitions. Keep the meaning, the wording, the language, and each line's form, `- **[00:18] Speaker:** text`. Put a heading such as `## 01:12 — Action items` before the first line of each topic.",
   },
   {
     title: "Follow-up email",
     icon: "mail",
+    tint: "orange",
     prompt:
       "Write a short follow-up email I can send to the people involved: what was agreed and what happens next. Put the subject line first.",
   },

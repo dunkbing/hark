@@ -100,7 +100,7 @@ function Composer(props: { note: Note; material: boolean; running: boolean }) {
       <View class="flex-row flex-wrap gap-1.5">
         <Each of={TASKS}>
           {(task) => (
-            <Button icon={task().icon} label={task().title} disabled={props.running || !props.material} onPress={() => void ask(props.note.id, task().title, task().prompt)} />
+            <Button icon={task().icon} tint={task().tint} label={task().title} disabled={props.running || !props.material} onPress={() => void ask(props.note.id, task().title, task().prompt)} />
           )}
         </Each>
       </View>

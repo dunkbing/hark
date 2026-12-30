@@ -3,6 +3,10 @@ import { Button as Base, Tooltip } from "nsh/base";
 import { Icon, type IconName } from "./icon";
 import { type KeyName, KEYS } from "./keys";
 
+/** The system's colours, for the icon of a button that has one of its own. */
+export type Tint = "blue" | "green" | "orange" | "pink" | "purple";
+const TINTS: Record<Tint, string> = { blue: "tint-blue", green: "tint-green", orange: "tint-orange", pink: "tint-pink", purple: "tint-purple" };
+
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const SHAPE =
@@ -19,6 +23,7 @@ export function Button(props: {
   label: string;
   onPress: () => void;
   icon?: IconName;
+  tint?: Tint;
   variant?: Variant;
   disabled?: boolean;
   class?: string;
@@ -26,7 +31,7 @@ export function Button(props: {
   const look = () => LOOK[props.variant ?? "secondary"];
   return (
     <Base onPress={() => props.onPress()} disabled={props.disabled ?? false} class={`${SHAPE} ${look().box} ${props.class ?? ""}`}>
-      <If when={props.icon}>{(name) => <Icon name={name()} class={look().tint} />}</If>
+      <If when={props.icon}>{(name) => <Icon name={name()} class={props.tint ? TINTS[props.tint] : look().tint} />}</If>
       <Text class={`text-[13px] font-medium ${look().text}`} style={{ numberOfLines: 1 }}>{props.label}</Text>
     </Base>
   );

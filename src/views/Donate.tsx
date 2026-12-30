@@ -12,9 +12,9 @@ export function DonateButtons() {
   };
   return (
     <View class="flex-row flex-wrap gap-2">
-      <Button icon="heart" label="Sponsor" onPress={go("https://github.com/sponsors/dunkbing")} />
-      <Button icon="coffee" label="Ko-fi" onPress={go("https://ko-fi.com/dunkbing")} />
-      <Button icon="cup" label="Buy me a coffee" onPress={go("https://buymeacoffee.com/dangbinh48a")} />
+      <Button icon="heart" tint="pink" label="Sponsor" onPress={go("https://github.com/sponsors/dunkbing")} />
+      <Button icon="coffee" tint="blue" label="Ko-fi" onPress={go("https://ko-fi.com/dunkbing")} />
+      <Button icon="cup" tint="orange" label="Buy me a coffee" onPress={go("https://buymeacoffee.com/dangbinh48a")} />
     </View>
   );
 }
@@ -26,7 +26,7 @@ export function DonateCard() {
       when={asking()}
       else={
         <View class="flex-row p-2">
-          <Button variant="ghost" icon="heart" label="Donate" onPress={() => openSettings("about")} />
+          <Button variant="ghost" icon="heart" tint="pink" label="Donate" onPress={() => openSettings("about")} />
         </View>
       }
     >
