@@ -27,7 +27,7 @@ export interface Settings {
   /** The list beside the note, where there is room. */
   showList: boolean;
   /** The agent beside the note, where there is room. */
-  showAgent: boolean;
+  agentPanel: boolean;
   /** Edit notes as the Markdown they are, not as formatted text. */
   source: boolean;
   /** Vim's keys in that Markdown. */
@@ -49,7 +49,7 @@ const DEFAULTS: Settings = {
   agent: "",
   agentCommand: "",
   showList: true,
-  showAgent: true,
+  agentPanel: false,
   source: false,
   vim: false,
   askedToDonate: 0,

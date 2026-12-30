@@ -95,7 +95,7 @@ function General() {
       <SettingRow title="Open at login">
         <Switch label="Open at login" checked={login()} onChange={(on) => void Application.setLaunchAtLogin(on).catch(notify).then(read)} />
       </SettingRow>
-      <SettingRow title="Vim mode" help="When you edit a note as Markdown.">
+      <SettingRow title="Vim mode" help="Move and edit in notes with Vim's keys.">
         <Switch label="Vim mode" checked={settings().vim} onChange={(vim) => change({ vim })} />
       </SettingRow>
       <SettingRow wide title="Names and terms" help="One per line, so TinyScribe spells them right. To replace what it hears: my email = me@example.com">

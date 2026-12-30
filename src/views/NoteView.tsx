@@ -43,8 +43,8 @@ export function NoteView(props: { note: Note }) {
             </View>
             <View class="flex-row items-center">
               <NoteMenu note={props.note} />
-              <If when={roomy() && !settings().showAgent}>
-                <IconButton icon="panelRight" label="Show agent" keys="agent" onPress={() => change({ showAgent: true })} />
+              <If when={roomy() && !settings().agentPanel}>
+                <IconButton icon="panelRight" label="Show agent" keys="agent" onPress={() => change({ agentPanel: true })} />
               </If>
             </View>
           </View>
@@ -65,12 +65,12 @@ export function NoteView(props: { note: Note }) {
           <RecordBar noteId={props.note.id} resumes={props.note.seconds > 0} />
         </If>
       </View>
-      <If when={roomy() && settings().showAgent}>
+      <If when={roomy() && settings().agentPanel}>
         <View class="w-[360px] border-l border-border bg-sidebar">
           <TitleBar class="h-12">
             <View class="flex-1 flex-row items-center justify-between pl-5 pr-3">
               <Text role="header" class="text-sm font-semibold text-foreground">Agent</Text>
-              <IconButton icon="panelRight" label="Hide agent" keys="agent" onPress={() => change({ showAgent: false })} />
+              <IconButton icon="panelRight" label="Hide agent" keys="agent" onPress={() => change({ agentPanel: false })} />
             </View>
           </TitleBar>
           <AgentPanel note={props.note} />

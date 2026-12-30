@@ -15,6 +15,7 @@ import { followAccent } from "./src/ui/accent";
 import { focus, type KeyName, KEYS } from "./src/ui/keys";
 import { Confirm, Notice, notify } from "./src/ui/overlays";
 import { askingLink, LinkDialog } from "./src/views/LinkDialog";
+import { inPalette, Palette } from "./src/views/Palette";
 import { playHere, switchSource } from "./src/views/NoteEditor";
 import { askToRemove, copyNote, NoteView } from "./src/views/NoteView";
 import { inSettings, openSettings, part, roomy, wide } from "./src/views/route";
@@ -59,6 +60,7 @@ function App() {
     if (note) act(note);
   };
   const does: Record<KeyName, () => void> = {
+    palette: () => inPalette.set(!inPalette()),
     newNote,
     // As the button under the note does.
     record: () => (busy() || !selected() ? startOrStop() : void record({ noteId: selected()!.id })),
@@ -73,7 +75,7 @@ function App() {
     next: () => step(1),
     previous: () => step(-1),
     ask: withNote(() => {
-      if (roomy()) change({ showAgent: true });
+      if (roomy()) change({ agentPanel: true });
       else part.set("agent");
       focus("ask");
     }),
@@ -81,12 +83,16 @@ function App() {
     copy: withNote((n) => void copyNote(n).then(() => notify("The note is on the clipboard."), notify)),
     remove: withNote(askToRemove),
     list: () => change({ showList: !settings().showList }),
-    agent: () => change({ showAgent: !settings().showAgent }),
+    agent: () => change({ agentPanel: !settings().agentPanel }),
     settings: () => (inSettings() ? inSettings.set(false) : openSettings()),
   };
   for (const name of Object.keys(KEYS) as KeyName[]) {
     // Settings cover the rest, which would change unseen.
-    const act = () => (name === "settings" || !inSettings()) && does[name]();
+    const act = () => {
+      if (name !== "settings" && inSettings()) return;
+      if (name !== "palette") inPalette.set(false);
+      does[name]();
+    };
     keymap.bind(KEYS[name].keys, act, { when: name === "remove" ? "notEditing" : "always", repeat: name === "next" || name === "previous" });
   }
 
@@ -126,6 +132,7 @@ function App() {
         {
           label: "View",
           submenu: [
+            { label: "Go to Note or Command…", shortcut: KEYS.palette.keys, onSelect: does.palette },
             { label: "Search Notes", shortcut: KEYS.search.keys, onSelect: does.search },
             { label: "Next Note", shortcut: KEYS.next.keys, onSelect: does.next },
             { label: "Previous Note", shortcut: KEYS.previous.keys, onSelect: does.previous },
@@ -133,7 +140,7 @@ function App() {
             { label: "Ask Your Agent", shortcut: KEYS.ask.keys, disabled: !selected(), onSelect: does.ask },
             { label: settings().source ? "Edit as Formatted Text" : "Edit as Markdown", shortcut: KEYS.source.keys, onSelect: does.source },
             { label: settings().showList ? "Hide Sidebar" : "Show Sidebar", shortcut: KEYS.list.keys, onSelect: does.list },
-            { label: settings().showAgent ? "Hide Agent" : "Show Agent", shortcut: KEYS.agent.keys, onSelect: does.agent },
+            { label: settings().agentPanel ? "Hide Agent" : "Show Agent", shortcut: KEYS.agent.keys, onSelect: does.agent },
             { type: "separator" },
             { role: "toggleFullScreen" },
           ],
@@ -199,6 +206,7 @@ function App() {
       </If>
       <SettingsView />
       <LinkDialog />
+      <Palette run={(name) => does[name]()} />
       <Confirm />
     </View>
   );

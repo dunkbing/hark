@@ -5,6 +5,7 @@ import { platform } from "nsh";
 const mac = platform.os === "macos";
 
 export const KEYS = {
+  palette: { keys: "mod+k", title: "Go to a note or a command" },
   newNote: { keys: "mod+n", title: "New note" },
   record: { keys: "mod+r", title: "Record or stop" },
   play: { keys: "mod+p", title: "Play from the cursor, or pause" },

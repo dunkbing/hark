@@ -4,6 +4,8 @@ import { pathToFileURL } from "url";
 import { markdown, timeBefore, titleOf, withSpeech } from "./src/store/notes";
 import { replacer, terms } from "./src/store/words";
 import { readableOn } from "./src/ui/accent";
+import type { RichNodeJSON } from "nsh/base";
+import { blocks, replace, textOf } from "./src/ui/blocks";
 import { press, start as startVim } from "./src/ui/vim";
 
 const NOW = Date.now();
@@ -40,7 +42,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
     ...size,
     clipboard: more.clipboard ?? null,
     storage: {
-      settings: JSON.stringify({ languages: ["en"], shortcut: "", again: "", ...more.settings }),
+      settings: JSON.stringify({ languages: ["en"], shortcut: "", again: "", agentPanel: true, ...more.settings }),
     },
     modules: {
       dictation: {
@@ -338,7 +340,7 @@ test("edits a note as Markdown, with Vim's keys when wanted", async () => {
   await app.keyboard.press("i");
   await app.waitFor("text:INSERT");
   await app.press("label:Edit as formatted text");
-  expect(app.shows("text:NORMAL")).toBe(false);
+  expect(app.shows("text:NORMAL")).toBe(true);
 });
 
 test("keeps tables and tasks when a note is edited as formatted text", async () => {
@@ -374,6 +376,78 @@ test("yanks to the clipboard and pastes from it in Vim mode", async () => {
   await app.wait(700);
   expect(app.clipboard()).toBe("and ");
   expect(saved.at(-1)?.body).toBe("Buy oat milk\nfrom elsewhere\nand bread");
+});
+
+test("takes Vim's keys in formatted text, and keeps what a line is", async () => {
+  const body = "# Plan 🎮\n\n- [ ] one **two**\n- [x] three\n- [ ] four\n\nThe end";
+  const { app, saved } = await start(WIDE, undefined, [{ ...base, id: "v", title: "Vim", body, segments: [] }], { settings: { vim: true }, clipboard: "" });
+  await app.waitFor("text:Vim");
+  await app.press("text:Vim");
+  await app.waitFor("text:NORMAL");
+  await app.type("label:Note", "");
+  const press = async (...keys: string[]) => {
+    for (const key of keys) await app.keyboard.press(key);
+    await app.wait(700);
+    return saved.at(-1)?.body;
+  };
+  // A task moves as a task.
+  expect(await press("g", "g", "j", "j", "d", "d", "p")).toBe("# Plan 🎮\n\n- [ ] one **two**\n- [ ] four\n- [x] three\n\nThe end");
+  expect(app.clipboard()).toBe("- [x] three\n");
+  // Within a line, the marks stay.
+  expect(await press("g", "g", "j", "d", "w")).toBe("# Plan 🎮\n\n- [ ] **two**\n- [ ] four\n- [x] three\n\nThe end");
+  expect(await press("u")).toBe("# Plan 🎮\n\n- [ ] one **two**\n- [ ] four\n- [x] three\n\nThe end");
+  // A new line in a list is an item, to be typed in.
+  await press("g", "g", "j", "o");
+  await app.waitFor("text:INSERT");
+  await app.type("label:Note", "new");
+  await app.keyboard.press("Escape");
+  await app.waitFor("text:NORMAL");
+  expect(await press("shift+g", "shift+v", "k", "d")).toBe("# Plan 🎮\n\n- [ ] one **two**\n- [ ] new\n- [ ] four");
+  expect(await press("u")).toBe("# Plan 🎮\n\n- [ ] one **two**\n- [ ] new\n- [ ] four\n- [x] three\n\nThe end");
+});
+
+test("changes a formatted note by lines", () => {
+  const p = (text: string) => ({ type: "paragraph", content: text ? [{ type: "text", text }] : [] });
+  const li = (...content: RichNodeJSON[]) => ({ type: "listItem", content });
+  const ul = (...content: RichNodeJSON[]) => ({ type: "bulletList", content });
+  const doc = (...content: RichNodeJSON[]) => ({ type: "doc", content }) as RichNodeJSON;
+  const make = () => doc(p("a"), ul(li(p("b"), ul(li(p("c")), li(p("d"))))), { type: "codeBlock", content: [{ type: "text", text: "x\ny" }] }, p("e"));
+  expect(textOf(blocks(make()))).toBe("a\nb\nc\nd\nx\ny\ne");
+  const edit = (from: number, to: number, text: string) => {
+    const d = make();
+    const range = replace(blocks(d), from, to, text);
+    return range ?? textOf(blocks(d));
+  };
+  // Lines that go, with what is inside the item left in its place.
+  const d = make();
+  replace(blocks(d), 2, 4, "");
+  expect(d.content?.[1]).toEqual(ul(li(p("c")), li(p("d"))));
+  expect(edit(0, 2, "")).toBe("b\nc\nd\nx\ny\ne");
+  expect(edit(11, 13, "")).toBe("a\nb\nc\nd\nx\ny");
+  expect(edit(10, 12, "")).toBe("a\nb\nc\nd\nx\ne");
+  expect(edit(1, 3, " ")).toBe("a \nc\nd\nx\ny\ne");
+  // New ones: under, over, and in code, where the editor does it.
+  expect(edit(3, 3, "\n")).toBe("a\nb\n\nc\nd\nx\ny\ne");
+  expect(edit(6, 6, "\n")).toBe("a\nb\nc\n\nd\nx\ny\ne");
+  expect(edit(9, 9, "\n")).toEqual({ from: 24, to: 24 });
+});
+
+test("goes to a note or a command from the palette", async () => {
+  const { app } = await start(WIDE, undefined, NOTES, { settings: { agentPanel: undefined } });
+  await app.waitFor("text:Launch plan");
+  await app.press("text:Launch plan");
+  // The agent's panel is closed until it is asked for.
+  expect(app.shows("text:Summarize")).toBe(false);
+  await app.keyboard.press("mod+k");
+  await app.waitFor("text:Commands");
+  await app.type("label:Notes and commands", "oat");
+  await app.keyboard.press("Enter");
+  await app.waitFor("text:Buy oat milk\nand bread");
+  expect(app.shows("text:Commands")).toBe(false);
+  await app.keyboard.press("mod+k");
+  await app.type("label:Notes and commands", "hide the agent");
+  await app.keyboard.press("Enter");
+  await app.waitFor("text:Summarize");
 });
 
 test("adds a recording to the text a note has", () => {

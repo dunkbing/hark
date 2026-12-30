@@ -25,6 +25,8 @@ export interface Pressed {
   at: number;
   edit?: { from: number; to: number; text: string };
   command?: "undo" | "redo";
+  /** The lines an operator took, in the text before `edit`. */
+  lines?: [number, number];
 }
 
 export const start = (): Vim => ({
@@ -185,9 +187,10 @@ export function selected(vim: Vim, text: string, at: number): [number, number] {
 function operate(vim: Vim, text: string, at: number, op: string, from: number, to: number, lines: boolean): Pressed {
   if (lines) [from, to] = [lineStart(text, from), lineEnd(text, to)];
   const register = { text: text.slice(from, to), lines };
+  const whole = lines ? { lines: [from, to] as [number, number] } : {};
   const next: Vim = { ...vim, mode: op === "c" ? "insert" : "normal", register, column: null };
-  if (op === "y") return { vim: next, at: lines ? Math.min(at, from + (at - lineStart(text, at))) : from };
-  if (op === "c") return { vim: next, at: from, edit: { from, to, text: "" } };
+  if (op === "y") return { ...whole, vim: next, at: lines ? Math.min(at, from + (at - lineStart(text, at))) : from };
+  if (op === "c") return { ...whole, vim: next, at: from, edit: { from, to, text: "" } };
   // The lines go with a line break: the one after them, or before the last.
   if (lines) {
     if (to < text.length) to++;
@@ -195,7 +198,7 @@ function operate(vim: Vim, text: string, at: number, op: string, from: number, t
   }
   const left = text.slice(0, from) + text.slice(to);
   const caret = Math.min(from, left.length);
-  return { vim: next, at: lines ? firstWord(left, caret) : onLine(left, caret), edit: { from, to, text: "" } };
+  return { ...whole, vim: next, at: lines ? firstWord(left, caret) : onLine(left, caret), edit: { from, to, text: "" } };
 }
 
 /** What `key`, a character or `escape` and `ctrl+r`, does; `null` when it is not Vim's to take. */

@@ -161,7 +161,7 @@ const index = head(`TinyScribe: private call transcription and notes for ${SYSTE
 
   <section class="said" data-at="0:42">
     <h2>Hands on the keyboard</h2>
-    <p>Record, search, move between notes, ask your agent and switch editors without the mouse. Every shortcut is listed in the settings and shown on its button.</p>
+    <p>Record, search, ask your agent and switch editors without the mouse. A command palette goes to any note or command by name. Every shortcut is listed in the settings and shown on its button.</p>
   </section>
 
   <section class="said" data-at="0:45">
@@ -257,7 +257,7 @@ write("llms.txt", `# TinyScribe
 
 - Speech recognition: on the device, ${N} languages, works offline after a download of about 30 to 40 MB per language
 - Calls: records the microphone and the computer's audio as two speakers, "Me" and "Others"; no bot joins the meeting
-- Notes: one Markdown document each, with the transcript in it as lines such as \`- **[00:18] Others:** Agreed.\`; formatted or Markdown editing, an optional Vim mode, shortcuts for everything
+- Notes: one Markdown document each, with the transcript in it as lines such as \`- **[00:18] Others:** Agreed.\`; formatted or Markdown editing, an optional Vim mode in both, a command palette, shortcuts for everything
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there; Esc cancels, Ctrl+Alt+V pastes the last one again; the user can list words to replace
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
 - Price: free, every feature; donations through GitHub Sponsors, Ko-fi or Buy Me a Coffee
