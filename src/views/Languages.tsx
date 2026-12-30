@@ -6,8 +6,8 @@ import { Button, IconButton } from "../ui/button";
 import { SearchField } from "../ui/fields";
 import { notify } from "../ui/overlays";
 
-/** Shown before the user searches: the widest spoken ones there are. */
-const COMMON = ["en", "es", "fr", "de", "pt", "it", "zh-Hans", "ja"];
+/** Shown before the user searches. */
+const COMMON = ["en", "vi", "es", "fr", "de", "pt", "it", "zh-Hans", "ja"];
 
 const matches = (query: string) => {
   const q = query.trim().toLowerCase();

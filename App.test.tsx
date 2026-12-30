@@ -96,6 +96,7 @@ test("the first run fits a small window without scrolling", async () => {
   await app.waitFor("text:40 more. Keep typing to find yours.");
   const big = await start({ width: 1180, height: 760 }, undefined, []);
   await big.app.waitFor("text:Japanese");
+  expect(big.app.texts().filter((t) => /^(English|Vietnamese|Spanish)$/.test(t))).toEqual(["English", "Vietnamese", "Spanish"]);
 });
 
 test("lists the notes and finds one by its text", async () => {
