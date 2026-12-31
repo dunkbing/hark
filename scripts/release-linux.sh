@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 out=.nsh/out
 rm -rf dist "$out"/tinyscribe_*.deb "$out"/TinyScribe-*.AppImage "$out"/TinyScribe-*.tar.gz
 mkdir dist
+scripts/build-cli.sh
 nsh package --target linux --format deb
 nsh package --target linux --format appimage
 

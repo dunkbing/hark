@@ -126,8 +126,21 @@ impl Store {
     }
 
     /// Downloads a model and what it needs, reporting (received, total).
-    pub fn download(&self, id: &str, mut progress: impl FnMut(u64, u64)) -> Result<(), String> {
-        let entry = CATALOG.entry(id)?;
+    pub fn download(&self, id: &str, progress: impl FnMut(u64, u64)) -> Result<(), String> {
+        self.get(id, Some(&CATALOG.entry(id)?.remote), progress)
+    }
+
+    /// Downloads only what hearing which language is spoken needs.
+    pub fn download_support(&self) -> Result<(), String> {
+        self.get("support", None, |_, _| {})
+    }
+
+    fn get(
+        &self,
+        id: &str,
+        model: Option<&Remote>,
+        mut progress: impl FnMut(u64, u64),
+    ) -> Result<(), String> {
         let cancel = Cancel::register(id)?;
         fs::create_dir_all(&self.0)
             .map_err(|e| format!("Could not create {}: {e}", self.0.display()))?;
@@ -135,7 +148,7 @@ impl Store {
         let files: Vec<&Remote> = CATALOG
             .support
             .iter()
-            .chain([&entry.remote])
+            .chain(model)
             .filter(|f| !self.path(f.unpacked()).exists())
             .collect();
         let total = files.iter().map(|f| f.bytes).sum();

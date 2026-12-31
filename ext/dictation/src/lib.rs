@@ -3,6 +3,8 @@
 //! user's agents, hears the global hotkey and types into other apps.
 
 mod agents;
+#[doc(hidden)]
+pub mod cli;
 mod copied;
 #[cfg(windows)]
 mod glyph;
@@ -19,6 +21,7 @@ mod resample;
 mod symbol;
 #[cfg(target_os = "macos")]
 mod tap;
+mod tool;
 mod video;
 mod wave;
 
@@ -267,6 +270,7 @@ impl Recorder {
             None => None,
         };
         let request = Request {
+            long: recognizer::LONG,
             keep,
             store: store()?,
             source: Source::Inputs(inputs),
@@ -284,6 +288,7 @@ impl Recorder {
             None => None,
         };
         let request = Request {
+            long: recognizer::LONG,
             keep,
             store: store()?,
             source: Source::File(options.path.into()),
@@ -794,6 +799,14 @@ impl Install {
         cfg!(windows)
             && std::env::current_exe()
                 .is_ok_and(|exe| exe.components().any(|c| c.as_os_str() == "WindowsApps"))
+    }
+
+    /// Adds the `tinyscribe` command and tells the user's agents about it, or
+    /// takes both away.
+    pub async fn command(on: bool) -> Result<(), String> {
+        blocking(move || if on { tool::add() } else { tool::remove() })
+            .await
+            .map_err(|e| e.to_string())?
     }
 }
 

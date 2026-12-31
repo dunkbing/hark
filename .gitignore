@@ -1,5 +1,7 @@
 .nsh/
 target/
 dist/
+# Built by scripts/build-cli.sh
+/cli/
 # Keys that sign updates
 *.secret

@@ -31,7 +31,7 @@ interface Run {
   files: { name: string; text: string }[];
 }
 
-async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; ytdlp?: boolean; settings?: object; clipboard?: string } = {}) {
+async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; ytdlp?: boolean; settings?: object; clipboard?: string; noCommand?: boolean } = {}) {
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
@@ -69,6 +69,10 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
           return (url as string).includes("cancelled") ? null : { path: "/tmp/sound.webm", title: "Me at the zoo" };
         },
         "Videos.clear": async () => void files.push("cleared"),
+        "Install.command": async (on) => {
+          files.push(`command ${on}`);
+          if (more.noCommand) throw new Error("This build of TinyScribe has no command to add.");
+        },
         "Agents.installed": async () => [{ id: "claude", name: "Claude Code" }],
         "Agents.run": async (run) => {
           runs.push(run as unknown as Run);
@@ -273,6 +277,27 @@ test("hides and shows the panes, and opens settings over the note", async () => 
   expect(app.shows("text:Summarize")).toBe(false);
   await app.press("label:Show agent");
   expect(app.shows("text:Summarize")).toBe(true);
+});
+
+test("adds the command for agents, and keeps it up to date", async () => {
+  const { app, files } = await start(WIDE);
+  await app.press("label:Settings");
+  await app.press("label:Let agents use TinyScribe");
+  await app.waitFor("text:Let agents use TinyScribe");
+  expect(files).toEqual(["command true"]);
+  await app.press("label:Let agents use TinyScribe");
+  await app.wait(50);
+  expect(files).toEqual(["command true", "command false"]);
+
+  const again = await start(WIDE, undefined, NOTES, { settings: { command: true } });
+  await again.app.waitFor("text:Launch plan");
+  await again.app.wait(50);
+  expect(again.files).toEqual(["command true"]);
+
+  const without = await start(WIDE, undefined, NOTES, { noCommand: true });
+  await without.app.press("label:Settings");
+  await without.app.press("label:Let agents use TinyScribe");
+  await without.app.waitFor("text:This build of TinyScribe has no command to add.");
 });
 
 test("is used from the keyboard", async () => {

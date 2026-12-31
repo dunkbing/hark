@@ -24,6 +24,8 @@ export interface Settings {
   agent: string;
   /** The shell command of the custom agent. */
   agentCommand: string;
+  /** The `tinyscribe` command is there for agents to use. */
+  command: boolean;
   /** The list beside the note, where there is room. */
   showList: boolean;
   /** The agent beside the note, where there is room. */
@@ -48,6 +50,7 @@ const DEFAULTS: Settings = {
   vocabulary: "",
   agent: "",
   agentCommand: "",
+  command: false,
   showList: true,
   agentPanel: false,
   source: false,

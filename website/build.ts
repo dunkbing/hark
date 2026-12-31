@@ -32,9 +32,10 @@ for (const name of ["light", "dark"]) copyFileSync(join(R, `docs/${name}.png`), 
 const langs = [...new Set(catalog.models.flatMap((m) => m.languages.map((l) => l.name)))].sort();
 const N = langs.length;
 const FAQ = [
-  ["Does TinyScribe send my recordings anywhere?", "No. Speech is recognized by a model that runs on your computer, and notes are files on your disk. Text leaves your computer only when you ask your agent to work on a note, and then it goes to the agent you chose."],
+  ["Does TinyScribe send my recordings anywhere?", "No. Speech is recognized by a model that runs on your computer, and notes are files on your disk. Text leaves your computer only through an agent you use: when you ask it to work on a note, or let agents in your terminal use TinyScribe."],
   ["Does a bot join my call?", "No. TinyScribe records your microphone and what your computer plays, so nobody new appears in the meeting. That works with Zoom, Google Meet, Teams, FaceTime or anything else you can hear. Tell people when you record them; in many places the law asks for it."],
   ["What format are my notes in?", "Markdown. The transcript is written into the note, a line for each turn with its time and speaker, next to whatever you write yourself. Edit it as formatted text or as the Markdown itself, with Vim mode if you like, and copy or export it as it is."],
+  ["Can Claude Code listen to a video?", "Not by itself, but it can with TinyScribe. Turn on “Let agents use TinyScribe” in the settings, then give Claude Code, Codex or Gemini CLI an audio or video file. The agent runs the tinyscribe command, which writes down what is said on your computer, in the language it hears."],
   ["Does it work offline?", "Yes. Each language is one download of about 30 to 40 MB. After that, recording and transcription need no internet."],
   ["Which AI agents can I use?", "Claude Code, Codex and Gemini CLI, with the sign-in you already have, or any command that reads text and prints an answer. With a local model, such as one run by Ollama, the summary stays on your computer too."],
   ["Can it transcribe a file I already have?", "Yes. Drop in audio or video: MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV or WebM. Each file becomes a note."],
@@ -45,7 +46,7 @@ const FAQ = [
 ];
 const app = {"@context":"https://schema.org","@graph":[
  {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"TinyScribe","url":SITE+"/","description":`A notes app for ${SYSTEMS} that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.`,"applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), " + WINDOWS + ", Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/tinyscribe-light.png","isAccessibleForFree":true,
-  "featureList":[`On-device speech recognition in ${N} languages`,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files, and YouTube links with yt-dlp","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with an optional Vim mode","Shortcuts for everything","Exports Markdown and PDF"],
+  "featureList":[`On-device speech recognition in ${N} languages`,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files, and YouTube links with yt-dlp","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with an optional Vim mode","Shortcuts for everything","Exports Markdown and PDF","A command that lets AI agents hear audio and video files"],
   "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
   "author":{"@type":"Person","name":"dunkbing","url":"https://github.com/dunkbing"},"sameAs":["https://github.com/dunkbing/tinyscribe"]},
  {"@type":"WebSite","@id":SITE+"/#site","name":"TinyScribe","url":SITE+"/"},
@@ -154,6 +155,11 @@ ${hero}
     <p>Ask for a summary, action items, a clean copy or a follow-up email. TinyScribe runs Claude Code, Codex, Gemini CLI or your own command with your sign-in, and sends a note only when you ask.</p>
   </section>
 
+  <section class="said" data-at="0:27">
+    <h2>Give your agent ears</h2>
+    <p>Send Claude Code a screen recording, and it cannot hear it. Turn on “Let agents use TinyScribe” in the settings, and it can: agents in your terminal get a <kbd>tinyscribe</kbd> command that writes down any audio or video, with a time for each sentence, and reads your notes when you ask about them.</p>
+  </section>
+
   <section class="said" data-at="0:31">
     <h2>Talk into any app</h2>
     <p>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Space</kbd>, say it, and the text is pasted where you were typing. <kbd>Esc</kbd> throws it away, and <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> pastes the last one again. Every capture is kept as a note too.</p>
@@ -240,6 +246,7 @@ const privacy = head('Privacy: what TinyScribe keeps and what leaves your comput
     <ul>
       <li><b>Languages.</b> Speech models are downloaded from their public hosts, GitHub and Hugging Face, when you pick a language.</li>
       <li><b>Your agent.</b> When you ask, the note you chose, or all your notes if you say so, goes to the agent you picked. What happens to it there is covered by that agent's own terms.</li>
+      <li><b>Agents in your terminal.</b> With “Let agents use TinyScribe” on, which it is not at first, they can run a command that transcribes files and reads your notes. What they read goes to the service behind them.</li>
       <li><b>YouTube links.</b> When you paste one, yt-dlp on your computer gets the sound from YouTube, which sees the request as it would a visit.</li>
       <li><b>Updates.</b> TinyScribe asks GitHub when it starts and once a day whether there is a new version.</li>
     </ul>
@@ -266,6 +273,7 @@ write("llms.txt", `# TinyScribe
 - Notes: one Markdown document each, with the transcript in it as lines such as \`- **[00:18] Others:** Agreed.\`; formatted or Markdown editing, an optional Vim mode in both, a command palette, shortcuts for everything
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there; Esc cancels, Ctrl+Alt+V pastes the last one again; the user can list words to replace
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
+- For agents: a setting adds the \`tinyscribe\` command and a skill that explains it to Claude Code, Codex and Gemini CLI. \`tinyscribe video.mp4\` prints what is said with a time for each sentence, detecting the language; \`tinyscribe notes WORDS\` and \`tinyscribe note ID\` find and read the user's notes
 - Price: free, every feature
 - Needs: macOS 14.6 or later on Apple silicon, ${WINDOWS}, or Linux x86_64 with GTK 4.14 or later
 - Version: ${V}

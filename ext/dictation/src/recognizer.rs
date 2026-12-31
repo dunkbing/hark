@@ -37,8 +37,8 @@ const REPORT: Duration = Duration::from_millis(500);
 
 /// Silence of this long starts a new segment.
 const PAUSE: f32 = 1.6;
-/// A segment ends at the first sentence end past this many bytes.
-const LONG: usize = 280;
+/// A segment of a note ends at the first sentence end past this many bytes.
+pub const LONG: usize = 280;
 
 /// Who is heard through an input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,6 +67,8 @@ pub struct Request {
     pub vocabulary: Vec<String>,
     /// Where to keep the sound, and how many seconds in to go on.
     pub keep: Option<(PathBuf, f64)>,
+    /// How long a segment gets, in bytes, before it ends with its sentence.
+    pub long: usize,
 }
 
 /// Something one speaker said, uninterrupted.
@@ -241,6 +243,51 @@ fn detect(detector: &lid::Model, audio: &[f32], languages: &[String]) -> String 
         .map_or_else(|| languages[0].clone(), |(code, _)| code)
 }
 
+/// The start of a file, long enough to hear which language it is. `None` when
+/// cancelled.
+fn beginning(
+    media: &mut Media,
+    detector: &lid::Model,
+    control: &Control,
+) -> Result<Option<Vec<f32>>, String> {
+    let mut heard = Vec::new();
+    while heard.len() < DETECT_AT_MOST && speech(detector, &heard) < DETECT_SPEECH {
+        if control.get() == CANCEL {
+            return Ok(None);
+        }
+        // Every step hears all of it again: larger steps, fewer times.
+        let from = heard.len();
+        while heard.len() < from + 5 * SAMPLE_RATE as usize {
+            let Some(samples) = media.next()? else { break };
+            heard.extend(samples);
+        }
+        if heard.len() == from {
+            break;
+        }
+    }
+    Ok(Some(heard))
+}
+
+/// Which of all languages a file is in: one of `usual` when that is unclear.
+pub fn language_of(store: &Store, path: &Path, usual: &[String]) -> Result<String, String> {
+    let mut loaded = Loaded::default();
+    let detector = loaded.detector(store)?;
+    let heard = beginning(&mut Media::open(path)?, detector, &Control::default())?;
+    let heard = heard.unwrap_or_default();
+    // The user's first: of two spellings of a language the first is taken.
+    let known = CATALOG.models.iter().flat_map(|m| &m.languages);
+    let all: Vec<&str> = usual
+        .iter()
+        .map(String::as_str)
+        .chain(known.map(|l| l.code.as_str()))
+        .collect();
+    match detector.detect(&heard, &all) {
+        Some((_, sure)) if sure < 0.5 && !usual.is_empty() => Ok(detect(detector, &heard, usual)),
+        Some((code, _)) => Ok(code),
+        None => Err("No speech was heard.".into()),
+    }
+}
+
 /// Recognizes a whole file, as fast as the machine allows. `None` when
 /// cancelled.
 fn transcribe(
@@ -267,19 +314,9 @@ fn transcribe(
         [one] => one.clone(),
         several => {
             let detector = loaded.detector(&request.store)?;
-            while heard.len() < DETECT_AT_MOST && speech(detector, &heard) < DETECT_SPEECH {
-                if control.get() == CANCEL {
-                    return Ok(None);
-                }
-                // Every step hears all of it again: larger steps, fewer times.
-                let from = heard.len();
-                while heard.len() < from + 5 * SAMPLE_RATE as usize {
-                    let Some(samples) = media.next()? else { break };
-                    heard.extend(samples);
-                }
-                if heard.len() == from {
-                    break;
-                }
+            match beginning(&mut media, detector, control)? {
+                Some(samples) => heard = samples,
+                None => return Ok(None),
             }
             detect(detector, &heard, several)
         }
@@ -318,7 +355,7 @@ fn transcribe(
             words.extend(piece);
             if reported.elapsed() >= REPORT {
                 reported = Instant::now();
-                report(Update::Settled(split(Speaker::Me, &words)));
+                report(Update::Settled(split(Speaker::Me, &words, request.long)));
                 let done = f64::from(recognition.position());
                 report(Update::Progress(total.map(|t| (done / t).min(1.0) as f32)));
             }
@@ -335,7 +372,7 @@ fn transcribe(
             .unwrap_or_else(|e| log::error!("the sound was not kept whole: {e}"));
     }
     Ok(Some(Transcript {
-        segments: split(Speaker::Me, &words),
+        segments: split(Speaker::Me, &words, request.long),
         text: write(&words).trim().to_owned(),
         language,
         seconds: samples as f64 / f64::from(SAMPLE_RATE),
@@ -549,7 +586,7 @@ impl Said {
 fn segments(tracks: &[Track], words: impl Fn(&Track) -> &Vec<Word>) -> Vec<Segment> {
     let mut all: Vec<Segment> = tracks
         .iter()
-        .flat_map(|t| split(t.speaker, words(t)))
+        .flat_map(|t| split(t.speaker, words(t), LONG))
         .collect();
     all.sort_by(|a, b| a.start.total_cmp(&b.start));
     all
@@ -557,7 +594,7 @@ fn segments(tracks: &[Track], words: impl Fn(&Track) -> &Vec<Word>) -> Vec<Segme
 
 /// Cuts words into segments: at pauses, at paragraphs, and between sentences
 /// once one gets long.
-fn split(speaker: Speaker, words: &[Word]) -> Vec<Segment> {
+fn split(speaker: Speaker, words: &[Word], long: usize) -> Vec<Segment> {
     let mut out: Vec<Segment> = Vec::new();
     let mut fresh = true;
     for word in words {
@@ -568,7 +605,7 @@ fn split(speaker: Speaker, words: &[Word]) -> Vec<Segment> {
         if let Some(last) = out.last_mut()
             && !fresh
             && word.start - last.end < PAUSE
-            && !(last.text.len() > LONG
+            && !(last.text.len() > long
                 && last
                     .text
                     .ends_with(['.', '?', '!', '。', '？', '！', '।', '؟']))
@@ -782,7 +819,7 @@ mod tests {
             at("\n\n", 5.3),
             at("Four.", 5.5),
         ];
-        let texts: Vec<_> = split(Speaker::Me, &words)
+        let texts: Vec<_> = split(Speaker::Me, &words, LONG)
             .into_iter()
             .map(|s| (s.start, s.text))
             .collect();
@@ -806,7 +843,7 @@ mod tests {
                 join: false,
             })
             .collect();
-        let segments = split(Speaker::Me, &words);
+        let segments = split(Speaker::Me, &words, LONG);
         assert!(segments.len() > 2);
         assert!(
             segments
@@ -852,6 +889,7 @@ mod tests {
                 std::path::Path::new(&var("TINYSCRIBE_DATA")).join("test.wav"),
                 0.0,
             )),
+            long: LONG,
         };
         let (control, (send, updates)) = (Control::default(), channel());
         start(request, control.clone(), move |u| drop(send.send(u)));
@@ -899,6 +937,7 @@ mod tests {
                 .collect(),
             vocabulary: Vec::new(),
             keep: Some((Path::new(&var("TINYSCRIBE_DATA")).join("test.wav"), 0.0)),
+            long: LONG,
         };
         let (send, updates) = channel();
         let from = Instant::now();

@@ -1,6 +1,6 @@
 // Handing notes to the user's own agent.
 import { signal } from "nsh";
-import { Agents, type Agent, type Note } from "dictation";
+import { Agents, Install, type Agent, type Note } from "dictation";
 import type { Tint } from "../ui/button";
 import type { IconName } from "../ui/icon";
 import { notify } from "../ui/overlays";
@@ -55,6 +55,12 @@ export interface Run {
 
 const found = signal<Agent[]>([]);
 const runs = signal<Run[]>([]);
+
+/** Adds the `tinyscribe` command for the user's agents, or takes it away. */
+export async function setCommand(on: boolean) {
+  await Install.command(on);
+  change({ command: on });
+}
 
 export async function findAgents() {
   const agents = await Agents.installed();

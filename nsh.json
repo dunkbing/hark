@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "icon": { "macos": "icons/app.icon", "windows": "icons/app.png", "linux": "icons/app.png" },
   "theme": "theme.json",
+  "assets": ["cli"],
   "singleInstance": true,
   "application": { "quitMode": "explicit" },
   "window": {

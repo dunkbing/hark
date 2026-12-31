@@ -1,7 +1,7 @@
 // The app's shell: starts the stores, the window and the tray.
 import { cleanup, computed, effect, keymap, mount, platform, signal, Text, View } from "nsh";
 import { Application, currentWindow, Menu, Tray, Window, windowState } from "nsh/desktop";
-import { Notes, type Note } from "dictation";
+import { Install, Notes, type Note } from "dictation";
 import tray from "./icons/tray.svg";
 import trayRecording from "./icons/tray-recording.svg";
 import { findAgents } from "./src/store/agents";
@@ -35,6 +35,8 @@ async function start() {
   loaded.set(true);
   followShortcut();
   followUpdates();
+  // An update of the app brings the command up to date.
+  if (settings().command) void Install.command(true).catch(() => undefined);
   await Promise.all([findAgents(), findVideos()]);
 }
 

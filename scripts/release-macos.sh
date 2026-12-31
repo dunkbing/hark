@@ -11,6 +11,7 @@ identity=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer I
 dmg=dist/TinyScribe-$version-macos-arm64.dmg
 archive=dist/TinyScribe-$version-macos-aarch64.tar.gz
 
+lockf -k /tmp/xcodebuild.lock scripts/build-cli.sh
 lockf -k /tmp/xcodebuild.lock nsh package --target macos --sign "$identity"
 
 root=$(mktemp -d)

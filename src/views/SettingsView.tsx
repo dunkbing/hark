@@ -2,7 +2,7 @@ import { keymap, openUrl, platform, resource, Scroll, signal, Text, View } from 
 import { Dialog, ShortcutInput } from "nsh/base";
 import { Application } from "nsh/desktop";
 import { Recorder } from "dictation";
-import { agent, agents, findAgents } from "../store/agents";
+import { agent, agents, findAgents, setCommand } from "../store/agents";
 import { videos } from "../store/recorder";
 import { change, settings } from "../store/settings";
 import { allowed, askToAllow, shortcutMode } from "../store/shortcut";
@@ -125,6 +125,9 @@ function AgentSettings() {
           <TextField mono label="My command" placeholder="ollama run llama3.2" value={settings().agentCommand} onChange={(agentCommand) => change({ agentCommand })} />
         </SettingRow>
       </If>
+      <SettingRow title="Let agents use TinyScribe" help="Adds the tinyscribe command, so an agent in your terminal can hear recordings you send it, and read your notes.">
+        <Switch label="Let agents use TinyScribe" checked={settings().command} onChange={(on) => void setCommand(on).catch(notify)} />
+      </SettingRow>
     </View>
   );
 }

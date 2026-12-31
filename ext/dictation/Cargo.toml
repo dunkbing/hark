@@ -61,3 +61,8 @@ arboard = { version = "3.7", default-features = false, features = ["image-data"]
 # Recognition is a tight numeric loop: a debug build could not keep up.
 [profile.dev.package.tinyasr]
 opt-level = 3
+
+# The `tinyscribe` command, which the app ships.
+[profile.release]
+lto = "thin"
+strip = true
