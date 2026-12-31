@@ -22,13 +22,11 @@ const files = ((await answer.json()) as Release[])
 const mac = files.find((f) => f.url.endsWith(".dmg"));
 if (!mac) throw new Error("No release has a Mac download.");
 const { url: DMG, version: V } = mac;
-// Windows is on the site from its first release on.
-const windows = files.find((f) => f.url.endsWith("-setup.exe"));
-const EXE = windows?.url;
+// The Store's copy is signed, so Windows doesn't warn about it as it does about the installer on GitHub.
+const STORE = "https://apps.microsoft.com/detail/9NV70X8D1P7X";
 const linux = files.find((f) => f.url.endsWith(".deb"));
-const SYSTEMS = EXE ? "Mac, Windows and Linux" : "Mac and Linux";
+const SYSTEMS = "Mac, Windows and Linux";
 const WINDOWS = "Windows 10 (1809) or later on x86_64";
-const needsWindows = EXE ? `${WINDOWS}, ` : "";
 
 for (const name of ["light", "dark"]) copyFileSync(join(R, `docs/${name}.png`), join(P, `tinyscribe-${name}.png`));
 const langs = [...new Set(catalog.models.flatMap((m) => m.languages.map((l) => l.name)))].sort();
@@ -43,10 +41,10 @@ const FAQ = [
   ["Can it transcribe a YouTube video?", "Yes, if you have yt-dlp, a free tool, on your computer. Choose YouTube link under the transcribe button and paste the address. The sound is fetched, turned into a note on your computer, and the fetched file is deleted. Use it for videos you may download."],
   ["Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and TinyScribe listens for them so that it spells them right, or have it write something else for what it hears: my email = me@example.com."],
   ["What does it cost?", "Nothing. Every feature is free, with no trial, account or limit."],
-  ["What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, " + needsWindows + "or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."],
+  ["What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, " + WINDOWS + ", or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."],
 ];
 const app = {"@context":"https://schema.org","@graph":[
- {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"TinyScribe","url":SITE+"/","description":`A notes app for ${SYSTEMS} that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.`,"applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), " + needsWindows + "Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/tinyscribe-light.png","isAccessibleForFree":true,
+ {"@type":"SoftwareApplication","@id":SITE+"/#app","name":"TinyScribe","url":SITE+"/","description":`A notes app for ${SYSTEMS} that records calls and thoughts, transcribes them on your computer and hands them to your own AI agent.`,"applicationCategory":"BusinessApplication","operatingSystem":"macOS 14.6 or later (Apple silicon), " + WINDOWS + ", Linux x86_64","softwareVersion":V,"downloadUrl":DMG,"image":SITE+"/og.png","screenshot":SITE+"/tinyscribe-light.png","isAccessibleForFree":true,
   "featureList":[`On-device speech recognition in ${N} languages`,"Records the microphone and the computer's audio as separate speakers","Works with Claude Code, Codex, Gemini CLI or any command","Dictation into any app with a global shortcut","Transcribes audio and video files, and YouTube links with yt-dlp","Notes and transcripts in one Markdown document","Formatted and Markdown editing, with an optional Vim mode","Shortcuts for everything","Exports Markdown and PDF"],
   "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
   "author":{"@type":"Person","name":"dunkbing","url":"https://github.com/dunkbing"},"sameAs":["https://github.com/dunkbing/tinyscribe"]},
@@ -109,15 +107,12 @@ const faq = FAQ.map(([q, a]) => `      <div class="line">
         <h3>${escapeHTML(q)}</h3>
         <p>${escapeHTML(a)}</p>
       </div>`).join("\n");
-const windowsInstall = !EXE ? "" : `    <h3>Windows</h3>
-    <p><a href="${EXE}">Download TinyScribe for Windows</a> and open it. It needs ${WINDOWS}. It is not signed yet, so Windows warns first: choose More info, then Run anyway.</p>
-`;
 // One shows, by the class `os.js` gives the page; without it, the Mac's.
 const hero = [
-  { os: "mac", href: DMG, label: "Download for Mac", others: EXE ? "Windows or Linux" : "Linux", needs: `Version ${V}. macOS 14.6 or later, Apple silicon.` },
-  { os: "windows", href: EXE ?? "#install", label: "Download for Windows", others: "Mac or Linux", needs: `Version ${windows?.version}. ${WINDOWS}. It is not signed yet: choose More info, then Run anyway.` },
-  { os: "linux", href: "#install", label: "Install on Linux", others: EXE ? "Mac or Windows" : "Mac", needs: `Version ${linux?.version ?? V}. x86_64 with GTK 4.14 or later.` },
-].filter((d) => d.os !== "windows" || EXE).map((d) => `    <div class="for ${d.os}">
+  { os: "mac", href: DMG, label: "Download for Mac", others: "Windows or Linux", needs: `Version ${V}. macOS 14.6 or later, Apple silicon.` },
+  { os: "windows", href: STORE, label: "Get it from Microsoft Store", others: "Mac or Linux", needs: `${WINDOWS}.` },
+  { os: "linux", href: "#install", label: "Install on Linux", others: "Mac or Windows", needs: `Version ${linux?.version ?? V}. x86_64 with GTK 4.14 or later.` },
+].map((d) => `    <div class="for ${d.os}">
       <p class="get">
         <a class="button" href="${d.href}">${d.label}</a>
         <a class="quiet" href="#install">Install on ${d.others}</a>
@@ -192,7 +187,9 @@ ${hero}
     <h2>Install</h2>
     <h3>Mac</h3>
     <p><a href="${DMG}">Download TinyScribe for Mac</a>, open it and drag TinyScribe to Applications. It needs macOS 14.6 or later and Apple silicon.</p>
-${windowsInstall}    <h3>Linux</h3>
+    <h3>Windows</h3>
+    <p><a href="${STORE}">Get TinyScribe from the Microsoft Store</a>. It needs ${WINDOWS}.</p>
+    <h3>Linux</h3>
     <p>On x86_64 with GTK 4.14 or later, such as Ubuntu 24.04:</p>
     <pre tabindex="0"><code>curl -fsSL https://github.com/dunkbing/tinyscribe/releases/latest/download/install.sh | sh</code></pre>
     <p>There is also a .deb and an AppImage among the <a href="https://github.com/dunkbing/tinyscribe/releases">releases</a>.</p>
@@ -270,7 +267,7 @@ write("llms.txt", `# TinyScribe
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there; Esc cancels, Ctrl+Alt+V pastes the last one again; the user can list words to replace
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
 - Price: free, every feature
-- Needs: macOS 14.6 or later on Apple silicon, ${needsWindows}or Linux x86_64 with GTK 4.14 or later
+- Needs: macOS 14.6 or later on Apple silicon, ${WINDOWS}, or Linux x86_64 with GTK 4.14 or later
 - Version: ${V}
 - Source: open to read and build for yourself under PolyForm Strict 1.0.0 (not an open source license)
 

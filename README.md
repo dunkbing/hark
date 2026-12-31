@@ -16,7 +16,7 @@ Notes that listen. Record a call or a thought, read it as it is said, and hand i
 ## Install
 
 - **Mac** (Apple silicon, macOS 14.6+): [download](https://tinyscribe.dunkbing.dev)
-- **Windows** (10 or later): [download](https://github.com/dunkbing/tinyscribe/releases/latest/download/TinyScribe-setup.exe). It is not signed yet: choose More info, then Run anyway.
+- **Windows** (10 or later): [Microsoft Store](https://apps.microsoft.com/detail/9NV70X8D1P7X)
 - **Linux** (x86_64, GTK 4.14+): `curl -fsSL https://github.com/dunkbing/tinyscribe/releases/latest/download/install.sh | sh`. Pasting on Wayland needs `wtype` or `ydotool`.
 
 ## Build
