@@ -51,7 +51,8 @@ const FORMATS: { icon: IconName; label: string; run: string }[] = [
   { icon: "list", label: "List", run: "toggleBulletList" },
 ];
 
-const EXTENSIONS = [StarterKit, TableKit];
+// Images stay in their line, and keep their links.
+const EXTENSIONS = [StarterKit.configure({ image: { inline: true } }), TableKit];
 
 function Rich(props: { id: string }) {
   const id = props.id;

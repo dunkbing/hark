@@ -343,8 +343,8 @@ test("edits a note as Markdown, with Vim's keys when wanted", async () => {
   expect(app.shows("text:NORMAL")).toBe(true);
 });
 
-test("keeps tables and tasks when a note is edited as formatted text", async () => {
-  const body = "| Who | What |\n| --- | --- |\n| Me | Notes |\n\n- [x] done\n- [ ] not yet\n\nEnd";
+test("keeps tables, tasks and images when a note is edited as formatted text", async () => {
+  const body = "| Who | What |\n| --- | --- |\n| Me | Notes |\n\n- [x] done\n- [ ] not yet\n\nSee ![a chart](a.png) here, or [![a map](b.png)](https://example.com).\n\nEnd";
   const { app, saved } = await start(WIDE, undefined, [{ ...base, id: "t", title: "Table", body, segments: [] }]);
   await app.waitFor("text:Table");
   await app.press("text:Table");

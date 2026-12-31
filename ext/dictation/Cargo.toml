@@ -12,7 +12,7 @@ publish = false
 crate-type = ["rlib"]
 
 [dependencies]
-nsh-core = "0.11.1"
+nsh-core = "0.12.0"
 arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 # PulseAudio's protocol, which PipeWire speaks too: it also offers what the
 # computer plays ("monitors"), which plain ALSA does not.

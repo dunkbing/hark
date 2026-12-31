@@ -25,7 +25,9 @@ import mail from "../../icons/mail.svg";
 import mic from "../../icons/mic.svg";
 import notebook from "../../icons/notebook-pen.svg";
 import panelLeft from "../../icons/panel-left.svg";
+import panelLeftThin from "../../icons/panel-left-thin.svg";
 import panelRight from "../../icons/panel-right.svg";
+import panelRightThin from "../../icons/panel-right-thin.svg";
 import pause from "../../icons/pause.svg";
 import play from "../../icons/play.svg";
 import plus from "../../icons/plus.svg";
@@ -88,8 +90,11 @@ const SYMBOLS: Record<IconName, string> = {
   x: "xmark",
 };
 
+/** Windows' own of these are half as high as its other icons. */
+const THIN = { panelLeft: panelLeftThin, panelRight: panelRightThin };
+
 /** And in Windows' icon font: codes, the first it has is drawn. */
-const GLYPHS: Record<IconName, string> = {
+const GLYPHS: Record<Exclude<IconName, keyof typeof THIN>, string> = {
   alert: "E783",
   arrowLeft: "E72B",
   arrowUp: "E74A",
@@ -114,8 +119,6 @@ const GLYPHS: Record<IconName, string> = {
   mail: "E715",
   mic: "E720",
   notebook: "E70B",
-  panelLeft: "E90C",
-  panelRight: "E90D",
   pause: "E769",
   play: "E768",
   plus: "E710",
@@ -133,9 +136,11 @@ const GLYPHS: Record<IconName, string> = {
 const drawn = new Map<IconName, string | null>();
 
 function symbol(name: IconName) {
-  const names = platform.select({ macos: SYMBOLS, windows: GLYPHS });
-  if (!names) return null;
-  if (!drawn.has(name)) drawn.set(name, Symbols.image(names[name]));
+  if (platform.os === "windows" && name in THIN) return THIN[name as keyof typeof THIN];
+  const names: Partial<typeof SYMBOLS> | undefined = platform.select({ macos: SYMBOLS, windows: GLYPHS });
+  const id = names?.[name];
+  if (!id) return null;
+  if (!drawn.has(name)) drawn.set(name, Symbols.image(id));
   return drawn.get(name) ?? null;
 }
 
