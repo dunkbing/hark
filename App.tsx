@@ -182,7 +182,8 @@ function App() {
   cleanup(() => Tray.set(null));
 
   effect(() => {
-    if (ready().length) welcomed.set(true);
+    // A dropped file or a recording from the shortcut also ends the welcome.
+    if (notes().length) welcomed.set(true);
   });
 
   const page = computed(() => {
@@ -197,7 +198,7 @@ function App() {
         <Sidebar fill={!wide()} />
       </If>
       <If when={page() === "welcome"}>
-        <Welcome />
+        <Welcome onDone={() => welcomed.set(true)} />
       </If>
       <If when={page() === "note" ? selected() : null}>{(note) => <NoteView note={note()} />}</If>
       <If when={page() === "none" && wide()}>

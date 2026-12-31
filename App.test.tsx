@@ -31,7 +31,7 @@ interface Run {
   files: { name: string; text: string }[];
 }
 
-async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; ytdlp?: boolean; settings?: object; clipboard?: string; noCommand?: boolean } = {}) {
+async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; ytdlp?: boolean; settings?: object; clipboard?: string; noCommand?: boolean; installed?: boolean } = {}) {
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
@@ -52,7 +52,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
         "Notes.remove": async (id) => void removed.push(id as string),
         "Insert.allowed": async () => false,
         // English is ready to use, but on a first run.
-        "Models.state": async () => ({ installed: notes.length ? ["en-ru-uk"] : [], downloads: [] }),
+        "Models.state": async () => ({ installed: notes.length || more.installed ? ["en-ru-uk"] : [], downloads: [] }),
         // A real run is resolved by the engine; the names stand for how it ends.
         "Recorder.transcribe": async (options) => {
           const { path } = options as unknown as { path: string };
@@ -95,12 +95,23 @@ test("asks for a language on the first run", async () => {
   expect(app.shows("text:Spanish")).toBe(false);
 });
 
+test("the first run waits for Continue after a language is ready", async () => {
+  const { app } = await start(WIDE, undefined, [], { settings: { languages: [] }, installed: true });
+  await app.waitFor("text:What do you speak?");
+  expect(app.enabled("text:Continue")).toBe(false);
+  await app.press("text:Add");
+  await app.waitFor("text:Ready");
+  expect(app.shows("text:What do you speak?")).toBe(true);
+  await app.press("text:Continue");
+  await app.waitFor("text:Press Record and talk.");
+});
+
 test("the first run fits a small window without scrolling", async () => {
   const { app } = await start({ width: 380, height: 520 }, undefined, []);
   await app.waitFor("text:English");
   expect(app.shows("text:Japanese")).toBe(false);
   await app.type("label:Search 94 languages", "an");
-  await app.waitFor("text:40 more. Keep typing to find yours.");
+  await app.waitFor("text:41 more. Keep typing to find yours.");
   const big = await start({ width: 1180, height: 760 }, undefined, []);
   await big.app.waitFor("text:Japanese");
   expect(big.app.texts().filter((t) => /^(English|Vietnamese|Spanish)$/.test(t))).toEqual(["English", "Vietnamese", "Spanish"]);

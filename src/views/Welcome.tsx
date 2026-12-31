@@ -1,19 +1,21 @@
 import { keymap, Text, View } from "nsh";
 import { TitleBar } from "nsh/base";
+import { ready } from "../store/languages";
 import { settings } from "../store/settings";
 import { shortcutMode } from "../store/shortcut";
+import { Button } from "../ui/button";
 import { Languages } from "./Languages";
 import { RecordBar } from "./RecordBar";
 import { ShowList } from "./Sidebar";
 
-/** The first run: a language is all TinyScribe needs. */
-export function Welcome() {
+/** The first run: a language is all TinyScribe needs. The user goes on when they have all of theirs. */
+export function Welcome(props: { onDone: () => void }) {
   return (
     <View class="flex-1 bg-background">
       <TitleBar class="h-12">
         <View class="flex-1" />
       </TitleBar>
-      <View class="min-h-0 w-full max-w-[560px] flex-1 gap-8 self-center px-6 pb-6 pt-8">
+      <View class="min-h-0 w-full max-w-[560px] flex-1 gap-6 self-center px-6 pb-6 pt-6">
         <View class="gap-3">
           <Text role="header" class="text-3xl font-semibold tracking-tight text-foreground">What do you speak?</Text>
           <Text class="text-[15px] leading-6 text-muted-foreground">
@@ -21,6 +23,7 @@ export function Welcome() {
           </Text>
         </View>
         <Languages fit />
+        <Button label="Continue" variant="primary" disabled={!ready().length} onPress={() => props.onDone()} class="self-end" />
       </View>
     </View>
   );
