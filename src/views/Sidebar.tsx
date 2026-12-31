@@ -1,7 +1,8 @@
-import { computed, effect, keymap, List, platform, signal, Text, View } from "nsh";
+import { computed, effect, keymap, List, locale, platform, signal, Text, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Button as Base, TitleBar } from "nsh/base";
 import type { Note } from "dictation";
-import { clock, notes, select, selected, createNote, titleOf, UNTITLED } from "../store/notes";
+import { clock, notes, select, selected, createNote, titleOf, untitled } from "../store/notes";
 import { change, settings } from "../store/settings";
 import { chooseFiles, fileName, recordingNote, videos } from "../store/recorder";
 import { Button, IconButton } from "../ui/button";
@@ -20,10 +21,11 @@ const DAY = 86_400_000;
 
 function dayLabel(time: number) {
   const start = new Date().setHours(0, 0, 0, 0);
-  if (time >= start) return "Today";
-  if (time >= start - DAY) return "Yesterday";
-  if (time >= start - 6 * DAY) return new Date(time).toLocaleDateString(undefined, { weekday: "long" });
-  return new Date(time).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  if (time >= start) return t("list.today");
+  if (time >= start - DAY) return t("list.yesterday");
+  if (time >= start - 6 * DAY) return new Date(time).toLocaleDateString(locale(), { weekday: "long" });
+  const month = new Date(time).toLocaleDateString(locale(), { month: "long", year: "numeric" });
+  return month.charAt(0).toUpperCase() + month.slice(1);
 }
 
 const query = signal("");
@@ -77,38 +79,38 @@ export function Sidebar(props: { fill?: boolean }) {
             <Text role="header" class="text-sm font-semibold text-sidebar-foreground">TinyScribe</Text>
           </If>
           <View class="ml-auto flex-row">
-            <IconButton icon="settings" label="Settings" keys="settings" onPress={() => openSettings()} />
-            <If when={videos()} else={<IconButton icon="fileUp" label="Transcribe a file" keys="files" onPress={() => void chooseFiles().catch(notify)} />}>
+            <IconButton icon="settings" label={t("settings")} keys="settings" onPress={() => openSettings()} />
+            <If when={videos()} else={<IconButton icon="fileUp" label={t("list.transcribe_file")} keys="files" onPress={() => void chooseFiles().catch(notify)} />}>
               <Menu
                 trigger={
-                  <View accessibilityLabel="Transcribe" class="size-8 items-center justify-center rounded-(--radius) hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring">
+                  <View accessibilityLabel={t("list.transcribe")} class="size-8 items-center justify-center rounded-(--radius) hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring">
                     <Icon name="fileUp" class="tint-muted-foreground" />
                   </View>
                 }
               >
-                <MenuItem icon="fileUp" label="Audio or video file…" onSelect={() => void chooseFiles().catch(notify)} />
-                <MenuItem icon="play" label="YouTube link…" onSelect={() => askingLink.set(true)} />
+                <MenuItem icon="fileUp" label={t("list.file")} onSelect={() => void chooseFiles().catch(notify)} />
+                <MenuItem icon="play" label={t("list.link")} onSelect={() => askingLink.set(true)} />
               </Menu>
             </If>
-            <IconButton icon="plus" label="New note" keys="newNote" onPress={() => open(createNote(UNTITLED).id)} />
+            <IconButton icon="plus" label={t("keys.newNote")} keys="newNote" onPress={() => open(createNote(untitled()).id)} />
             <If when={!props.fill}>
-              <IconButton icon="panelLeft" label="Hide sidebar" keys="list" onPress={() => change({ showList: false })} />
+              <IconButton icon="panelLeft" label={t("list.hide")} keys="list" onPress={() => change({ showList: false })} />
             </If>
           </View>
         </View>
       </TitleBar>
       <View class="px-3 pb-2">
-        <SearchField value={query()} onChange={query.set} label="Search notes" onFocus={searching.set} onRef={(input) => focusable("search", () => input.focus())} />
+        <SearchField value={query()} onChange={query.set} label={t("keys.search")} onFocus={searching.set} onRef={(input) => focusable("search", () => input.focus())} />
       </View>
       <If
         when={rows().length}
         else={
           <View class="flex-1 gap-3 px-4 pt-6">
             <Text class="text-[13px] leading-5 text-muted-foreground">
-              {query() ? "No note has these words." : "Your notes will be listed here."}
+              {query() ? t("list.no_match") : t("list.empty")}
             </Text>
             <If when={query()}>
-              <Button label="Clear search" onPress={() => query.set("")} class="self-start" />
+              <Button label={t("list.clear")} onPress={() => query.set("")} class="self-start" />
             </If>
           </View>
         }
@@ -142,7 +144,7 @@ export function Sidebar(props: { fill?: boolean }) {
 export function ShowList() {
   return (
     <If when={wide() && !settings().showList}>
-      <IconButton icon="panelLeft" label="Show sidebar" keys="list" onPress={() => change({ showList: true })} />
+      <IconButton icon="panelLeft" label={t("list.show")} keys="list" onPress={() => change({ showList: true })} />
     </If>
   );
 }
@@ -152,7 +154,7 @@ function NoteRow(props: { note: () => Note }) {
   const recording = () => recordingNote() === props.note().id;
   const meta = () => {
     const n = props.note();
-    const time = new Date(n.created).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    const time = new Date(n.created).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
     return n.seconds ? `${time} · ${clock(n.seconds)}` : time;
   };
   return (
@@ -168,7 +170,7 @@ function NoteRow(props: { note: () => Note }) {
           <View class={`size-2 rounded-full ${fileName() ? "bg-primary" : "bg-record"}`} />
         </If>
         <Text class={`text-xs tabular-nums ${recording() && !fileName() ? "text-record" : "text-muted-foreground"}`}>
-          {recording() ? (fileName() ? "Transcribing" : "Recording") : meta()}
+          {recording() ? (fileName() ? t("list.transcribing") : t("list.recording")) : meta()}
         </Text>
       </View>
     </Base>

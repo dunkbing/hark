@@ -2,6 +2,8 @@
 import { signal, Storage } from "nsh";
 
 export interface Settings {
+  /** The language the app is shown in; `""` for the system's. */
+  appLanguage: "" | "en" | "vi" | "ja";
   /** The languages the user speaks, by code; the first wins when unclear. */
   languages: string[];
   /** The one to recognize, or `"auto"` to detect among `languages`. */
@@ -39,6 +41,7 @@ export interface Settings {
 }
 
 const DEFAULTS: Settings = {
+  appLanguage: "",
   languages: [],
   language: "auto",
   microphone: "",

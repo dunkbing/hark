@@ -1,6 +1,8 @@
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Dialog, Menu as BaseMenu, MenuItem as BaseItem } from "nsh/base";
+import { said } from "../store/said";
 import { Button } from "./button";
 import { Icon, type IconName } from "./icon";
 
@@ -59,7 +61,7 @@ export function Confirm() {
         <Text class="text-[13px] leading-5 text-muted-foreground">{question()?.message ?? ""}</Text>
       </View>
       <View class="flex-row justify-end gap-2">
-        <Button label="Cancel" onPress={close} />
+        <Button label={t("cancel")} onPress={close} />
         <Button
           label={question()?.action ?? ""}
           variant="danger"
@@ -79,7 +81,7 @@ let hide: ReturnType<typeof setTimeout> | undefined;
 /** Says that something failed, or did nothing, until dismissed or a while passed. */
 export function notify(message: unknown) {
   clearTimeout(hide);
-  problem.set(message instanceof Error ? message.message : String(message));
+  problem.set(said(message));
   hide = setTimeout(() => problem.set(null), 9000);
 }
 
@@ -95,7 +97,7 @@ export function Notice() {
         >
             <View class="mt-2"><Icon name="alert" class="tint-destructive" /></View>
             <Text class="min-w-0 shrink select-text py-1.5 text-[13px] leading-5 text-popover-foreground">{message()}</Text>
-            <Button label="Dismiss" variant="ghost" onPress={() => problem.set(null)} />
+            <Button label={t("dismiss")} variant="ghost" onPress={() => problem.set(null)} />
           </View>
         </View>
       )}

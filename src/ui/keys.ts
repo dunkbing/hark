@@ -1,29 +1,33 @@
 // The app's shortcuts, in one place: they are bound in `App.tsx` and shown in
 // the menus, the tooltips and Settings.
 import { platform } from "nsh";
+import { t } from "nsh/i18n";
 
 const mac = platform.os === "macos";
 
 export const KEYS = {
-  palette: { keys: "mod+k", title: "Go to a note or a command" },
-  newNote: { keys: "mod+n", title: "New note" },
-  record: { keys: "mod+r", title: "Record or stop" },
-  play: { keys: "mod+p", title: "Play from the cursor, or pause" },
-  files: { keys: "mod+o", title: "Transcribe files" },
-  link: { keys: "mod+shift+o", title: "Transcribe a YouTube link" },
-  search: { keys: "mod+f", title: "Search notes" },
-  next: { keys: "ctrl+tab", title: "Next note" },
-  previous: { keys: "ctrl+shift+tab", title: "Previous note" },
-  ask: { keys: "mod+shift+a", title: "Ask your agent" },
-  source: { keys: "mod+shift+m", title: "Switch between formatted text and Markdown" },
-  copy: { keys: "mod+shift+c", title: "Copy the note" },
-  remove: { keys: "mod+backspace", title: "Delete the note, while not typing" },
-  list: { keys: mac ? "ctrl+cmd+s" : "ctrl+alt+s", title: "Show or hide the sidebar" },
-  agent: { keys: mac ? "alt+cmd+i" : "ctrl+alt+i", title: "Show or hide the agent" },
-  settings: { keys: "mod+,", title: "Settings" },
+  palette: { keys: "mod+k" },
+  newNote: { keys: "mod+n" },
+  record: { keys: "mod+r" },
+  play: { keys: "mod+p" },
+  files: { keys: "mod+o" },
+  link: { keys: "mod+shift+o" },
+  search: { keys: "mod+f" },
+  next: { keys: "ctrl+tab" },
+  previous: { keys: "ctrl+shift+tab" },
+  ask: { keys: "mod+shift+a" },
+  source: { keys: "mod+shift+m" },
+  copy: { keys: "mod+shift+c" },
+  remove: { keys: "mod+backspace" },
+  list: { keys: mac ? "ctrl+cmd+s" : "ctrl+alt+s" },
+  agent: { keys: mac ? "alt+cmd+i" : "ctrl+alt+i" },
+  settings: { keys: "mod+," },
 } as const;
 
 export type KeyName = keyof typeof KEYS;
+
+/** What the shortcut does. */
+export const keyTitle = (name: KeyName) => t(`keys.${name}`);
 
 type Place = "search" | "note" | "ask";
 const places: Partial<Record<Place, () => void>> = {};

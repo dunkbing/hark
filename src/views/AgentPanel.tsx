@@ -1,4 +1,5 @@
 import { computed, effect, Scroll, type ScrollRef, signal, Text, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Button as Base, TextView } from "nsh/base";
 import { Insert, type Note, type Reply } from "dictation";
 import { agent, agents, ask, cancelRun, runOf, TASKS, type Run } from "../store/agents";
@@ -54,10 +55,10 @@ export function AgentPanel(props: { note: Note }) {
             else={
               <Text class="text-[13px] leading-5 text-muted-foreground">
                 {!agent()
-                  ? "Bring your own agent. TinyScribe works with Claude Code, Codex and Gemini CLI, or any command that reads text and prints an answer."
+                  ? t("agent_view.none")
                   : material()
-                    ? "Pick a task below or ask for anything. The answer is kept with this note."
-                    : "Record or write something for your agent to work on, or ask about all your notes."}
+                    ? t("agent_view.pick")
+                    : t("agent_view.empty")}
               </Text>
             }
           >
@@ -77,9 +78,9 @@ function Connect() {
   return (
     <View class="gap-3 border-t border-border p-4">
       <Text class="text-[13px] leading-5 text-muted-foreground">
-        None was found on this computer. Install one and sign in, or enter your own command.
+        {t("agent_view.not_found")}
       </Text>
-      <Button icon="terminal" label="Set up an agent" onPress={() => openSettings()} class="self-start" />
+      <Button icon="terminal" label={t("agent_view.set_up")} onPress={() => openSettings()} class="self-start" />
     </View>
   );
 }
@@ -100,16 +101,16 @@ function Composer(props: { note: Note; material: boolean; running: boolean }) {
       <View class="flex-row flex-wrap gap-1.5">
         <Each of={TASKS}>
           {(task) => (
-            <Button icon={task().icon} tint={task().tint} label={task().title} disabled={props.running || !props.material} onPress={() => void ask(props.note.id, task().title, task().prompt)} />
+            <Button icon={task().icon} tint={task().tint} label={t(`tasks.${task().name}`)} disabled={props.running || !props.material} onPress={() => void ask(props.note.id, t(`tasks.${task().name}`), task().prompt)} />
           )}
         </Each>
       </View>
       <View class="flex-row items-end gap-2">
-        <TextArea value={text()} onChange={text.set} onSubmit={send} onRef={(input) => focusable("ask", () => input.focus())} label="Ask your agent" placeholder="Ask for anything" class="max-h-32 min-h-9 flex-1" />
+        <TextArea value={text()} onChange={text.set} onSubmit={send} onRef={(input) => focusable("ask", () => input.focus())} label={t("keys.ask")} placeholder={t("agent_view.placeholder")} class="max-h-32 min-h-9 flex-1" />
         <Base
           onPress={send}
           disabled={!ready() || !text().trim()}
-          accessibilityLabel="Send"
+          accessibilityLabel={t("agent_view.send")}
           class="size-9 items-center justify-center rounded-(--radius) bg-primary hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
         >
           <Icon name="arrowUp" class="tint-primary-foreground" />
@@ -118,16 +119,16 @@ function Composer(props: { note: Note; material: boolean; running: boolean }) {
       <View class="-mx-2 -mb-2 flex-row items-center justify-between">
         <Select
           plain
-          label="What your agent reads"
+          label={t("agent_view.reads")}
           icon="notebook"
           value={from()}
           items={[
-            { value: "note", title: "This note" },
-            { value: "all", title: "All notes" },
+            { value: "note", title: t("agent_view.this_note") },
+            { value: "all", title: t("note_view.all") },
           ]}
           onChange={(value) => from.set(value as "note" | "all")}
         />
-        <Select plain label="Agent" icon="sparkles" value={agent()?.id ?? ""} items={agents().map((a) => ({ value: a.id, title: a.name }))} onChange={(id) => change({ agent: id })} />
+        <Select plain label={t("agent")} icon="sparkles" value={agent()?.id ?? ""} items={agents().map((a) => ({ value: a.id, title: a.name }))} onChange={(id) => change({ agent: id })} />
       </View>
     </View>
   );
@@ -144,8 +145,8 @@ function Answer(props: { noteId: string; reply: Reply }) {
           <Text role="header" class="text-sm font-semibold text-foreground" style={{ numberOfLines: 2 }}>{props.reply.title}</Text>
           <Text class="text-xs text-muted-foreground">{props.reply.agent}</Text>
         </View>
-        <IconButton icon={copied.on() ? "check" : "copy"} label={copied.on() ? "Copied" : "Copy answer"} onPress={copy} />
-        <IconButton icon="trash" label="Delete answer" onPress={remove} />
+        <IconButton icon={copied.on() ? "check" : "copy"} label={copied.on() ? t("copied") : t("agent_view.copy")} onPress={copy} />
+        <IconButton icon="trash" label={t("agent_view.delete")} onPress={remove} />
       </View>
       <Markdown text={props.reply.text} />
     </View>
@@ -158,9 +159,9 @@ function Working(props: { run: Run }) {
       <View class="flex-row items-center gap-2">
         <View class="min-w-0 flex-1">
           <Text class="text-sm font-semibold text-foreground" style={{ numberOfLines: 2 }}>{props.run.title}</Text>
-          <Text class="text-xs text-muted-foreground">{props.run.text ? `${props.run.agent} is writing…` : `${props.run.agent} is reading…`}</Text>
+          <Text class="text-xs text-muted-foreground">{t(props.run.text ? "agent_view.writing" : "agent_view.is_reading", { agent: props.run.agent })}</Text>
         </View>
-        <Button label="Cancel" onPress={() => cancelRun(props.run.id)} />
+        <Button label={t("cancel")} onPress={() => cancelRun(props.run.id)} />
       </View>
       <If when={props.run.text}>
         <Markdown text={props.run.text} />

@@ -1,10 +1,11 @@
-import { computed, List, Text, View } from "nsh";
+import { computed, List, locale, Text, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Input, TitleBar } from "nsh/base";
 import { FileDialog } from "nsh/desktop";
 import { writeFile } from "fs/promises";
 import { Insert, Notes, type Note } from "dictation";
 import { languageName } from "../store/languages";
-import { clock, markdown, removeNote, select, titleOf, UNTITLED, updateNote } from "../store/notes";
+import { clock, isUntitled, markdown, removeNote, select, titleOf, updateNote } from "../store/notes";
 import { fileName, openSegments, phase, recordingNote, settledSegments } from "../store/recorder";
 import { change, settings } from "../store/settings";
 import { IconButton } from "../ui/button";
@@ -22,9 +23,9 @@ import { ShowList } from "./Sidebar";
 export function NoteView(props: { note: Note }) {
   const live = () => recordingNote() === props.note.id;
   const tab = () => (roomy() ? "note" : part());
-  const TABS = [
-    { value: "note" as const, label: "Note" },
-    { value: "agent" as const, label: "Agent" },
+  const tabs = () => [
+    { value: "note" as const, label: t("note") },
+    { value: "agent" as const, label: t("agent") },
   ];
   return (
     <View class="min-w-0 flex-1 flex-row bg-background">
@@ -35,16 +36,16 @@ export function NoteView(props: { note: Note }) {
             <View class="flex-row items-center gap-1">
               <ShowList />
               <If when={!wide()}>
-                <IconButton icon="arrowLeft" label="All notes" onPress={() => select(null)} />
+                <IconButton icon="arrowLeft" label={t("note_view.all")} onPress={() => select(null)} />
               </If>
               <If when={wide() && !roomy()}>
-                <Segmented options={TABS} value={tab()} onChange={part.set} />
+                <Segmented options={tabs()} value={tab()} onChange={part.set} />
               </If>
             </View>
             <View class="flex-row items-center">
               <NoteMenu note={props.note} />
               <If when={roomy() && !settings().agentPanel}>
-                <IconButton icon="panelRight" label="Show agent" keys="agent" onPress={() => change({ agentPanel: true })} />
+                <IconButton icon="panelRight" label={t("note_view.show_agent")} keys="agent" onPress={() => change({ agentPanel: true })} />
               </If>
             </View>
           </View>
@@ -52,7 +53,7 @@ export function NoteView(props: { note: Note }) {
         <Heading note={props.note} live={live()} />
         <If when={!wide()}>
           <View class="flex-row px-5 pb-3">
-            <Segmented options={TABS} value={tab()} onChange={part.set} />
+            <Segmented options={tabs()} value={tab()} onChange={part.set} />
           </View>
         </If>
         <If when={tab() === "note"} else={<AgentPanel note={props.note} />}>
@@ -69,8 +70,8 @@ export function NoteView(props: { note: Note }) {
         <View class="w-[360px] border-l border-border bg-sidebar">
           <TitleBar class="h-12">
             <View class="flex-1 flex-row items-center justify-between pl-5 pr-3">
-              <Text role="header" class="text-sm font-semibold text-foreground">Agent</Text>
-              <IconButton icon="panelRight" label="Hide agent" keys="agent" onPress={() => change({ agentPanel: false })} />
+              <Text role="header" class="text-sm font-semibold text-foreground">{t("agent")}</Text>
+              <IconButton icon="panelRight" label={t("note_view.hide_agent")} keys="agent" onPress={() => change({ agentPanel: false })} />
             </View>
           </TitleBar>
           <AgentPanel note={props.note} />
@@ -86,7 +87,7 @@ const COLUMN = "w-full max-w-[720px] self-center px-6";
 function Heading(props: { note: Note; live: boolean }) {
   const meta = () => {
     const n = props.note;
-    const date = new Date(n.created).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    const date = new Date(n.created).toLocaleString(locale(), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
     return [date, n.seconds ? clock(n.seconds) : "", n.language ? languageName(n.language) : ""].filter(Boolean).join("  ·  ");
   };
   return (
@@ -95,9 +96,9 @@ function Heading(props: { note: Note; live: boolean }) {
         value={props.note.title}
         onChange={({ value }) => updateNote(props.note.id, { title: value })}
         placeholder={titleOf({ ...props.note, title: "" })}
-        selectTextOnFocus={props.note.title === UNTITLED}
+        selectTextOnFocus={isUntitled(props.note)}
         onSubmit={() => focus("note")}
-        accessibilityLabel="Title"
+        accessibilityLabel={t("note_view.title")}
         class="text-2xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground"
       />
       <Text class="text-[13px] tabular-nums text-muted-foreground">{meta()}</Text>
@@ -115,7 +116,7 @@ function Live() {
       id: `${i < settled.length ? "s" : "o"}${i}`,
       segment,
       open: i >= settled.length,
-      speaker: named && all[i - 1]?.mine !== segment.mine ? (segment.mine ? "Me" : "Others") : null,
+      speaker: named && all[i - 1]?.mine !== segment.mine ? t(segment.mine ? "note_view.me" : "note_view.others") : null,
     }));
   });
   return (
@@ -151,10 +152,10 @@ function Silent() {
     <View class={`${COLUMN} flex-1`}>
       <Text class="max-w-md text-[15px] leading-6 text-muted-foreground">
         {phase() === "finishing"
-          ? "Finishing the text…"
+          ? t("note_view.finishing")
           : fileName()
-            ? "Reading the file. The text appears here as it is recognized."
-            : "Listening. What is said appears here as you go."}
+            ? t("note_view.reading")
+            : t("note_view.listening")}
       </Text>
     </View>
   );
@@ -164,7 +165,7 @@ const FORMATS = { md: "Markdown", pdf: "PDF" };
 
 async function exportNote(note: Note, format: keyof typeof FORMATS) {
   const chosen = await FileDialog.saveFile({
-    title: `Export as ${FORMATS[format]}`,
+    title: t("note_view.export_title", { format: FORMATS[format] }),
     fileName: `${titleOf(note).replace(/[/\\:*?"<>|…]+/g, " ").trim()}.${format}`,
     filters: [{ name: FORMATS[format], extensions: [format] }],
   });
@@ -177,12 +178,12 @@ export const copyNote = (note: Note) => Insert.copy(markdown(note));
 
 export function askToRemove(note: Note) {
   if (recordingNote() === note.id) {
-    return notify(fileName() ? "Cancel the transcription before deleting its note." : "Stop the recording before deleting its note.");
+    return notify(fileName() ? t("note_view.delete_transcribing") : t("note_view.delete_recording"));
   }
   confirm({
-    title: "Delete this note?",
-    message: `“${titleOf(note)}” with its sound and answers will be gone for good.`,
-    action: "Delete note",
+    title: t("note_view.delete_title"),
+    message: t("note_view.delete_text", { title: titleOf(note) }),
+    action: t("note_view.delete"),
     onConfirm: () => removeNote(note.id),
   });
 }
@@ -194,30 +195,30 @@ function NoteMenu(props: { note: Note }) {
     <View class="flex-row items-center">
       <IconButton
         icon={settings().source ? "text" : "hash"}
-        label={settings().source ? "Edit as formatted text" : "Edit as Markdown"}
+        label={settings().source ? t("note_view.formatted") : t("note_view.markdown")}
         keys="source"
         onPress={switchSource}
       />
       <IconButton
         icon={copied.on() ? "check" : "copy"}
-        label={copied.on() ? "Copied" : "Copy"}
+        label={copied.on() ? t("copied") : t("copy")}
         keys="copy"
         disabled={!props.note.body.trim()}
         onPress={copy}
       />
       <Menu
         trigger={
-          <View accessibilityLabel="More" class="size-8 items-center justify-center rounded-(--radius) hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring">
+          <View accessibilityLabel={t("note_view.more")} class="size-8 items-center justify-center rounded-(--radius) hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring">
             <Icon name="ellipsis" class="tint-muted-foreground" />
           </View>
         }
       >
-        <MenuItem icon="fileDown" label="Export as Markdown…" onSelect={() => void exportNote(props.note, "md").catch(notify)} />
-        <MenuItem icon="fileText" label="Export as PDF…" onSelect={() => void exportNote(props.note, "pdf").catch(notify)} />
+        <MenuItem icon="fileDown" label={t("note_view.export", { format: FORMATS.md })} onSelect={() => void exportNote(props.note, "md").catch(notify)} />
+        <MenuItem icon="fileText" label={t("note_view.export", { format: FORMATS.pdf })} onSelect={() => void exportNote(props.note, "pdf").catch(notify)} />
         <MenuItem
           icon="trash"
           danger
-          label="Delete note"
+          label={t("note_view.delete")}
           onSelect={() => askToRemove(props.note)}
         />
       </Menu>

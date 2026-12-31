@@ -1,7 +1,9 @@
+import { setLocale } from "nsh/i18n";
 import { expect, open, test } from "nsh/test";
 import { resolve } from "path";
 import { pathToFileURL } from "url";
 import { markdown, timeBefore, titleOf, withSpeech } from "./src/store/notes";
+import { said } from "./src/store/said";
 import { replacer, terms } from "./src/store/words";
 import { readableOn } from "./src/ui/accent";
 import type { RichNodeJSON } from "nsh/base";
@@ -31,7 +33,7 @@ interface Run {
   files: { name: string; text: string }[];
 }
 
-async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; ytdlp?: boolean; settings?: object; clipboard?: string; noCommand?: boolean; installed?: boolean } = {}) {
+async function start(size: { width: number; height: number }, answer: (run: Run) => string | null = () => "Done.", notes = NOTES, more: { platform?: "linux" | "macos"; ytdlp?: boolean; settings?: object; clipboard?: string; noCommand?: boolean; installed?: boolean; locale?: string } = {}) {
   const saved: { id: string; title: string; body: string; replies: unknown[] }[] = [];
   const removed: string[] = [];
   const runs: Run[] = [];
@@ -39,6 +41,7 @@ async function start(size: { width: number; height: number }, answer: (run: Run)
   const cancelKeys: string[][] = [];
   const app = await open("./App.tsx", {
     platform: more.platform ?? "linux",
+    locale: more.locale ?? "en-US",
     ...size,
     clipboard: more.clipboard ?? null,
     storage: {
@@ -115,6 +118,43 @@ test("the first run fits a small window without scrolling", async () => {
   const big = await start({ width: 1180, height: 760 }, undefined, []);
   await big.app.waitFor("text:Japanese");
   expect(big.app.texts().filter((t) => /^(English|Vietnamese|Spanish)$/.test(t))).toEqual(["English", "Vietnamese", "Spanish"]);
+});
+
+test("speaks the system's language, or the one chosen in Settings", async () => {
+  const { app } = await start(WIDE, undefined, NOTES, { locale: "vi-VN" });
+  await app.waitFor("label:Tìm ghi chú");
+  expect(app.shows("text:Launch plan")).toBe(true);
+  await app.keyboard.press("ctrl+,");
+  await app.waitFor("text:Ngôn ngữ ứng dụng");
+  await app.press("label:Ngôn ngữ ứng dụng");
+  await app.press("text:日本語");
+  await app.waitFor("text:アプリの表示言語");
+  await app.press("text:話す言語");
+  await app.waitFor("text:英語");
+  await app.keyboard.press("escape");
+  expect(app.shows("label:ノートを検索")).toBe(true);
+
+  const chosen = await start(WIDE, undefined, NOTES, { locale: "vi-VN", settings: { appLanguage: "en" } });
+  await chosen.app.waitFor("label:Search notes");
+});
+
+test("finds a language by its name without accents, or in English", async () => {
+  const { app } = await start(WIDE, undefined, [], { locale: "vi-VN" });
+  await app.waitFor("text:Bạn nói tiếng gì?");
+  await app.type("label:Tìm trong 94 ngôn ngữ", "tieng duc");
+  expect(app.shows("text:Tiếng Đức")).toBe(true);
+  await app.clear("label:Tìm trong 94 ngôn ngữ");
+  await app.type("label:Tìm trong 94 ngôn ngữ", "ukr");
+  expect(app.shows("text:Tiếng Ukraina")).toBe(true);
+});
+
+test("says what the Rust side says in the language of the app", () => {
+  setLocale("vi");
+  expect(said(new Error("The file is damaged: end of stream"))).toBe("Tệp bị hỏng: end of stream");
+  expect(said("Codex failed (exit status: 1). Not logged in")).toBe("Codex gặp lỗi (exit status: 1). Not logged in");
+  expect(said("yt-dlp could not be started: missing")).toBe("Không khởi động được yt-dlp: missing");
+  expect(said("Something else")).toBe("Something else");
+  setLocale(null);
 });
 
 test("lists the notes and finds one by its text", async () => {

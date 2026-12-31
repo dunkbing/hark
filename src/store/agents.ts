@@ -1,5 +1,6 @@
 // Handing notes to the user's own agent.
 import { signal } from "nsh";
+import { t } from "nsh/i18n";
 import { Agents, Install, type Agent, type Note } from "dictation";
 import type { Tint } from "../ui/button";
 import type { IconName } from "../ui/icon";
@@ -8,7 +9,7 @@ import { isEmpty, markdown, noteById, notes, titleOf, updateNote } from "./notes
 import { change, settings } from "./settings";
 
 export interface Task {
-  title: string;
+  name: "summarize" | "actions" | "clean" | "email";
   icon: IconName;
   tint: Tint;
   prompt: string;
@@ -16,28 +17,28 @@ export interface Task {
 
 export const TASKS: readonly Task[] = [
   {
-    title: "Summarize",
+    name: "summarize",
     icon: "text",
     tint: "blue",
     prompt:
       "Summarize this. Start with one or two sentences on what it was about, then the main points as a short bulleted list, then any decisions. Leave out a part that has nothing in it.",
   },
   {
-    title: "Action items",
+    name: "actions",
     icon: "listChecks",
     tint: "green",
     prompt:
       "List the action items as Markdown tasks (`- [ ]`), each with who does it and by when if that was said. If there are none, say so in one sentence.",
   },
   {
-    title: "Clean up",
+    name: "clean",
     icon: "wand",
     tint: "purple",
     prompt:
       "Rewrite the transcript as clean text: fix recognition mistakes that are clear from context, and remove filler words and repetitions. Keep the meaning, the wording, the language, and each line's form, `- **[00:18] Speaker:** text`. Put a heading such as `## 01:12 — Action items` before the first line of each topic.",
   },
   {
-    title: "Follow-up email",
+    name: "email",
     icon: "mail",
     tint: "orange",
     prompt:
@@ -71,7 +72,7 @@ export async function findAgents() {
 /** The agents to choose from: those installed, and the user's command once there is one. */
 export const agents = () => [
   ...found(),
-  ...(settings().agentCommand.trim() ? [{ id: "custom", name: "My command" }] : []),
+  ...(settings().agentCommand.trim() ? [{ id: "custom", name: t("set.my_command") }] : []),
 ];
 /** The chosen agent, or the first there is when the choice is gone. */
 export const agent = () => agents().find((a) => a.id === settings().agent) ?? agents()[0] ?? null;

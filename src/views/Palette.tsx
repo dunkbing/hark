@@ -1,9 +1,10 @@
 import { keymap, signal, Text, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Command, type CommandItem, Dialog } from "nsh/base";
 import { isEmpty, notes, selected, titleOf } from "../store/notes";
 import { videos } from "../store/recorder";
 import { Icon } from "../ui/icon";
-import { focus, KEYS, type KeyName } from "../ui/keys";
+import { focus, KEYS, type KeyName, keyTitle } from "../ui/keys";
 import { open } from "./Sidebar";
 
 /** The palette is open. */
@@ -17,10 +18,10 @@ export function Palette(props: { run: (name: KeyName) => void }) {
   const items = (): CommandItem[] => [
     ...notes()
       .filter((n) => n.id !== selected()?.id && !isEmpty(n))
-      .map((n) => ({ id: NOTE + n.id, label: titleOf(n), group: "Notes" })),
+      .map((n) => ({ id: NOTE + n.id, label: titleOf(n), group: t("palette.notes") })),
     ...(Object.keys(KEYS) as KeyName[])
       .filter((name) => name !== "palette" && (name !== "link" || videos()) && (selected() || !NEEDS_NOTE.includes(name)))
-      .map((name) => ({ id: name, label: KEYS[name].title, group: "Commands", shortcut: KEYS[name].keys })),
+      .map((name) => ({ id: name, label: keyTitle(name), group: t("palette.commands"), shortcut: KEYS[name].keys })),
   ];
   const choose = (id: string) => {
     inPalette.set(false);
@@ -33,15 +34,15 @@ export function Palette(props: { run: (name: KeyName) => void }) {
       open={inPalette()}
       onOpenChange={({ open }) => inPalette.set(open)}
       animation="fade"
-      accessibilityLabel="Go to a note or a command"
+      accessibilityLabel={t("keys.palette")}
       backdropClass="bg-scrim"
       class="mx-auto mt-24 w-[520px] max-w-[90%] overflow-hidden rounded-(--radius-panel) border border-border bg-popover shadow-lg"
     >
       <Command
         autoFocus
         items={items()}
-        placeholder="Go to a note or a command"
-        accessibilityLabel="Notes and commands"
+        placeholder={t("keys.palette")}
+        accessibilityLabel={t("palette.label")}
         separator={false}
         searchPrefix={<Icon name="search" class="tint-muted-foreground" />}
         searchBarClass="h-12 flex-row items-center gap-2.5 border-b border-border px-4"
@@ -55,7 +56,7 @@ export function Palette(props: { run: (name: KeyName) => void }) {
             <If when={item.shortcut}>{(keys) => <Text class="text-xs text-muted-foreground">{keymap.label(keys())}</Text>}</If>
           </View>
         )}
-        empty={<Text class="px-4 py-5 text-[13px] text-muted-foreground">Nothing has this name.</Text>}
+        empty={<Text class="px-4 py-5 text-[13px] text-muted-foreground">{t("palette.empty")}</Text>}
         onSelect={({ id }) => choose(id)}
         onCancel={() => inPalette.set(false)}
       />

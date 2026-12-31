@@ -41,6 +41,7 @@ const FAQ = [
   ["Can it transcribe a file I already have?", "Yes. Drop in audio or video: MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV or WebM. Each file becomes a note."],
   ["Can it transcribe a YouTube video?", "Yes, if you have yt-dlp, a free tool, on your computer. Choose YouTube link under the transcribe button and paste the address. The sound is fetched, turned into a note on your computer, and the fetched file is deleted. Use it for videos you may download."],
   ["Can I correct the transcript?", "Yes. It is part of the note, so click and type. You can also list names and terms in Settings, and TinyScribe listens for them so that it spells them right, or have it write something else for what it hears: my email = me@example.com."],
+  ["Which languages is the app itself in?", "English, Vietnamese and Japanese. It follows your system, or choose one in the settings. That is only the buttons and menus: it can transcribe " + N + " languages."],
   ["What does it cost?", "Nothing. Every feature is free, with no trial, account or limit."],
   ["What do I need to run it?", "A Mac with Apple silicon and macOS 14.6 or later, " + WINDOWS + ", or Linux on x86_64 with GTK 4.14 or later, such as Ubuntu 24.04."],
 ];
@@ -273,6 +274,7 @@ write("llms.txt", `# TinyScribe
 - Notes: one Markdown document each, with the transcript in it as lines such as \`- **[00:18] Others:** Agreed.\`; formatted or Markdown editing, an optional Vim mode in both, a command palette, shortcuts for everything
 - Dictation: Ctrl+Shift+Space in any app, and the text is pasted there; Esc cancels, Ctrl+Alt+V pastes the last one again; the user can list words to replace
 - Files: transcribes MP3, M4A, WAV, FLAC, OGG, Opus, MP4, MOV, MKV and WebM, and YouTube links when yt-dlp is installed; exports Markdown and PDF
+- App language: English, Vietnamese or Japanese, as the system or as chosen in the settings
 - For agents: a setting adds the \`tinyscribe\` command and a skill that explains it to Claude Code, Codex and Gemini CLI. \`tinyscribe video.mp4\` prints what is said with a time for each sentence, detecting the language; \`tinyscribe notes WORDS\` and \`tinyscribe note ID\` find and read the user's notes
 - Price: free, every feature
 - Needs: macOS 14.6 or later on Apple silicon, ${WINDOWS}, or Linux x86_64 with GTK 4.14 or later

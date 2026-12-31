@@ -1,4 +1,5 @@
 import { effect, signal, Text, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Button as Base, Slider } from "nsh/base";
 import { languageName, ready } from "../store/languages";
 import { busy, discard, elapsed, fileName, isFetching, loudness, phase, progress, record, stop } from "../store/recorder";
@@ -28,7 +29,7 @@ const PILL =
 
 function Start(props: { noteId?: string; resumes?: boolean }) {
   const languages = () => [
-    ...(ready().length > 1 ? [{ value: "auto", title: "Detect language" }] : []),
+    ...(ready().length > 1 ? [{ value: "auto", title: t("bar.detect") }] : []),
     ...ready().map((code) => ({ value: code, title: languageName(code) })),
   ];
   const language = () => (ready().includes(settings().language) ? settings().language : ready().length > 1 ? "auto" : (ready()[0] ?? ""));
@@ -39,25 +40,25 @@ function Start(props: { noteId?: string; resumes?: boolean }) {
         class={`${PILL} bg-secondary hover:bg-accent active:bg-border`}
       >
         <Icon name="mic" class="tint-record" />
-        <Text class="text-sm font-medium text-secondary-foreground">{props.resumes ? "Record more" : "Record"}</Text>
+        <Text class="text-sm font-medium text-secondary-foreground">{props.resumes ? t("bar.more") : t("record")}</Text>
       </Base>
       <View class="min-w-0 flex-row items-center gap-1">
         <If when={props.resumes ? props.noteId : undefined}>
-          {(id) => <IconButton icon="play" label="Play from the cursor" keys="play" onPress={() => playHere(id())} />}
+          {(id) => <IconButton icon="play" label={t("bar.play_here")} keys="play" onPress={() => playHere(id())} />}
         </If>
         <Select
           plain
           icon={settings().computer ? "headphones" : "mic"}
-          label="What to record"
+          label={t("bar.source")}
           value={settings().computer ? "call" : "mic"}
           items={[
-            { value: "mic", title: wide() ? "Microphone" : "Mic" },
-            { value: "call", title: wide() ? "Mic + computer audio" : "Mic + audio" },
+            { value: "mic", title: wide() ? t("microphone") : t("bar.mic") },
+            { value: "call", title: wide() ? t("bar.call") : t("bar.call_short") },
           ]}
           onChange={(value) => change({ computer: value === "call" })}
         />
         <If when={ready().length > 1}>
-          <Select plain label="Language" value={language()} items={languages()} onChange={(value) => change({ language: value })} />
+          <Select plain label={t("language")} value={language()} items={languages()} onChange={(value) => change({ language: value })} />
         </If>
       </View>
     </View>
@@ -74,13 +75,13 @@ function Running() {
         class={`${PILL} bg-foreground hover:bg-foreground/90 active:bg-foreground/80 disabled:opacity-50`}
       >
         <Icon small name="square" class="tint-background" />
-        <Text class="text-sm font-semibold text-background">Stop</Text>
+        <Text class="text-sm font-semibold text-background">{t("bar.stop")}</Text>
       </Base>
       <Text class="w-14 text-sm font-medium tabular-nums text-foreground">{clock(elapsed())}</Text>
-      <If when={recording()} else={<Text class="flex-1 text-[13px] text-muted-foreground">{phase() === "finishing" ? "Finishing the text…" : "Opening the microphone…"}</Text>}>
+      <If when={recording()} else={<Text class="flex-1 text-[13px] text-muted-foreground">{phase() === "finishing" ? t("note_view.finishing") : t("bar.opening")}</Text>}>
         <Wave />
       </If>
-      <IconButton icon="trash" label="Discard recording" onPress={discard} disabled={!recording()} />
+      <IconButton icon="trash" label={t("bar.discard")} onPress={discard} disabled={!recording()} />
     </View>
   );
 }
@@ -91,7 +92,7 @@ function Reading() {
     <View class="flex-1 flex-row items-center gap-4">
       <View class="min-w-0 flex-1 gap-1.5">
         <View class="flex-row items-center justify-between gap-3">
-          <Text class="min-w-0 flex-1 text-[13px] text-muted-foreground" style={{ numberOfLines: 1 }}>{`${isFetching() ? "Getting the sound of" : "Transcribing"} ${fileName()}`}</Text>
+          <Text class="min-w-0 flex-1 text-[13px] text-muted-foreground" style={{ numberOfLines: 1 }}>{t(isFetching() ? "bar.getting" : "bar.transcribing", { file: fileName() ?? "" })}</Text>
           <If when={done() !== null}>
             <Text class="text-[13px] font-medium tabular-nums text-foreground">{`${Math.floor((done() ?? 0) * 100)}%`}</Text>
           </If>
@@ -99,7 +100,7 @@ function Reading() {
         <If when={done() !== null}>
           <View
             role="progressbar"
-            accessibilityLabel="Transcribed"
+            accessibilityLabel={t("bar.transcribed")}
             accessibilityValue={{ min: 0, max: 100, now: Math.floor((done() ?? 0) * 100) }}
             class="h-1 overflow-hidden rounded-full bg-muted"
           >
@@ -107,7 +108,7 @@ function Reading() {
           </View>
         </If>
       </View>
-      <Button label="Cancel" onPress={discard} />
+      <Button label={t("cancel")} onPress={discard} />
     </View>
   );
 }
@@ -116,7 +117,7 @@ function Player() {
   const length = () => noteById(playingNote() ?? "")?.seconds ?? 0;
   return (
     <View class="flex-1 flex-row items-center gap-3">
-      <IconButton icon={isRunning() ? "pause" : "play"} label={isRunning() ? "Pause" : "Play"} keys="play" onPress={playOrPause} />
+      <IconButton icon={isRunning() ? "pause" : "play"} label={isRunning() ? t("bar.pause") : t("bar.play")} keys="play" onPress={playOrPause} />
       <Text class="text-[13px] tabular-nums text-foreground">{clock(position())}</Text>
       <Slider
         min={0}
@@ -124,14 +125,14 @@ function Player() {
         step={1}
         value={Math.min(position(), length())}
         onChange={({ value }) => typeof value === "number" && seek(value)}
-        accessibilityLabel="Position"
+        accessibilityLabel={t("bar.position")}
         class="h-6 min-w-0 flex-1 justify-center"
         trackClass="h-1 rounded-full bg-muted"
         rangeClass="h-1 rounded-full bg-primary"
         thumbClass="size-3.5 rounded-full bg-primary focus-visible:ring-2 focus-visible:ring-ring"
       />
       <Text class="text-[13px] tabular-nums text-muted-foreground">{clock(length())}</Text>
-      <IconButton icon="x" label="Close player" onPress={closePlayer} />
+      <IconButton icon="x" label={t("bar.close")} onPress={closePlayer} />
     </View>
   );
 }

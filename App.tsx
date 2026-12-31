@@ -1,12 +1,13 @@
 // The app's shell: starts the stores, the window and the tray.
 import { cleanup, computed, effect, keymap, mount, platform, signal, Text, View } from "nsh";
+import { setLocale, t } from "nsh/i18n";
 import { Application, currentWindow, Menu, Tray, Window, windowState } from "nsh/desktop";
 import { Install, Notes, type Note } from "dictation";
 import tray from "./icons/tray.svg";
 import trayRecording from "./icons/tray-recording.svg";
 import { findAgents } from "./src/store/agents";
 import { loadModels, ready } from "./src/store/languages";
-import { createNote, flushNotes, loadNotes, notes, select, selected, UNTITLED } from "./src/store/notes";
+import { createNote, flushNotes, loadNotes, notes, select, selected, untitled } from "./src/store/notes";
 import { busy, chooseFiles, discard, dropFiles, fileName, findVideos, loadRecorder, record, stop, toggle, videos } from "./src/store/recorder";
 import { change, loadSettings, settings } from "./src/store/settings";
 import { followShortcut } from "./src/store/shortcut";
@@ -53,7 +54,7 @@ function App() {
   win.on("closePress", () => win.hide());
   cleanup(Application.on("secondInstance", ({ args }) => void (command(args) || win.focus())));
 
-  const newNote = () => ready().length && open(createNote(UNTITLED).id);
+  const newNote = () => ready().length && open(createNote(untitled()).id);
   const startOrStop = () => toggle(false);
   const chooseSome = () => void chooseFiles().then(() => win.focus(), notify);
   const recording = () => busy() && !fileName();
@@ -82,7 +83,7 @@ function App() {
       focus("ask");
     }),
     source: switchSource,
-    copy: withNote((n) => void copyNote(n).then(() => notify("The note is on the clipboard."), notify)),
+    copy: withNote((n) => void copyNote(n).then(() => notify(t("note_view.on_clipboard")), notify)),
     remove: withNote(askToRemove),
     list: () => change({ showList: !settings().showList }),
     agent: () => change({ agentPanel: !settings().agentPanel }),
@@ -106,43 +107,43 @@ function App() {
         {
           label: "TinyScribe",
           submenu: [
-            { role: "about" },
-            { label: "Check for Updates…", onSelect: () => void checkForUpdate() },
+            { role: "about", label: t("menu.about") },
+            { label: t("menu.updates"), onSelect: () => void checkForUpdate() },
             { type: "separator" },
-            { label: "Settings…", shortcut: "mod+,", onSelect: () => (openSettings(), win.focus()) },
+            { label: t("menu.settings"), shortcut: "mod+,", onSelect: () => (openSettings(), win.focus()) },
             { type: "separator" },
-            { role: "hide" },
-            { role: "hideOthers" },
-            { role: "showAll" },
+            { role: "hide", label: t("menu.hide") },
+            { role: "hideOthers", label: t("menu.hide_others") },
+            { role: "showAll", label: t("menu.show_all") },
             { type: "separator" },
-            { role: "quit" },
+            { role: "quit", label: t("menu.quit") },
           ],
         },
         {
-          label: "File",
+          label: t("menu.file"),
           submenu: [
-            { label: "New Note", shortcut: KEYS.newNote.keys, disabled: !ready().length, onSelect: () => (newNote(), win.focus()) },
-            { label: recording() ? "Stop Recording" : "Record", shortcut: KEYS.record.keys, onSelect: does.record },
-            { label: "Transcribe Files…", shortcut: KEYS.files.keys, onSelect: chooseSome },
-            ...(videos() ? [{ label: "Transcribe YouTube Link…", shortcut: KEYS.link.keys, onSelect: () => (does.link(), win.focus()) }] : []),
+            { label: t("menu.new_note"), shortcut: KEYS.newNote.keys, disabled: !ready().length, onSelect: () => (newNote(), win.focus()) },
+            { label: recording() ? t("stop_recording") : t("record"), shortcut: KEYS.record.keys, onSelect: does.record },
+            { label: t("menu.files"), shortcut: KEYS.files.keys, onSelect: chooseSome },
+            ...(videos() ? [{ label: t("menu.link"), shortcut: KEYS.link.keys, onSelect: () => (does.link(), win.focus()) }] : []),
             { type: "separator" },
-            { label: "Copy Note", shortcut: KEYS.copy.keys, disabled: !selected(), onSelect: does.copy },
+            { label: t("menu.copy"), shortcut: KEYS.copy.keys, disabled: !selected(), onSelect: does.copy },
             // Without its shortcut, which a menu would take from text fields.
-            { label: "Delete Note…", disabled: !selected(), onSelect: does.remove },
+            { label: t("menu.delete"), disabled: !selected(), onSelect: does.remove },
           ],
         },
         {
-          label: "View",
+          label: t("menu.view"),
           submenu: [
-            { label: "Go to Note or Command…", shortcut: KEYS.palette.keys, onSelect: does.palette },
-            { label: "Search Notes", shortcut: KEYS.search.keys, onSelect: does.search },
-            { label: "Next Note", shortcut: KEYS.next.keys, onSelect: does.next },
-            { label: "Previous Note", shortcut: KEYS.previous.keys, onSelect: does.previous },
+            { label: t("menu.palette"), shortcut: KEYS.palette.keys, onSelect: does.palette },
+            { label: t("menu.search"), shortcut: KEYS.search.keys, onSelect: does.search },
+            { label: t("menu.next"), shortcut: KEYS.next.keys, onSelect: does.next },
+            { label: t("menu.previous"), shortcut: KEYS.previous.keys, onSelect: does.previous },
             { type: "separator" },
-            { label: "Ask Your Agent", shortcut: KEYS.ask.keys, disabled: !selected(), onSelect: does.ask },
-            { label: settings().source ? "Edit as Formatted Text" : "Edit as Markdown", shortcut: KEYS.source.keys, onSelect: does.source },
-            { label: settings().showList ? "Hide Sidebar" : "Show Sidebar", shortcut: KEYS.list.keys, onSelect: does.list },
-            { label: settings().agentPanel ? "Hide Agent" : "Show Agent", shortcut: KEYS.agent.keys, onSelect: does.agent },
+            { label: t("menu.ask"), shortcut: KEYS.ask.keys, disabled: !selected(), onSelect: does.ask },
+            { label: settings().source ? t("menu.formatted") : t("menu.markdown"), shortcut: KEYS.source.keys, onSelect: does.source },
+            { label: settings().showList ? t("menu.hide_sidebar") : t("menu.show_sidebar"), shortcut: KEYS.list.keys, onSelect: does.list },
+            { label: settings().agentPanel ? t("menu.hide_agent") : t("menu.show_agent"), shortcut: KEYS.agent.keys, onSelect: does.agent },
             { type: "separator" },
             { role: "toggleFullScreen" },
           ],
@@ -169,13 +170,13 @@ function App() {
   effect(() => {
     Tray.set({
       icon: recording() ? trayRecording : tray,
-      tooltip: recording() ? "TinyScribe is recording" : "TinyScribe",
+      tooltip: recording() ? t("tray.recording") : "TinyScribe",
       onClick: () => win.focus(),
       menu: [
-        { label: recording() ? "Stop Recording" : "Record", onSelect: startOrStop },
-        { label: "Open TinyScribe", onSelect: () => win.focus() },
+        { label: recording() ? t("stop_recording") : t("record"), onSelect: startOrStop },
+        { label: t("tray.open"), onSelect: () => win.focus() },
         { type: "separator" },
-        { label: "Quit", onSelect: quit },
+        { label: t("tray.quit"), onSelect: quit },
       ],
     });
   });
@@ -228,6 +229,7 @@ const edgeless = computed(() => {
 });
 
 followAccent();
+effect(() => setLocale(settings().appLanguage || null));
 start().catch(notify);
 
 mount(() => (

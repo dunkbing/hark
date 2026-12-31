@@ -12,6 +12,6 @@ TinyScribe is a notes app that listens. The words are the interface; everything 
 - **Widths.** From 1080: list, note, agent. From 760: list and note, with the agent as a tab. Under that, one at a time. The list and the agent can be hidden.
 - **Icons** are SF Symbols on macOS, Segoe Fluent Icons on Windows (MDL2 on Windows 10) and Lucide elsewhere, always through `Icon`.
 - **Keyboard.** Everything can be done without the mouse. Shortcuts live in `src/ui/keys.ts`, which the menus, tooltips and Settings show.
-- **Words.** Say what a control does. An error says what happened and what to do next.
+- **Words.** Say what a control does. An error says what happened and what to do next. They live in `locales/`, in English, Vietnamese and Japanese beside each other; a new one needs all three.
 - **The website** says what the app does. When a feature changes, change `website/build.ts` in the same commit; version, languages and screenshots it takes from here.
 - **Motion** only confirms a change of state, takes 150 ms, and stops when the system asks for less.

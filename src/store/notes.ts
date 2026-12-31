@@ -1,5 +1,6 @@
 // The notes: in memory here, each written to its own file soon after a change.
-import { computed, signal } from "nsh";
+import { computed, locale, signal } from "nsh";
+import { availableLocales, t } from "nsh/i18n";
 import { Notes, type Note, type Segment } from "dictation";
 import { notify } from "../ui/overlays";
 
@@ -22,7 +23,10 @@ const merged = (n: Note): Note =>
   n.segments.length ? { ...n, body: [n.body.trim(), transcript(n.segments)].filter(Boolean).join("\n\n"), segments: [] } : n;
 
 /** The title of a note that is written, until it is given another. */
-export const UNTITLED = "Untitled";
+export const untitled = () => t("untitled");
+/** It stays none when the app changes its language. */
+const UNTITLED = new Set(availableLocales().map((tag) => t("untitled", { locale: tag })));
+export const isUntitled = (n: Note) => UNTITLED.has(n.title);
 
 export function createNote(title = ""): Note {
   const note: Note = {
@@ -75,11 +79,12 @@ export function removeNote(id: string) {
   Notes.remove(id).catch(() => undefined);
 }
 
-const isNamed = (n: Note) => !!n.title.trim() && n.title !== UNTITLED;
+const isNamed = (n: Note) => !!n.title.trim() && !isUntitled(n);
 export const isEmpty = (n: Note) => !isNamed(n) && !n.body.trim() && !n.replies.length;
 
 /** The title, or the first words of a note without one. */
 export function titleOf(n: Note) {
+  if (isUntitled(n)) return untitled();
   if (n.title.trim()) return n.title;
   const line = n.body.split("\n").find((l) => l.trim()) ?? "";
   // Without its Markdown, and without when and by whom it was said.
@@ -88,7 +93,7 @@ export function titleOf(n: Note) {
     .replace(/^\*\*\[[\d:]+\][^*]*\*\*\s*/, "")
     .replace(/\\(?=[^\w\s])|\*\*|`/g, "");
   const words = text.split(/\s+/).slice(0, 8).join(" ");
-  if (!words) return UNTITLED;
+  if (!words) return untitled();
   return words.length < text.length ? `${words.replace(/[.,;:]$/, "")}…` : words;
 }
 
@@ -108,7 +113,7 @@ export function transcript(segments: readonly Segment[]) {
   // One voice needs no name.
   const named = segments.some((s) => !s.mine);
   return segments
-    .map((s) => `- **[${stamp(s.start)}]${named ? (s.mine ? " Me:" : " Others:") : ""}** ${s.text.trim().replace(/[\\`*_<]/g, "\\$&")}`)
+    .map((s) => `- **[${stamp(s.start)}]${named ? ` ${t(s.mine ? "note_view.me" : "note_view.others")}:` : ""}** ${s.text.trim().replace(/[\\`*_<]/g, "\\$&")}`)
     .join("\n");
 }
 
@@ -116,8 +121,8 @@ export function transcript(segments: readonly Segment[]) {
 export function withSpeech(body: string, segments: readonly Segment[], from: number) {
   const said = transcript(segments);
   if (!said || !body.trim()) return said || body;
-  const time = new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  return `${body.trimEnd()}\n\n## ${stamp(from)} — Recorded ${time}\n\n${said}`;
+  const time = new Date().toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
+  return `${body.trimEnd()}\n\n## ${stamp(from)} — ${t("note_view.recorded", { time })}\n\n${said}`;
 }
 
 /** The time of the last line of the transcript that starts in `text`, in seconds. */
@@ -131,7 +136,7 @@ export function markdown(n: Note) {
   const body = n.body.trim();
   // Its first line may be its title.
   const parts = !isNamed(n) && body.startsWith("# ") ? [] : [`# ${titleOf(n)}`];
-  parts.push(new Date(n.created).toLocaleString());
+  parts.push(new Date(n.created).toLocaleString(locale()));
   if (body) parts.push(body);
   return `${parts.join("\n\n")}\n`;
 }

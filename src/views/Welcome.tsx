@@ -1,4 +1,5 @@
 import { keymap, Text, View } from "nsh";
+import { t } from "nsh/i18n";
 import { TitleBar } from "nsh/base";
 import { ready } from "../store/languages";
 import { settings } from "../store/settings";
@@ -17,13 +18,13 @@ export function Welcome(props: { onDone: () => void }) {
       </TitleBar>
       <View class="min-h-0 w-full max-w-[560px] flex-1 gap-6 self-center px-6 pb-6 pt-6">
         <View class="gap-3">
-          <Text role="header" class="text-3xl font-semibold tracking-tight text-foreground">What do you speak?</Text>
+          <Text role="header" class="text-3xl font-semibold tracking-tight text-foreground">{t("welcome.title")}</Text>
           <Text class="text-[15px] leading-6 text-muted-foreground">
-            TinyScribe writes down what you and others say, on this computer and without the internet. It downloads each language once.
+            {t("welcome.text")}
           </Text>
         </View>
         <Languages fit />
-        <Button label="Continue" variant="primary" disabled={!ready().length} onPress={() => props.onDone()} class="self-end" />
+        <Button label={t("welcome.continue")} variant="primary" disabled={!ready().length} onPress={() => props.onDone()} class="self-end" />
       </View>
     </View>
   );
@@ -39,12 +40,11 @@ export function NothingOpen() {
         </View>
       </TitleBar>
       <View class="flex-1 justify-center gap-2 self-center px-6">
-        <Text role="header" class="text-2xl font-semibold tracking-tight text-foreground">Press Record and talk.</Text>
+        <Text role="header" class="text-2xl font-semibold tracking-tight text-foreground">{t("nothing.title")}</Text>
         <Text class="max-w-sm text-[15px] leading-6 text-muted-foreground">
           {shortcutMode() === "hold" || shortcutMode() === "press"
-            ? `Or press ${keymap.label(settings().shortcut)} in any app, and TinyScribe types what you say there.`
-            : "Your words become a note as you say them."}
-          {" You can also drop an audio or video file here."}
+            ? t("nothing.shortcut", { keys: keymap.label(settings().shortcut) })
+            : t("nothing.words")}
         </Text>
       </View>
       <RecordBar />

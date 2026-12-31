@@ -1,6 +1,7 @@
 // Playing a note's sound, one at a time.
 import { pathToFileURL } from "url";
 import { AudioPlayer, signal } from "nsh";
+import { t } from "nsh/i18n";
 import { Notes } from "dictation";
 import { notify } from "../ui/overlays";
 
@@ -31,7 +32,7 @@ export async function playFrom(noteId: string, seconds: number) {
   if (playing?.noteId !== noteId) {
     closePlayer();
     const path = await Notes.sound(noteId);
-    if (!path) return notify("The sound of this note was not kept.");
+    if (!path) return notify(t("bar.no_sound"));
     const player = new AudioPlayer(pathToFileURL(path).href);
     player.on("progress", ({ currentTime }) => at.set(currentTime));
     player.on("end", () => running.set(false));

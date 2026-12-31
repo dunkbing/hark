@@ -13,6 +13,7 @@ Notes that listen. Record a call or a thought, read it as it is said, and hand i
 - Transcribes audio, video and YouTube links
 - Works with Claude Code, Codex, Gemini CLI or any command
 - Lets agents in your terminal hear audio and video files
+- Speaks English, Vietnamese and Japanese
 
 ## Install
 

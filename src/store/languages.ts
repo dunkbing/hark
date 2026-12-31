@@ -1,11 +1,13 @@
 // The languages the user speaks and the models behind them. One model may
 // serve a few languages: adding a second one of them downloads nothing.
 import { signal } from "nsh";
+import { t, type TranslationKey } from "nsh/i18n";
 import { Models, type ModelsState } from "dictation";
 import { change, settings } from "./settings";
 
 export interface Language {
   code: string;
+  /** In English. */
   name: string;
   /** Its model's id. */
   model: string;
@@ -17,8 +19,10 @@ export const LANGUAGES: readonly Language[] = Models.catalog()
   .flatMap((m) => m.languages.map((l) => ({ ...l, model: m.id, bytes: m.bytes })))
   .sort((a, b) => a.name.localeCompare(b.name));
 
+/** Its name in the language of the app. */
+export const languageName = (code: string) => (byCode.has(code) ? t(`language.${code}` as TranslationKey) : code);
+
 const byCode = new Map(LANGUAGES.map((l) => [l.code, l]));
-export const languageName = (code: string) => byCode.get(code)?.name ?? code;
 
 const state = signal<() => ModelsState>(() => ({ installed: [], downloads: [] }));
 

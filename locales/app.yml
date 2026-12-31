@@ -1,0 +1,1091 @@
+# The app's words: English, Vietnamese and Japanese beside each other.
+_version: 2
+# Words used in several places
+cancel:
+  en: "Cancel"
+  vi: "Hủy"
+  ja: "キャンセル"
+copied:
+  en: "Copied"
+  vi: "Đã sao chép"
+  ja: "コピーしました"
+copy:
+  en: "Copy"
+  vi: "Sao chép"
+  ja: "コピー"
+record:
+  en: "Record"
+  vi: "Ghi âm"
+  ja: "録音"
+stop_recording:
+  en: "Stop Recording"
+  vi: "Dừng ghi âm"
+  ja: "録音を停止"
+settings:
+  en: "Settings"
+  vi: "Cài đặt"
+  ja: "設定"
+agent:
+  en: "Agent"
+  vi: "Agent"
+  ja: "エージェント"
+note:
+  en: "Note"
+  vi: "Ghi chú"
+  ja: "ノート"
+language:
+  en: "Language"
+  vi: "Ngôn ngữ"
+  ja: "言語"
+microphone:
+  en: "Microphone"
+  vi: "Micrô"
+  ja: "マイク"
+untitled:
+  en: "Untitled"
+  vi: "Chưa đặt tên"
+  ja: "無題"
+choose:
+  en: "Choose"
+  vi: "Chọn"
+  ja: "選択"
+dismiss:
+  en: "Dismiss"
+  vi: "Đóng"
+  ja: "閉じる"
+donate:
+  en: "Donate"
+  vi: "Ủng hộ"
+  ja: "寄付する"
+
+# The menu bar and the tray
+menu.about:
+  en: "About TinyScribe"
+  vi: "Giới thiệu về TinyScribe"
+  ja: "TinyScribeについて"
+menu.hide:
+  en: "Hide TinyScribe"
+  vi: "Ẩn TinyScribe"
+  ja: "TinyScribeを非表示"
+menu.hide_others:
+  en: "Hide Others"
+  vi: "Ẩn các ứng dụng khác"
+  ja: "ほかを非表示"
+menu.show_all:
+  en: "Show All"
+  vi: "Hiện tất cả"
+  ja: "すべてを表示"
+menu.quit:
+  en: "Quit TinyScribe"
+  vi: "Thoát TinyScribe"
+  ja: "TinyScribeを終了"
+menu.updates:
+  en: "Check for Updates…"
+  vi: "Kiểm tra bản cập nhật…"
+  ja: "アップデートを確認…"
+menu.settings:
+  en: "Settings…"
+  vi: "Cài đặt…"
+  ja: "設定…"
+menu.file:
+  en: "File"
+  vi: "Tệp"
+  ja: "ファイル"
+menu.new_note:
+  en: "New Note"
+  vi: "Ghi chú mới"
+  ja: "新規ノート"
+menu.files:
+  en: "Transcribe Files…"
+  vi: "Chép lời từ tệp…"
+  ja: "ファイルを文字起こし…"
+menu.link:
+  en: "Transcribe YouTube Link…"
+  vi: "Chép lời từ liên kết YouTube…"
+  ja: "YouTubeリンクを文字起こし…"
+menu.copy:
+  en: "Copy Note"
+  vi: "Sao chép ghi chú"
+  ja: "ノートをコピー"
+menu.delete:
+  en: "Delete Note…"
+  vi: "Xóa ghi chú…"
+  ja: "ノートを削除…"
+menu.view:
+  en: "View"
+  vi: "Xem"
+  ja: "表示"
+menu.palette:
+  en: "Go to Note or Command…"
+  vi: "Đi tới ghi chú hoặc lệnh…"
+  ja: "ノートやコマンドへ移動…"
+menu.search:
+  en: "Search Notes"
+  vi: "Tìm ghi chú"
+  ja: "ノートを検索"
+menu.next:
+  en: "Next Note"
+  vi: "Ghi chú sau"
+  ja: "次のノート"
+menu.previous:
+  en: "Previous Note"
+  vi: "Ghi chú trước"
+  ja: "前のノート"
+menu.ask:
+  en: "Ask Your Agent"
+  vi: "Hỏi agent"
+  ja: "エージェントに質問"
+menu.formatted:
+  en: "Edit as Formatted Text"
+  vi: "Sửa dạng văn bản định dạng"
+  ja: "書式付きテキストで編集"
+menu.markdown:
+  en: "Edit as Markdown"
+  vi: "Sửa dạng Markdown"
+  ja: "Markdownで編集"
+menu.hide_sidebar:
+  en: "Hide Sidebar"
+  vi: "Ẩn thanh bên"
+  ja: "サイドバーを非表示"
+menu.show_sidebar:
+  en: "Show Sidebar"
+  vi: "Hiện thanh bên"
+  ja: "サイドバーを表示"
+menu.hide_agent:
+  en: "Hide Agent"
+  vi: "Ẩn agent"
+  ja: "エージェントを非表示"
+menu.show_agent:
+  en: "Show Agent"
+  vi: "Hiện agent"
+  ja: "エージェントを表示"
+tray.recording:
+  en: "TinyScribe is recording"
+  vi: "TinyScribe đang ghi âm"
+  ja: "TinyScribeは録音中です"
+tray.open:
+  en: "Open TinyScribe"
+  vi: "Mở TinyScribe"
+  ja: "TinyScribeを開く"
+tray.quit:
+  en: "Quit"
+  vi: "Thoát"
+  ja: "終了"
+
+# What each shortcut does (src/ui/keys.ts)
+keys.palette:
+  en: "Go to a note or a command"
+  vi: "Đi tới ghi chú hoặc lệnh"
+  ja: "ノートやコマンドへ移動"
+keys.newNote:
+  en: "New note"
+  vi: "Ghi chú mới"
+  ja: "新規ノート"
+keys.record:
+  en: "Record or stop"
+  vi: "Ghi âm hoặc dừng"
+  ja: "録音の開始と停止"
+keys.play:
+  en: "Play from the cursor, or pause"
+  vi: "Phát từ con trỏ, hoặc tạm dừng"
+  ja: "カーソル位置から再生、または一時停止"
+keys.files:
+  en: "Transcribe files"
+  vi: "Chép lời từ tệp"
+  ja: "ファイルを文字起こし"
+keys.link:
+  en: "Transcribe a YouTube link"
+  vi: "Chép lời từ liên kết YouTube"
+  ja: "YouTubeリンクを文字起こし"
+keys.search:
+  en: "Search notes"
+  vi: "Tìm ghi chú"
+  ja: "ノートを検索"
+keys.next:
+  en: "Next note"
+  vi: "Ghi chú sau"
+  ja: "次のノート"
+keys.previous:
+  en: "Previous note"
+  vi: "Ghi chú trước"
+  ja: "前のノート"
+keys.ask:
+  en: "Ask your agent"
+  vi: "Hỏi agent"
+  ja: "エージェントに質問"
+keys.source:
+  en: "Switch between formatted text and Markdown"
+  vi: "Chuyển giữa văn bản định dạng và Markdown"
+  ja: "書式付きテキストとMarkdownを切り替え"
+keys.copy:
+  en: "Copy the note"
+  vi: "Sao chép ghi chú"
+  ja: "ノートをコピー"
+keys.remove:
+  en: "Delete the note, while not typing"
+  vi: "Xóa ghi chú, khi không gõ chữ"
+  ja: "ノートを削除（入力中以外）"
+keys.list:
+  en: "Show or hide the sidebar"
+  vi: "Hiện hoặc ẩn thanh bên"
+  ja: "サイドバーの表示と非表示"
+keys.agent:
+  en: "Show or hide the agent"
+  vi: "Hiện hoặc ẩn agent"
+  ja: "エージェントの表示と非表示"
+keys.settings:
+  en: "Settings"
+  vi: "Cài đặt"
+  ja: "設定"
+
+# The first run, and no note chosen
+welcome.title:
+  en: "What do you speak?"
+  vi: "Bạn nói tiếng gì?"
+  ja: "何語を話しますか？"
+welcome.text:
+  en: "TinyScribe writes down what you and others say, on this computer and without the internet. It downloads each language once."
+  vi: "TinyScribe chép lại lời bạn và người khác nói, ngay trên máy này và không cần internet. Mỗi ngôn ngữ chỉ cần tải về một lần."
+  ja: "TinyScribeは、あなたや相手の話した言葉をこのコンピュータ上で書き起こします。インターネットは不要で、各言語のダウンロードは一度だけです。"
+welcome.continue:
+  en: "Continue"
+  vi: "Tiếp tục"
+  ja: "続ける"
+nothing.title:
+  en: "Press Record and talk."
+  vi: "Bấm Ghi âm rồi nói."
+  ja: "「録音」を押して話してください。"
+nothing.shortcut:
+  en: "Or press %{keys} in any app, and TinyScribe types what you say there. You can also drop an audio or video file here."
+  vi: "Hoặc bấm %{keys} trong ứng dụng bất kỳ, TinyScribe sẽ gõ lời bạn nói vào đó. Bạn cũng có thể thả tệp âm thanh hoặc video vào đây."
+  ja: "どのアプリでも%{keys}を押すと、話した内容がそこに入力されます。音声や動画のファイルをここにドロップすることもできます。"
+nothing.words:
+  en: "Your words become a note as you say them. You can also drop an audio or video file here."
+  vi: "Lời bạn nói sẽ thành ghi chú ngay khi bạn nói. Bạn cũng có thể thả tệp âm thanh hoặc video vào đây."
+  ja: "話した言葉がそのままノートになります。音声や動画のファイルをここにドロップすることもできます。"
+
+# The languages to recognize
+languages.search:
+  en: "Search %{count} languages"
+  vi: "Tìm trong %{count} ngôn ngữ"
+  ja: "%{count}言語から検索"
+languages.more:
+  en: "%{count} more. Keep typing to find yours."
+  vi: "Còn %{count} ngôn ngữ nữa. Gõ tiếp để tìm."
+  ja: "ほかに%{count}件あります。続けて入力すると絞り込めます。"
+languages.none:
+  en: "There is no model for this language yet."
+  vi: "Chưa có mô hình cho ngôn ngữ này."
+  ja: "この言語のモデルはまだありません。"
+languages.add:
+  en: "Add"
+  vi: "Thêm"
+  ja: "追加"
+languages.ready:
+  en: "Ready"
+  vi: "Sẵn sàng"
+  ja: "使用できます"
+languages.remove:
+  en: "Remove %{name}"
+  vi: "Gỡ %{name}"
+  ja: "%{name}を削除"
+languages.downloading:
+  en: "Downloading %{name}"
+  vi: "Đang tải %{name}"
+  ja: "%{name}をダウンロード中"
+languages.cancel:
+  en: "Cancel download"
+  vi: "Hủy tải"
+  ja: "ダウンロードをキャンセル"
+languages.busy:
+  en: "Stop the recording first."
+  vi: "Hãy dừng ghi âm trước."
+  ja: "先に録音を停止してください。"
+
+# The list of notes
+list.today:
+  en: "Today"
+  vi: "Hôm nay"
+  ja: "今日"
+list.yesterday:
+  en: "Yesterday"
+  vi: "Hôm qua"
+  ja: "昨日"
+list.transcribe:
+  en: "Transcribe"
+  vi: "Chép lời"
+  ja: "文字起こし"
+list.transcribe_file:
+  en: "Transcribe a file"
+  vi: "Chép lời từ tệp"
+  ja: "ファイルを文字起こし"
+list.file:
+  en: "Audio or video file…"
+  vi: "Tệp âm thanh hoặc video…"
+  ja: "音声・動画ファイル…"
+list.link:
+  en: "YouTube link…"
+  vi: "Liên kết YouTube…"
+  ja: "YouTubeリンク…"
+list.hide:
+  en: "Hide sidebar"
+  vi: "Ẩn thanh bên"
+  ja: "サイドバーを非表示"
+list.show:
+  en: "Show sidebar"
+  vi: "Hiện thanh bên"
+  ja: "サイドバーを表示"
+list.no_match:
+  en: "No note has these words."
+  vi: "Không có ghi chú nào chứa những từ này."
+  ja: "この言葉を含むノートはありません。"
+list.empty:
+  en: "Your notes will be listed here."
+  vi: "Ghi chú của bạn sẽ hiện ở đây."
+  ja: "ノートはここに表示されます。"
+list.clear:
+  en: "Clear search"
+  vi: "Xóa tìm kiếm"
+  ja: "検索をクリア"
+list.transcribing:
+  en: "Transcribing"
+  vi: "Đang chép lời"
+  ja: "文字起こし中"
+list.recording:
+  en: "Recording"
+  vi: "Đang ghi âm"
+  ja: "録音中"
+
+# A note
+note_view.all:
+  en: "All notes"
+  vi: "Tất cả ghi chú"
+  ja: "すべてのノート"
+note_view.show_agent:
+  en: "Show agent"
+  vi: "Hiện agent"
+  ja: "エージェントを表示"
+note_view.hide_agent:
+  en: "Hide agent"
+  vi: "Ẩn agent"
+  ja: "エージェントを非表示"
+note_view.title:
+  en: "Title"
+  vi: "Tiêu đề"
+  ja: "タイトル"
+note_view.me:
+  en: "Me"
+  vi: "Tôi"
+  ja: "自分"
+note_view.others:
+  en: "Others"
+  vi: "Người khác"
+  ja: "相手"
+note_view.recorded:
+  en: "Recorded %{time}"
+  vi: "Ghi lúc %{time}"
+  ja: "%{time}に録音"
+note_view.finishing:
+  en: "Finishing the text…"
+  vi: "Đang hoàn tất văn bản…"
+  ja: "テキストを仕上げています…"
+note_view.reading:
+  en: "Reading the file. The text appears here as it is recognized."
+  vi: "Đang đọc tệp. Văn bản sẽ hiện ở đây khi được nhận dạng."
+  ja: "ファイルを読み込んでいます。認識されたテキストがここに表示されます。"
+note_view.listening:
+  en: "Listening. What is said appears here as you go."
+  vi: "Đang nghe. Lời nói sẽ hiện dần ở đây."
+  ja: "聞き取り中です。話した内容がここに表示されます。"
+note_view.formatted:
+  en: "Edit as formatted text"
+  vi: "Sửa dạng văn bản định dạng"
+  ja: "書式付きテキストで編集"
+note_view.markdown:
+  en: "Edit as Markdown"
+  vi: "Sửa dạng Markdown"
+  ja: "Markdownで編集"
+note_view.more:
+  en: "More"
+  vi: "Thêm"
+  ja: "その他"
+note_view.export:
+  en: "Export as %{format}…"
+  vi: "Xuất ra %{format}…"
+  ja: "%{format}として書き出す…"
+note_view.export_title:
+  en: "Export as %{format}"
+  vi: "Xuất ra %{format}"
+  ja: "%{format}として書き出す"
+note_view.delete:
+  en: "Delete note"
+  vi: "Xóa ghi chú"
+  ja: "ノートを削除"
+note_view.delete_title:
+  en: "Delete this note?"
+  vi: "Xóa ghi chú này?"
+  ja: "このノートを削除しますか？"
+note_view.delete_text:
+  en: "“%{title}” with its sound and answers will be gone for good."
+  vi: "“%{title}” cùng âm thanh và câu trả lời sẽ bị xóa vĩnh viễn."
+  ja: "「%{title}」は、音声と回答も含めて完全に削除されます。"
+note_view.delete_transcribing:
+  en: "Cancel the transcription before deleting its note."
+  vi: "Hãy hủy chép lời trước khi xóa ghi chú này."
+  ja: "ノートを削除する前に、文字起こしをキャンセルしてください。"
+note_view.delete_recording:
+  en: "Stop the recording before deleting its note."
+  vi: "Hãy dừng ghi âm trước khi xóa ghi chú này."
+  ja: "ノートを削除する前に、録音を停止してください。"
+note_view.on_clipboard:
+  en: "The note is on the clipboard."
+  vi: "Đã sao chép ghi chú vào bộ nhớ tạm."
+  ja: "ノートをクリップボードにコピーしました。"
+editor.placeholder:
+  en: "Write, or press Record. What is said is written here too."
+  vi: "Viết, hoặc bấm Ghi âm. Lời nói cũng được chép vào đây."
+  ja: "入力するか「録音」を押してください。話した内容もここに書き込まれます。"
+editor.bold:
+  en: "Bold"
+  vi: "Đậm"
+  ja: "太字"
+editor.italic:
+  en: "Italic"
+  vi: "Nghiêng"
+  ja: "斜体"
+editor.heading:
+  en: "Heading"
+  vi: "Tiêu đề"
+  ja: "見出し"
+editor.list:
+  en: "List"
+  vi: "Danh sách"
+  ja: "リスト"
+editor.source:
+  en: "Note, as Markdown"
+  vi: "Ghi chú, dạng Markdown"
+  ja: "ノート（Markdown）"
+
+# The bar that records and plays
+bar.detect:
+  en: "Detect language"
+  vi: "Tự nhận ngôn ngữ"
+  ja: "言語を自動検出"
+bar.more:
+  en: "Record more"
+  vi: "Ghi thêm"
+  ja: "続けて録音"
+bar.play_here:
+  en: "Play from the cursor"
+  vi: "Phát từ con trỏ"
+  ja: "カーソル位置から再生"
+bar.source:
+  en: "What to record"
+  vi: "Nguồn ghi âm"
+  ja: "録音する音声"
+bar.mic:
+  en: "Mic"
+  vi: "Micrô"
+  ja: "マイク"
+bar.call:
+  en: "Mic + computer audio"
+  vi: "Micrô + âm thanh máy tính"
+  ja: "マイク＋コンピュータの音声"
+bar.call_short:
+  en: "Mic + audio"
+  vi: "Micrô + máy"
+  ja: "マイク＋音声"
+bar.stop:
+  en: "Stop"
+  vi: "Dừng"
+  ja: "停止"
+bar.opening:
+  en: "Opening the microphone…"
+  vi: "Đang mở micrô…"
+  ja: "マイクを準備しています…"
+bar.discard:
+  en: "Discard recording"
+  vi: "Bỏ bản ghi âm"
+  ja: "録音を破棄"
+bar.getting:
+  en: "Getting the sound of %{file}"
+  vi: "Đang tải âm thanh của %{file}"
+  ja: "%{file}の音声を取得中"
+bar.transcribing:
+  en: "Transcribing %{file}"
+  vi: "Đang chép lời %{file}"
+  ja: "%{file}を文字起こし中"
+bar.transcribed:
+  en: "Transcribed"
+  vi: "Đã chép lời"
+  ja: "文字起こしの進み具合"
+bar.pause:
+  en: "Pause"
+  vi: "Tạm dừng"
+  ja: "一時停止"
+bar.play:
+  en: "Play"
+  vi: "Phát"
+  ja: "再生"
+bar.position:
+  en: "Position"
+  vi: "Vị trí"
+  ja: "再生位置"
+bar.close:
+  en: "Close player"
+  vi: "Đóng trình phát"
+  ja: "プレーヤーを閉じる"
+bar.no_sound:
+  en: "The sound of this note was not kept."
+  vi: "Âm thanh của ghi chú này không được giữ lại."
+  ja: "このノートの音声は保存されていません。"
+
+# Recording and transcribing
+recorder.stop_hint:
+  en: "Press the shortcut again to stop, or Esc to throw it away."
+  vi: "Bấm lại phím tắt để dừng, hoặc Esc để bỏ."
+  ja: "もう一度ショートカットを押すと停止、Escで破棄します。"
+recorder.pick_language:
+  en: "Pick a language to record in first."
+  vi: "Hãy chọn ngôn ngữ để ghi âm trước."
+  ja: "先に録音する言語を選んでください。"
+recorder.pick_file_language:
+  en: "Pick the language spoken in the file first."
+  vi: "Hãy chọn ngôn ngữ được nói trong tệp trước."
+  ja: "先にファイルで話されている言語を選んでください。"
+recorder.pick_video_language:
+  en: "Pick the language spoken in the video first."
+  vi: "Hãy chọn ngôn ngữ được nói trong video trước."
+  ja: "先に動画で話されている言語を選んでください。"
+recorder.on_clipboard:
+  en: "%{error} The text is on the clipboard."
+  vi: "%{error} Văn bản đã có trong bộ nhớ tạm."
+  ja: "%{error} テキストはクリップボードにあります。"
+recorder.nothing_to_paste:
+  en: "There is no dictation to paste yet."
+  vi: "Chưa có lời nào để dán."
+  ja: "貼り付けられる音声入力はまだありません。"
+recorder.only_computer:
+  en: "No microphone is connected, so only the computer's audio is recorded."
+  vi: "Không có micrô nào được kết nối, nên chỉ ghi âm thanh của máy tính."
+  ja: "マイクが接続されていないため、コンピュータの音声だけを録音します。"
+recorder.interrupted:
+  en: "The microphone was disconnected, so the recording ended. What was said is kept."
+  vi: "Micrô bị ngắt kết nối nên việc ghi âm đã dừng. Những gì đã nói vẫn được giữ lại."
+  ja: "マイクの接続が切れたため、録音を終了しました。それまでの内容は保存されています。"
+recorder.nothing_heard:
+  en: "Nothing was heard. Check the microphone in Settings."
+  vi: "Không nghe thấy gì. Hãy kiểm tra micrô trong Cài đặt."
+  ja: "音声が聞き取れませんでした。設定でマイクを確認してください。"
+recorder.file_first:
+  en: "TinyScribe is transcribing a file. Record once it is done."
+  vi: "TinyScribe đang chép lời một tệp. Hãy ghi âm khi xong."
+  ja: "ファイルを文字起こし中です。終わってから録音してください。"
+recorder.files_title:
+  en: "Transcribe files"
+  vi: "Chép lời từ tệp"
+  ja: "ファイルを文字起こし"
+recorder.files_kind:
+  en: "Audio and video"
+  vi: "Âm thanh và video"
+  ja: "音声と動画"
+recorder.files_only:
+  en: "TinyScribe takes audio and video files only."
+  vi: "TinyScribe chỉ nhận tệp âm thanh và video."
+  ja: "TinyScribeで使えるのは音声と動画のファイルだけです。"
+recorder.stop_for_file:
+  en: "Stop the recording before transcribing a file."
+  vi: "Hãy dừng ghi âm trước khi chép lời từ tệp."
+  ja: "ファイルを文字起こしする前に、録音を停止してください。"
+recorder.stop_for_video:
+  en: "Stop the recording before transcribing a video."
+  vi: "Hãy dừng ghi âm trước khi chép lời từ video."
+  ja: "動画を文字起こしする前に、録音を停止してください。"
+recorder.busy:
+  en: "TinyScribe is transcribing already. Try again once it is done."
+  vi: "TinyScribe đang chép lời. Hãy thử lại khi xong."
+  ja: "すでに文字起こし中です。終わってからもう一度お試しください。"
+recorder.no_speech:
+  en: "No speech was heard in “%{file}”."
+  vi: "Không nghe thấy lời nói nào trong “%{file}”."
+  ja: "「%{file}」に話し声は見つかりませんでした。"
+recorder.file_error:
+  en: "“%{file}”: %{error}"
+  vi: "“%{file}”: %{error}"
+  ja: "「%{file}」：%{error}"
+recorder.video:
+  en: "Video"
+  vi: "Video"
+  ja: "動画"
+link.address:
+  en: "Link"
+  vi: "Liên kết"
+  ja: "リンク"
+link.go:
+  en: "Transcribe"
+  vi: "Chép lời"
+  ja: "文字起こし"
+
+# The agent
+agent_view.none:
+  en: "Bring your own agent. TinyScribe works with Claude Code, Codex and Gemini CLI, or any command that reads text and prints an answer."
+  vi: "Hãy dùng agent của riêng bạn. TinyScribe dùng được với Claude Code, Codex, Gemini CLI, hoặc bất kỳ lệnh nào đọc văn bản và in ra câu trả lời."
+  ja: "お使いのエージェントを利用できます。Claude Code、Codex、Gemini CLIのほか、テキストを読んで回答を出力するコマンドならどれでも使えます。"
+agent_view.pick:
+  en: "Pick a task below or ask for anything. The answer is kept with this note."
+  vi: "Chọn một việc bên dưới hoặc hỏi bất cứ điều gì. Câu trả lời được lưu cùng ghi chú này."
+  ja: "下からタスクを選ぶか、自由に質問してください。回答はこのノートに保存されます。"
+agent_view.empty:
+  en: "Record or write something for your agent to work on, or ask about all your notes."
+  vi: "Hãy ghi âm hoặc viết gì đó để agent xử lý, hoặc hỏi về tất cả ghi chú của bạn."
+  ja: "録音するか何か書いてエージェントに渡すか、すべてのノートについて質問してください。"
+agent_view.not_found:
+  en: "None was found on this computer. Install one and sign in, or enter your own command."
+  vi: "Không tìm thấy agent nào trên máy này. Hãy cài một agent và đăng nhập, hoặc nhập lệnh của bạn."
+  ja: "このコンピュータには見つかりませんでした。インストールしてサインインするか、独自のコマンドを入力してください。"
+agent_view.set_up:
+  en: "Set up an agent"
+  vi: "Thiết lập agent"
+  ja: "エージェントを設定"
+agent_view.placeholder:
+  en: "Ask for anything"
+  vi: "Hỏi bất cứ điều gì"
+  ja: "何でも聞いてください"
+agent_view.send:
+  en: "Send"
+  vi: "Gửi"
+  ja: "送信"
+agent_view.reads:
+  en: "What your agent reads"
+  vi: "Agent đọc gì"
+  ja: "エージェントが読む範囲"
+agent_view.this_note:
+  en: "This note"
+  vi: "Ghi chú này"
+  ja: "このノート"
+agent_view.copy:
+  en: "Copy answer"
+  vi: "Sao chép câu trả lời"
+  ja: "回答をコピー"
+agent_view.delete:
+  en: "Delete answer"
+  vi: "Xóa câu trả lời"
+  ja: "回答を削除"
+agent_view.writing:
+  en: "%{agent} is writing…"
+  vi: "%{agent} đang viết…"
+  ja: "%{agent}が書いています…"
+agent_view.is_reading:
+  en: "%{agent} is reading…"
+  vi: "%{agent} đang đọc…"
+  ja: "%{agent}が読んでいます…"
+tasks.summarize:
+  en: "Summarize"
+  vi: "Tóm tắt"
+  ja: "要約"
+tasks.actions:
+  en: "Action items"
+  vi: "Việc cần làm"
+  ja: "やることリスト"
+tasks.clean:
+  en: "Clean up"
+  vi: "Chỉnh lại văn bản"
+  ja: "読みやすく整える"
+tasks.email:
+  en: "Follow-up email"
+  vi: "Email tổng kết"
+  ja: "フォローアップメール"
+
+# The palette
+palette.label:
+  en: "Notes and commands"
+  vi: "Ghi chú và lệnh"
+  ja: "ノートとコマンド"
+palette.notes:
+  en: "Notes"
+  vi: "Ghi chú"
+  ja: "ノート"
+palette.commands:
+  en: "Commands"
+  vi: "Lệnh"
+  ja: "コマンド"
+palette.empty:
+  en: "Nothing has this name."
+  vi: "Không có mục nào tên như vậy."
+  ja: "一致するものはありません。"
+
+# Settings
+set.close:
+  en: "Close settings"
+  vi: "Đóng cài đặt"
+  ja: "設定を閉じる"
+set.general:
+  en: "General"
+  vi: "Chung"
+  ja: "一般"
+set.languages:
+  en: "Languages"
+  vi: "Ngôn ngữ nói"
+  ja: "話す言語"
+set.shortcuts:
+  en: "Shortcuts"
+  vi: "Phím tắt"
+  ja: "ショートカット"
+set.about:
+  en: "About"
+  vi: "Giới thiệu"
+  ja: "情報"
+set.app_language:
+  en: "App language"
+  vi: "Ngôn ngữ ứng dụng"
+  ja: "アプリの表示言語"
+set.system_language:
+  en: "System language"
+  vi: "Theo hệ thống"
+  ja: "システムの言語"
+set.system_default:
+  en: "System default"
+  vi: "Mặc định của hệ thống"
+  ja: "システムのデフォルト"
+set.no_microphone:
+  en: "None is connected."
+  vi: "Chưa kết nối micrô nào."
+  ja: "接続されていません。"
+set.keep_sound:
+  en: "Keep the sound"
+  vi: "Giữ lại âm thanh"
+  ja: "音声を保存"
+set.keep_sound_help:
+  en: "To play notes back. About 115 MB an hour."
+  vi: "Để nghe lại ghi chú. Khoảng 115 MB mỗi giờ."
+  ja: "ノートを聞き返せます。1時間あたり約115 MBです。"
+set.login:
+  en: "Open at login"
+  vi: "Mở khi đăng nhập"
+  ja: "ログイン時に開く"
+set.vim:
+  en: "Vim mode"
+  vi: "Chế độ Vim"
+  ja: "Vimモード"
+set.vim_help:
+  en: "Move and edit in notes with Vim's keys."
+  vi: "Di chuyển và sửa ghi chú bằng phím của Vim."
+  ja: "Vimのキーでノート内の移動と編集をします。"
+set.terms:
+  en: "Names and terms"
+  vi: "Tên và thuật ngữ"
+  ja: "名前と用語"
+set.terms_help:
+  en: "One per line, so TinyScribe spells them right. To replace what it hears: my email = me@example.com"
+  vi: "Mỗi dòng một mục, để TinyScribe viết đúng. Để thay lời nghe được: email của tôi = me@example.com"
+  ja: "1行に1つ書くと、正しい表記で書き起こします。聞き取った言葉を置き換えるには：私のメール = me@example.com"
+set.my_command:
+  en: "My command"
+  vi: "Lệnh của tôi"
+  ja: "独自のコマンド"
+set.my_command_help:
+  en: "Reads the request on standard input and prints the answer."
+  vi: "Đọc yêu cầu từ đầu vào chuẩn và in ra câu trả lời."
+  ja: "標準入力から依頼を読み、回答を出力します。"
+set.agent_help:
+  en: "Install Claude Code, Codex or Gemini CLI, or use your own command."
+  vi: "Hãy cài Claude Code, Codex hoặc Gemini CLI, hoặc dùng lệnh của bạn."
+  ja: "Claude Code、Codex、Gemini CLIのいずれかをインストールするか、独自のコマンドを使ってください。"
+set.look_again:
+  en: "Look again"
+  vi: "Tìm lại"
+  ja: "再検索"
+set.command:
+  en: "Let agents use TinyScribe"
+  vi: "Cho agent dùng TinyScribe"
+  ja: "エージェントにTinyScribeの使用を許可"
+set.command_help:
+  en: "Adds the tinyscribe command, so an agent in your terminal can hear recordings you send it, and read your notes."
+  vi: "Thêm lệnh tinyscribe, để agent trong terminal nghe được bản ghi âm bạn gửi và đọc được ghi chú của bạn."
+  ja: "tinyscribeコマンドを追加します。ターミナルのエージェントが、渡した録音を聞き取り、ノートを読めるようになります。"
+set.press_keys:
+  en: "Press keys"
+  vi: "Bấm phím"
+  ja: "キーを押す"
+set.quick:
+  en: "Quick capture"
+  vi: "Ghi nhanh"
+  ja: "クイック録音"
+set.quick_label:
+  en: "Quick capture shortcut"
+  vi: "Phím tắt ghi nhanh"
+  ja: "クイック録音のショートカット"
+set.quick_off:
+  en: "Records from any app."
+  vi: "Ghi âm từ ứng dụng bất kỳ."
+  ja: "どのアプリからでも録音します。"
+set.quick_hold:
+  en: "Press it, or hold it while you talk. Esc throws it away."
+  vi: "Bấm, hoặc giữ trong khi nói. Bấm Esc để bỏ."
+  ja: "押すか、話す間押し続けます。Escで破棄します。"
+set.taken_macos:
+  en: "macOS did not give TinyScribe this shortcut. Try another."
+  vi: "macOS không cho TinyScribe dùng phím tắt này. Hãy thử phím khác."
+  ja: "macOSでこのショートカットを使用できません。別のキーをお試しください。"
+set.taken_windows:
+  en: "Windows did not give TinyScribe this shortcut. Try another."
+  vi: "Windows không cho TinyScribe dùng phím tắt này. Hãy thử phím khác."
+  ja: "Windowsでこのショートカットを使用できません。別のキーをお試しください。"
+set.taken_linux:
+  en: "The desktop did not give TinyScribe this shortcut. Try another, or bind “TinyScribe --toggle” in its keyboard settings."
+  vi: "Môi trường desktop không cho TinyScribe dùng phím tắt này. Hãy thử phím khác, hoặc gán “TinyScribe --toggle” trong cài đặt bàn phím."
+  ja: "デスクトップ環境でこのショートカットを使用できません。別のキーを試すか、キーボード設定で「TinyScribe --toggle」を割り当ててください。"
+set.when_stops:
+  en: "When it stops"
+  vi: "Khi dừng"
+  ja: "停止したとき"
+set.when_stops_label:
+  en: "What a quick capture does"
+  vi: "Ghi nhanh sẽ làm gì"
+  ja: "クイック録音の動作"
+set.paste:
+  en: "Paste where I am"
+  vi: "Dán vào chỗ con trỏ"
+  ja: "カーソル位置に貼り付け"
+set.paste_shift:
+  en: "Paste with Ctrl+Shift+V"
+  vi: "Dán bằng Ctrl+Shift+V"
+  ja: "Ctrl+Shift+Vで貼り付け"
+set.only_note:
+  en: "Only keep the note"
+  vi: "Chỉ lưu ghi chú"
+  ja: "ノートだけ残す"
+set.again:
+  en: "Paste again"
+  vi: "Dán lại"
+  ja: "もう一度貼り付け"
+set.again_help:
+  en: "The last quick capture, in any app."
+  vi: "Lần ghi nhanh gần nhất, trong ứng dụng bất kỳ."
+  ja: "直前のクイック録音を、どのアプリにも貼り付けます。"
+set.again_label:
+  en: "Paste again shortcut"
+  vi: "Phím tắt dán lại"
+  ja: "もう一度貼り付けるショートカット"
+set.allow_title:
+  en: "Pasting and holding"
+  vi: "Dán và giữ phím"
+  ja: "貼り付けと長押し"
+set.allow_help:
+  en: "macOS asks you to allow both, under Accessibility."
+  vi: "macOS cần bạn cho phép cả hai, trong mục Trợ năng."
+  ja: "どちらもmacOSの「アクセシビリティ」で許可が必要です。"
+set.allow:
+  en: "Allow…"
+  vi: "Cho phép…"
+  ja: "許可…"
+set.source:
+  en: "Source"
+  vi: "Mã nguồn"
+  ja: "ソース"
+set.updates:
+  en: "Check for updates"
+  vi: "Kiểm tra cập nhật"
+  ja: "アップデートを確認"
+set.free:
+  en: "TinyScribe is free"
+  vi: "TinyScribe miễn phí"
+  ja: "TinyScribeは無料です"
+set.free_help:
+  en: "If it helps you, a donation helps keep it going."
+  vi: "Nếu thấy hữu ích, bạn có thể ủng hộ để ứng dụng được duy trì."
+  ja: "お役に立てたら、寄付で開発を支えていただけるとうれしいです。"
+donation.sponsor:
+  en: "Sponsor"
+  vi: "Tài trợ"
+  ja: "スポンサーになる"
+donation.coffee:
+  en: "Buy me a coffee"
+  vi: "Mời tôi ly cà phê"
+  ja: "コーヒーをおごる"
+donation.ask:
+  en: "TinyScribe is free. If it helps you, a donation helps keep it going."
+  vi: "TinyScribe miễn phí. Nếu thấy hữu ích, bạn có thể ủng hộ để ứng dụng được duy trì."
+  ja: "TinyScribeは無料です。お役に立てたら、寄付で開発を支えていただけるとうれしいです。"
+donation.not_now:
+  en: "Not now"
+  vi: "Để sau"
+  ja: "あとで"
+donation.never:
+  en: "Don't ask again"
+  vi: "Đừng hỏi lại"
+  ja: "今後表示しない"
+
+# What the Rust side says went wrong: the English is matched to its messages (src/store/said.ts)
+said.notes_read:
+  en: "The notes could not be read: %{error}"
+  vi: "Không đọc được các ghi chú: %{error}"
+  ja: "ノートを読み込めませんでした：%{error}"
+said.note_save:
+  en: "The note could not be saved: %{error}"
+  vi: "Không lưu được ghi chú: %{error}"
+  ja: "ノートを保存できませんでした：%{error}"
+said.sound_delete:
+  en: "The sound could not be deleted: %{error}"
+  vi: "Không xóa được âm thanh: %{error}"
+  ja: "音声を削除できませんでした：%{error}"
+said.note_delete:
+  en: "The note could not be deleted: %{error}"
+  vi: "Không xóa được ghi chú: %{error}"
+  ja: "ノートを削除できませんでした：%{error}"
+said.carry_over:
+  en: "Not everything from Hark could be brought over: %{error}"
+  vi: "Không chuyển được hết dữ liệu từ Hark: %{error}"
+  ja: "Harkのデータの一部を引き継げませんでした：%{error}"
+said.already_recording:
+  en: "A recording is already running."
+  vi: "Đang có một bản ghi âm chạy."
+  ja: "すでに録音中です。"
+said.recognizer_stopped:
+  en: "The recognizer stopped."
+  vi: "Bộ nhận dạng đã dừng."
+  ja: "音声認識が停止しました。"
+said.no_microphone:
+  en: "No microphone is connected."
+  vi: "Không có micrô nào được kết nối."
+  ja: "マイクが接続されていません。"
+said.unheard:
+  en: "The computer's sound cannot be recorded here."
+  vi: "Không thể ghi âm thanh của máy tính ở đây."
+  ja: "このコンピュータの音声は録音できません。"
+said.computer_sound:
+  en: "The computer's sound could not be recorded (error %{status})."
+  vi: "Không ghi được âm thanh của máy tính (lỗi %{status})."
+  ja: "コンピュータの音声を録音できませんでした（エラー%{status}）。"
+said.record:
+  en: "The sound could not be recorded: %{error}"
+  vi: "Không ghi được âm thanh: %{error}"
+  ja: "音声を録音できませんでした：%{error}"
+said.keep:
+  en: "The sound could not be kept: %{error}"
+  vi: "Không lưu được âm thanh: %{error}"
+  ja: "音声を保存できませんでした：%{error}"
+said.enter_command:
+  en: "Enter your agent's command in Settings first."
+  vi: "Hãy nhập lệnh của agent trong Cài đặt trước."
+  ja: "先に設定でエージェントのコマンドを入力してください。"
+said.choose_agent:
+  en: "Choose an agent in Settings first."
+  vi: "Hãy chọn agent trong Cài đặt trước."
+  ja: "先に設定でエージェントを選んでください。"
+said.not_installed:
+  en: "%{name} is not installed on this computer."
+  vi: "%{name} chưa được cài trên máy này."
+  ja: "%{name}はこのコンピュータにインストールされていません。"
+said.not_started:
+  en: "%{name} could not be started: %{error}"
+  vi: "Không khởi động được %{name}: %{error}"
+  ja: "%{name}を起動できませんでした：%{error}"
+said.failed:
+  en: "%{name} failed (%{status}). %{error}"
+  vi: "%{name} gặp lỗi (%{status}). %{error}"
+  ja: "%{name}でエラーが発生しました（%{status}）。%{error}"
+said.no_answer:
+  en: "%{name} gave no answer."
+  vi: "%{name} không trả lời."
+  ja: "%{name}から回答がありませんでした。"
+said.pdf_save:
+  en: "The PDF could not be saved: %{error}"
+  vi: "Không lưu được PDF: %{error}"
+  ja: "PDFを保存できませんでした：%{error}"
+said.pdf_make:
+  en: "The PDF could not be made: %{error}"
+  vi: "Không tạo được PDF: %{error}"
+  ja: "PDFを作成できませんでした：%{error}"
+said.no_command:
+  en: "This build of TinyScribe has no command to add."
+  vi: "Bản TinyScribe này không có lệnh để thêm."
+  ja: "このTinyScribeには追加できるコマンドがありません。"
+said.command_add:
+  en: "The command could not be added: %{error}"
+  vi: "Không thêm được lệnh: %{error}"
+  ja: "コマンドを追加できませんでした：%{error}"
+said.command_remove:
+  en: "The command could not be removed: %{error}"
+  vi: "Không gỡ được lệnh: %{error}"
+  ja: "コマンドを削除できませんでした：%{error}"
+said.clipboard:
+  en: "The clipboard could not be used: %{error}"
+  vi: "Không dùng được bộ nhớ tạm: %{error}"
+  ja: "クリップボードを使用できませんでした：%{error}"
+said.paste:
+  en: "The paste shortcut could not be sent: %{error}"
+  vi: "Không gửi được phím tắt dán: %{error}"
+  ja: "貼り付けのショートカットを送れませんでした：%{error}"
+said.accessibility:
+  en: "To paste for you, TinyScribe must be allowed in System Settings, Privacy & Security, Accessibility."
+  vi: "Để dán giúp bạn, TinyScribe cần được cho phép trong Cài đặt hệ thống, Quyền riêng tư & Bảo mật, Trợ năng."
+  ja: "自動で貼り付けるには、「システム設定」の「プライバシーとセキュリティ」→「アクセシビリティ」でTinyScribeを許可してください。"
+said.put_back:
+  en: "What you had copied could not be put back on the clipboard."
+  vi: "Không khôi phục được nội dung bạn đã sao chép trước đó."
+  ja: "以前コピーしていた内容をクリップボードに戻せませんでした。"
+said.open_file:
+  en: "The file could not be opened: %{error}"
+  vi: "Không mở được tệp: %{error}"
+  ja: "ファイルを開けませんでした：%{error}"
+said.no_sound:
+  en: "There is no sound in this file that TinyScribe can read."
+  vi: "Tệp này không có âm thanh nào TinyScribe đọc được."
+  ja: "このファイルには、TinyScribeで読み込める音声がありません。"
+said.damaged_why:
+  en: "The file is damaged: %{error}"
+  vi: "Tệp bị hỏng: %{error}"
+  ja: "ファイルが壊れています：%{error}"
+said.damaged:
+  en: "The file is damaged."
+  vi: "Tệp bị hỏng."
+  ja: "ファイルが壊れています。"
+said.read_sound:
+  en: "The sound could not be read: %{error}"
+  vi: "Không đọc được âm thanh: %{error}"
+  ja: "音声を読み込めませんでした：%{error}"
+said.load_language:
+  en: "The language could not be loaded (%{error}). Remove it and download it again."
+  vi: "Không nạp được ngôn ngữ (%{error}). Hãy gỡ ra rồi tải lại."
+  ja: "言語を読み込めませんでした（%{error}）。削除してからもう一度ダウンロードしてください。"
+said.choose_language:
+  en: "Choose a language first."
+  vi: "Hãy chọn ngôn ngữ trước."
+  ja: "先に言語を選んでください。"
+said.not_a_link:
+  en: "This is not a link to a video."
+  vi: "Đây không phải liên kết tới video."
+  ja: "これは動画のリンクではありません。"
+said.live:
+  en: "This video is still live. Try again once it has ended."
+  vi: "Video này vẫn đang phát trực tiếp. Hãy thử lại khi kết thúc."
+  ja: "この動画はまだライブ配信中です。終了してからもう一度お試しください。"
+said.yt_dlp_start:
+  en: "yt-dlp could not be started: %{error}"
+  vi: "Không khởi động được yt-dlp: %{error}"
+  ja: "yt-dlpを起動できませんでした：%{error}"
+said.yt_dlp:
+  en: "yt-dlp could not get this video: %{error} If it worked before, update yt-dlp."
+  vi: "yt-dlp không tải được video này: %{error} Nếu trước đây vẫn được, hãy cập nhật yt-dlp."
+  ja: "yt-dlpでこの動画を取得できませんでした：%{error} 以前は使えていた場合は、yt-dlpを更新してください。"
+said.download:
+  en: "Download failed: %{error}"
+  vi: "Tải về thất bại: %{error}"
+  ja: "ダウンロードに失敗しました：%{error}"
+said.download_damaged:
+  en: "The downloaded file is damaged. Please try again."
+  vi: "Tệp tải về bị hỏng. Hãy thử lại."
+  ja: "ダウンロードしたファイルが壊れています。もう一度お試しください。"
+said.downloading:
+  en: "This language is already downloading."
+  vi: "Ngôn ngữ này đang được tải."
+  ja: "この言語はすでにダウンロード中です。"
+said.remove_language:
+  en: "Could not remove the language: %{error}"
+  vi: "Không gỡ được ngôn ngữ: %{error}"
+  ja: "言語を削除できませんでした：%{error}"
+said.create:
+  en: "Could not create %{path}: %{error}"
+  vi: "Không tạo được %{path}: %{error}"
+  ja: "%{path}を作成できませんでした：%{error}"

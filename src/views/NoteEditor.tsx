@@ -1,5 +1,6 @@
 // A note's Markdown, edited as formatted text or as it is written.
 import { computed, effect, signal, Text, untracked, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Button as Base, command, createRichEditor, Editor, type EditorRef, RichEditor, type RichEditorRef, type RichNodeJSON, deleteRange, insertText, redo, setTextSelection, undo, StarterKit, TableKit } from "nsh/base";
 import type { Note } from "dictation";
 import { isEmpty, noteById, timeBefore, updateNote } from "../store/notes";
@@ -25,8 +26,6 @@ export function switchSource() {
   if (was) focus("note");
 }
 
-const PLACEHOLDER = "Write, or press Record. What is said is written here too.";
-
 export function NoteEditor(props: { note: Note }) {
   // An editor belongs to one note: its history must not cross to the next.
   const key = computed(() => `${props.note.id} ${settings().source}`);
@@ -44,11 +43,11 @@ const isNew = (id: string) => untracked(() => !!noteById(id) && isEmpty(noteById
 /** The editor escapes the brackets of a time, which needs none. */
 const plain = (markdown: string) => markdown.replace(/\\\[(\d+(?::\d\d)+)\\\]/g, "[$1]").trimEnd();
 
-const FORMATS: { icon: IconName; label: string; run: string }[] = [
-  { icon: "bold", label: "Bold", run: "toggleBold" },
-  { icon: "italic", label: "Italic", run: "toggleItalic" },
-  { icon: "heading", label: "Heading", run: "toggleHeading" },
-  { icon: "list", label: "List", run: "toggleBulletList" },
+const FORMATS: { icon: IconName; name: "bold" | "italic" | "heading" | "list"; run: string }[] = [
+  { icon: "bold", name: "bold", run: "toggleBold" },
+  { icon: "italic", name: "italic", run: "toggleItalic" },
+  { icon: "heading", name: "heading", run: "toggleHeading" },
+  { icon: "list", name: "list", run: "toggleBulletList" },
 ];
 
 // Images stay in their line, and keep their links.
@@ -207,8 +206,8 @@ function Rich(props: { id: string }) {
           settle();
         }}
         styles={vim() ? { caret: { width: width(), opacity: active() ? 0.5 : 0 } } : {}}
-        placeholder={PLACEHOLDER}
-        accessibilityLabel="Note"
+        placeholder={t("editor.placeholder")}
+        accessibilityLabel={t("note")}
         autoCapitalize="sentences"
         autoCorrect
         class="min-h-0 flex-1"
@@ -242,7 +241,7 @@ function Rich(props: { id: string }) {
             <View class="flex-row gap-0.5 rounded-(--radius) border border-border bg-popover p-1 shadow-lg">
               <Each of={FORMATS}>
                 {(f) => (
-                  <Base onPress={() => void editor.run(command(f().run))} accessibilityLabel={f().label} class="size-7 items-center justify-center rounded-md hover:bg-accent">
+                  <Base onPress={() => void editor.run(command(f().run))} accessibilityLabel={t(`editor.${f().name}`)} class="size-7 items-center justify-center rounded-md hover:bg-accent">
                     <Icon name={f().icon} class="tint-popover-foreground" />
                   </Base>
                 )}
@@ -367,8 +366,8 @@ function Source(props: { id: string }) {
         autoClose={false}
         scrollBeyondLastLine={false}
         lineHeight={22}
-        placeholder={PLACEHOLDER}
-        accessibilityLabel="Note, as Markdown"
+        placeholder={t("editor.placeholder")}
+        accessibilityLabel={t("editor.source")}
         classes={{ caret: caret() }}
         class="min-h-0 flex-1"
       />

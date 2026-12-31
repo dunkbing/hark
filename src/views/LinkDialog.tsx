@@ -1,4 +1,5 @@
 import { signal, Text, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Dialog, Input } from "nsh/base";
 import { transcribeVideo } from "../store/recorder";
 import { Button } from "../ui/button";
@@ -22,24 +23,24 @@ export function LinkDialog() {
       open={askingLink()}
       onOpenChange={({ open }) => askingLink.set(open)}
       animation="fade"
-      accessibilityLabel="Transcribe a YouTube link"
+      accessibilityLabel={t("keys.link")}
       backdropClass="bg-scrim"
       class="m-auto w-[440px] max-w-[90%] gap-4 rounded-(--radius-panel) border border-border bg-popover p-5"
     >
-      <Text role="header" class="text-base font-semibold text-popover-foreground">Transcribe a YouTube link</Text>
+      <Text role="header" class="text-base font-semibold text-popover-foreground">{t("keys.link")}</Text>
       <Input
         autoFocus
         value={link()}
         onChange={({ value }) => link.set(value)}
         onSubmit={go}
         placeholder="https://www.youtube.com/watch?v=…"
-        accessibilityLabel="Link"
+        accessibilityLabel={t("link.address")}
         autoCorrect={false}
         class={`h-9 px-2.5 ${FIELD}`}
       />
       <View class="flex-row justify-end gap-2">
-        <Button label="Cancel" onPress={() => askingLink.set(false)} />
-        <Button label="Transcribe" variant="primary" disabled={!isLink(link())} onPress={go} />
+        <Button label={t("cancel")} onPress={() => askingLink.set(false)} />
+        <Button label={t("link.go")} variant="primary" disabled={!isLink(link())} onPress={go} />
       </View>
     </Dialog>
   );

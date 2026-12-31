@@ -1,0 +1,379 @@
+# The languages TinyScribe recognizes, by their code in ext/dictation/src/catalog.json.
+_version: 2
+
+"language.en":
+  en: "English"
+  vi: "Tiếng Anh"
+  ja: "英語"
+"language.ru":
+  en: "Russian"
+  vi: "Tiếng Nga"
+  ja: "ロシア語"
+"language.uk":
+  en: "Ukrainian"
+  vi: "Tiếng Ukraina"
+  ja: "ウクライナ語"
+"language.es":
+  en: "Spanish"
+  vi: "Tiếng Tây Ban Nha"
+  ja: "スペイン語"
+"language.it":
+  en: "Italian"
+  vi: "Tiếng Italy"
+  ja: "イタリア語"
+"language.pt":
+  en: "Portuguese"
+  vi: "Tiếng Bồ Đào Nha"
+  ja: "ポルトガル語"
+"language.uz-Latn":
+  en: "Uzbek (Latin)"
+  vi: "Tiếng Uzbek (chữ Latinh)"
+  ja: "ウズベク語（ラテン文字）"
+"language.uz-Latin-Russian":
+  en: "Uzbek (mixed)"
+  vi: "Tiếng Uzbek (hỗn hợp)"
+  ja: "ウズベク語（混在）"
+"language.uz-Cyrl":
+  en: "Uzbek (Cyrillic)"
+  vi: "Tiếng Uzbek (chữ Kirin)"
+  ja: "ウズベク語（キリル文字）"
+"language.fa":
+  en: "Persian"
+  vi: "Tiếng Ba Tư"
+  ja: "ペルシア語"
+"language.km":
+  en: "Khmer"
+  vi: "Tiếng Khmer"
+  ja: "クメール語"
+"language.ar":
+  en: "Arabic"
+  vi: "Tiếng Ả Rập"
+  ja: "アラビア語"
+"language.ar-EG":
+  en: "Arabic (Egypt)"
+  vi: "Tiếng Ả Rập (Ai Cập)"
+  ja: "アラビア語（エジプト）"
+"language.ar-Levantine":
+  en: "Arabic (Levant)"
+  vi: "Tiếng Ả Rập (Levant)"
+  ja: "アラビア語（レバント）"
+"language.ar-Gulf":
+  en: "Arabic (Gulf)"
+  vi: "Tiếng Ả Rập (vùng Vịnh)"
+  ja: "アラビア語（湾岸）"
+"language.ar-IQ":
+  en: "Arabic (Iraq)"
+  vi: "Tiếng Ả Rập (Iraq)"
+  ja: "アラビア語（イラク）"
+"language.ar-MA":
+  en: "Arabic (Morocco)"
+  vi: "Tiếng Ả Rập (Maroc)"
+  ja: "アラビア語（モロッコ）"
+"language.ar-DZ":
+  en: "Arabic (Algeria)"
+  vi: "Tiếng Ả Rập (Algeria)"
+  ja: "アラビア語（アルジェリア）"
+"language.ar-TN":
+  en: "Arabic (Tunisia)"
+  vi: "Tiếng Ả Rập (Tunisia)"
+  ja: "アラビア語（チュニジア）"
+"language.ar-LY":
+  en: "Arabic (Libya)"
+  vi: "Tiếng Ả Rập (Libya)"
+  ja: "アラビア語（リビア）"
+"language.ar-SD":
+  en: "Arabic (Sudan)"
+  vi: "Tiếng Ả Rập (Sudan)"
+  ja: "アラビア語（スーダン）"
+"language.ar-YE":
+  en: "Arabic (Yemen)"
+  vi: "Tiếng Ả Rập (Yemen)"
+  ja: "アラビア語（イエメン）"
+"language.ar-MR":
+  en: "Arabic (Mauritania)"
+  vi: "Tiếng Ả Rập (Mauritania)"
+  ja: "アラビア語（モーリタニア）"
+"language.id":
+  en: "Indonesian"
+  vi: "Tiếng Indonesia"
+  ja: "インドネシア語"
+"language.ms":
+  en: "Malay"
+  vi: "Tiếng Mã Lai"
+  ja: "マレー語"
+"language.fr":
+  en: "French"
+  vi: "Tiếng Pháp"
+  ja: "フランス語"
+"language.de":
+  en: "German"
+  vi: "Tiếng Đức"
+  ja: "ドイツ語"
+"language.zh-Hans":
+  en: "Chinese (Simplified)"
+  vi: "Tiếng Trung (Giản thể)"
+  ja: "中国語（簡体字）"
+"language.zh-Hant":
+  en: "Chinese (Traditional)"
+  vi: "Tiếng Trung (Phồn thể)"
+  ja: "中国語（繁体字）"
+"language.tr":
+  en: "Turkish"
+  vi: "Tiếng Thổ Nhĩ Kỳ"
+  ja: "トルコ語"
+"language.az":
+  en: "Azerbaijani"
+  vi: "Tiếng Azerbaijan"
+  ja: "アゼルバイジャン語"
+"language.hi":
+  en: "Hindi"
+  vi: "Tiếng Hindi"
+  ja: "ヒンディー語"
+"language.hi-Deva":
+  en: "Hindi (Devanagari only)"
+  vi: "Tiếng Hindi (chỉ chữ Devanagari)"
+  ja: "ヒンディー語（デーヴァナーガリーのみ）"
+"language.mr":
+  en: "Marathi"
+  vi: "Tiếng Marathi"
+  ja: "マラーティー語"
+"language.mr-Deva":
+  en: "Marathi (Devanagari only)"
+  vi: "Tiếng Marathi (chỉ chữ Devanagari)"
+  ja: "マラーティー語（デーヴァナーガリーのみ）"
+"language.ur":
+  en: "Urdu"
+  vi: "Tiếng Urdu"
+  ja: "ウルドゥー語"
+"language.pl":
+  en: "Polish"
+  vi: "Tiếng Ba Lan"
+  ja: "ポーランド語"
+"language.cs":
+  en: "Czech"
+  vi: "Tiếng Séc"
+  ja: "チェコ語"
+"language.sk":
+  en: "Slovak"
+  vi: "Tiếng Slovak"
+  ja: "スロバキア語"
+"language.bg":
+  en: "Bulgarian"
+  vi: "Tiếng Bulgaria"
+  ja: "ブルガリア語"
+"language.sr":
+  en: "Serbian (Cyrillic)"
+  vi: "Tiếng Serbia (chữ Kirin)"
+  ja: "セルビア語（キリル文字）"
+"language.sr_latn":
+  en: "Serbian (Latin)"
+  vi: "Tiếng Serbia (chữ Latinh)"
+  ja: "セルビア語（ラテン文字）"
+"language.hr":
+  en: "Croatian"
+  vi: "Tiếng Croatia"
+  ja: "クロアチア語"
+"language.bs":
+  en: "Bosnian"
+  vi: "Tiếng Bosnia"
+  ja: "ボスニア語"
+"language.sl":
+  en: "Slovenian"
+  vi: "Tiếng Slovenia"
+  ja: "スロベニア語"
+"language.mk":
+  en: "Macedonian"
+  vi: "Tiếng Macedonia"
+  ja: "マケドニア語"
+"language.ko":
+  en: "Korean"
+  vi: "Tiếng Hàn"
+  ja: "韓国語"
+"language.vi":
+  en: "Vietnamese"
+  vi: "Tiếng Việt"
+  ja: "ベトナム語"
+"language.nl":
+  en: "Dutch"
+  vi: "Tiếng Hà Lan"
+  ja: "オランダ語"
+"language.sv":
+  en: "Swedish"
+  vi: "Tiếng Thụy Điển"
+  ja: "スウェーデン語"
+"language.no-Bokmål":
+  en: "Norwegian (Bokmål)"
+  vi: "Tiếng Na Uy (Bokmål)"
+  ja: "ノルウェー語（ブークモール）"
+"language.no-Nynorsk":
+  en: "Norwegian (Nynorsk)"
+  vi: "Tiếng Na Uy (Nynorsk)"
+  ja: "ノルウェー語（ニーノシュク）"
+"language.da":
+  en: "Danish"
+  vi: "Tiếng Đan Mạch"
+  ja: "デンマーク語"
+"language.is":
+  en: "Icelandic"
+  vi: "Tiếng Iceland"
+  ja: "アイスランド語"
+"language.af":
+  en: "Afrikaans"
+  vi: "Tiếng Hà Lan (Nam Phi)"
+  ja: "アフリカーンス語"
+"language.ja":
+  en: "Japanese"
+  vi: "Tiếng Nhật"
+  ja: "日本語"
+"language.ja-Hira":
+  en: "Japanese (Hiragana)"
+  vi: "Tiếng Nhật (Hiragana)"
+  ja: "日本語（ひらがな）"
+"language.ja-Kana":
+  en: "Japanese (Katakana)"
+  vi: "Tiếng Nhật (Katakana)"
+  ja: "日本語（カタカナ）"
+"language.he":
+  en: "Hebrew"
+  vi: "Tiếng Do Thái"
+  ja: "ヘブライ語"
+"language.kk":
+  en: "Kazakh"
+  vi: "Tiếng Kazakh"
+  ja: "カザフ語"
+"language.ky":
+  en: "Kyrgyz"
+  vi: "Tiếng Kyrgyz"
+  ja: "キルギス語"
+"language.th":
+  en: "Thai"
+  vi: "Tiếng Thái"
+  ja: "タイ語"
+"language.lo":
+  en: "Lao"
+  vi: "Tiếng Lào"
+  ja: "ラオ語"
+"language.my":
+  en: "Burmese"
+  vi: "Tiếng Miến Điện"
+  ja: "ミャンマー語"
+"language.gu":
+  en: "Gujarati"
+  vi: "Tiếng Gujarati"
+  ja: "グジャラート語"
+"language.pa":
+  en: "Punjabi"
+  vi: "Tiếng Punjab"
+  ja: "パンジャブ語"
+"language.si":
+  en: "Sinhala"
+  vi: "Tiếng Sinhala"
+  ja: "シンハラ語"
+"language.or":
+  en: "Odia"
+  vi: "Tiếng Odia"
+  ja: "オディア語"
+"language.as":
+  en: "Assamese"
+  vi: "Tiếng Assam"
+  ja: "アッサム語"
+"language.ta":
+  en: "Tamil"
+  vi: "Tiếng Tamil"
+  ja: "タミル語"
+"language.te":
+  en: "Telugu"
+  vi: "Tiếng Telugu"
+  ja: "テルグ語"
+"language.kn":
+  en: "Kannada"
+  vi: "Tiếng Kannada"
+  ja: "カンナダ語"
+"language.ml":
+  en: "Malayalam"
+  vi: "Tiếng Malayalam"
+  ja: "マラヤーラム語"
+"language.hu":
+  en: "Hungarian"
+  vi: "Tiếng Hungary"
+  ja: "ハンガリー語"
+"language.fi":
+  en: "Finnish"
+  vi: "Tiếng Phần Lan"
+  ja: "フィンランド語"
+"language.et":
+  en: "Estonian"
+  vi: "Tiếng Estonia"
+  ja: "エストニア語"
+"language.ro":
+  en: "Romanian"
+  vi: "Tiếng Romania"
+  ja: "ルーマニア語"
+"language.sq":
+  en: "Albanian"
+  vi: "Tiếng Albania"
+  ja: "アルバニア語"
+"language.el":
+  en: "Greek"
+  vi: "Tiếng Hy Lạp"
+  ja: "ギリシャ語"
+"language.ka":
+  en: "Georgian"
+  vi: "Tiếng Georgia"
+  ja: "ジョージア語"
+"language.hy":
+  en: "Armenian"
+  vi: "Tiếng Armenia"
+  ja: "アルメニア語"
+"language.yue":
+  en: "Cantonese"
+  vi: "Tiếng Quảng Đông"
+  ja: "広東語"
+"language.lt":
+  en: "Lithuanian"
+  vi: "Tiếng Litva"
+  ja: "リトアニア語"
+"language.lv":
+  en: "Latvian"
+  vi: "Tiếng Latvia"
+  ja: "ラトビア語"
+"language.ku-Kurmanji":
+  en: "Kurdish (Kurmanji)"
+  vi: "Tiếng Kurd (Kurmanji)"
+  ja: "クルド語（クルマンジー）"
+"language.ku-Sorani":
+  en: "Kurdish (Sorani)"
+  vi: "Tiếng Kurd (Sorani)"
+  ja: "クルド語（ソラニー）"
+"language.tt":
+  en: "Tatar"
+  vi: "Tiếng Tatar"
+  ja: "タタール語"
+"language.ba":
+  en: "Bashkir"
+  vi: "Tiếng Bashkir"
+  ja: "バシキール語"
+"language.mn":
+  en: "Mongolian"
+  vi: "Tiếng Mông Cổ"
+  ja: "モンゴル語"
+"language.tg":
+  en: "Tajik"
+  vi: "Tiếng Tajik"
+  ja: "タジク語"
+"language.tk":
+  en: "Turkmen"
+  vi: "Tiếng Turkmen"
+  ja: "トルクメン語"
+"language.am":
+  en: "Amharic"
+  vi: "Tiếng Amharic"
+  ja: "アムハラ語"
+"language.be":
+  en: "Belarusian"
+  vi: "Tiếng Belarus"
+  ja: "ベラルーシ語"
+"language.bn":
+  en: "Bengali"
+  vi: "Tiếng Bangla"
+  ja: "ベンガル語"

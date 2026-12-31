@@ -1,5 +1,6 @@
 import type { InputRef, JSX } from "nsh";
 import { signal, Text, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Input, Select as BaseSelect, Switch as BaseSwitch } from "nsh/base";
 import { Icon, type IconName } from "./icon";
 
@@ -89,7 +90,7 @@ export function Select(props: {
   plain?: boolean;
   class?: string;
 }) {
-  const title = () => props.items.find((i) => i.value === props.value)?.title ?? "Choose";
+  const title = () => props.items.find((i) => i.value === props.value)?.title ?? t("choose");
   return (
     <BaseSelect
       items={[...props.items]}

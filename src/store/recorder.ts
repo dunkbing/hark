@@ -3,6 +3,7 @@
 import { basename, extname } from "path";
 import { fileURLToPath } from "url";
 import { computed, effect, Notifications, signal } from "nsh";
+import { t } from "nsh/i18n";
 import { FileDialog } from "nsh/desktop";
 import { Insert, Recorder, type RecordingState, type Segment, type Transcript, Videos } from "dictation";
 import { notify } from "../ui/overlays";
@@ -11,6 +12,7 @@ import { mayAsk } from "./donation";
 import { ready } from "./languages";
 import { backUp, createNote, isEmpty, noteById, removeNote, select, updateNote, withSpeech } from "./notes";
 import { closePlayer } from "./player";
+import { said } from "./said";
 import { settings } from "./settings";
 import { replacer, terms } from "./words";
 
@@ -89,17 +91,17 @@ function corrected(transcript: Transcript | null) {
 const cancelKeys = () => ["escape", ...(settings().shortcut.includes("+") ? [settings().shortcut.replace(/[^+]+$/, "escape")] : [])];
 
 const paste = (text: string) =>
-  Insert.paste(text, settings().insert === "pasteShift").catch((error) => notify(`${error.message} The text is on the clipboard.`));
+  Insert.paste(text, settings().insert === "pasteShift").catch((error) => notify(t("recorder.on_clipboard", { error: said(error) })));
 
 /** Pastes what the last quick capture said once more. */
-export const pasteAgain = () => (last ? paste(last) : notify("There is no dictation to paste yet."));
+export const pasteAgain = () => (last ? paste(last) : notify(t("recorder.nothing_to_paste")));
 
 /** Records into the note `noteId`, or a new one. */
 export async function record(options: { noteId?: string; quick?: boolean } = {}) {
   if (session()) return;
   if (!ready().length) {
     openSettings("languages");
-    return notify("Pick a language to record in first.");
+    return notify(t("recorder.pick_language"));
   }
   inSettings.set(false);
   const existing = options.noteId ? noteById(options.noteId) : undefined;
@@ -112,14 +114,14 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
   if (options.quick) {
     void Notifications.requestPermission()
       // Granted later than the recording ended, there is nothing to show.
-      .then((given) => given === "granted" && session() && Notifications.show({ id: NOTICE, title: "TinyScribe is recording", body: "Press the shortcut again to stop, or Esc to throw it away.", silent: true }))
+      .then((given) => given === "granted" && session() && Notifications.show({ id: NOTICE, title: t("tray.recording"), body: t("recorder.stop_hint"), silent: true }))
       .catch(() => undefined);
   }
   const { language, microphone } = settings();
   // A quick capture is the user's own words, for the app they are in.
   const computer = settings().computer && !options.quick;
   if (computer) {
-    void Recorder.microphones().then((all) => all.length || notify("No microphone is connected, so only the computer's audio is recorded."), () => undefined);
+    void Recorder.microphones().then((all) => all.length || notify(t("recorder.only_computer")), () => undefined);
   }
   let written = false;
   try {
@@ -132,7 +134,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
       offset: note.seconds,
       cancelKeys: options.quick ? cancelKeys() : [],
     }));
-    if (transcript?.interrupted) notify("The microphone was disconnected, so the recording ended. What was said is kept.");
+    if (transcript?.interrupted) notify(t("recorder.interrupted"));
     if (transcript?.segments.length) {
       const said = shift(transcript.segments, note.seconds);
       updateNote(note.id, (n) => ({
@@ -146,7 +148,7 @@ export async function record(options: { noteId?: string; quick?: boolean } = {})
         if (settings().insert !== "off") await paste(last);
       }
     } else if (transcript && !transcript.interrupted) {
-      notify("Nothing was heard. Check the microphone in Settings.");
+      notify(t("recorder.nothing_heard"));
     }
   } catch (error) {
     notify(error);
@@ -165,7 +167,7 @@ export const stop = () => Recorder.stop();
 export const discard = () => (isFetching() ? Videos.cancel() : Recorder.cancel());
 
 export function toggle(quick: boolean) {
-  if (fileName()) notify("TinyScribe is transcribing a file. Record once it is done.");
+  if (fileName()) notify(t("recorder.file_first"));
   else if (session()) stop();
   else void record({ quick });
 }
@@ -179,8 +181,8 @@ const queue: string[] = [];
 /** Asks for audio or video files and transcribes them. */
 export async function chooseFiles() {
   const paths = await FileDialog.openFiles({
-    title: "Transcribe files",
-    filters: [{ name: "Audio and video", extensions: [...AUDIO, ...VIDEO] }],
+    title: t("recorder.files_title"),
+    filters: [{ name: t("recorder.files_kind"), extensions: [...AUDIO, ...VIDEO] }],
   });
   await transcribe(paths);
 }
@@ -189,7 +191,7 @@ export async function chooseFiles() {
 export function dropFiles(uris: readonly string[]) {
   const paths = uris.filter((u) => u.startsWith("file:")).map((u) => fileURLToPath(u));
   const known = paths.filter((p) => [...AUDIO, ...VIDEO].includes(extname(p).slice(1).toLowerCase()));
-  if (known.length < paths.length) notify("TinyScribe takes audio and video files only.");
+  if (known.length < paths.length) notify(t("recorder.files_only"));
   return transcribe(known);
 }
 
@@ -198,9 +200,9 @@ export async function transcribe(paths: readonly string[]) {
   if (!paths.length) return;
   if (!ready().length) {
     openSettings("languages");
-    return notify("Pick the language spoken in the file first.");
+    return notify(t("recorder.pick_file_language"));
   }
-  if (session() && !fileName()) return notify("Stop the recording before transcribing a file.");
+  if (session() && !fileName()) return notify(t("recorder.stop_for_file"));
   queue.push(...paths);
   // The run in hand takes them too.
   if (session()) return;
@@ -245,10 +247,10 @@ async function recognize(noteId: string, path: string, file: string, link?: stri
       }));
       kept = true;
     } else {
-      notify(`No speech was heard in “${file}”.`);
+      notify(t("recorder.no_speech", { file }));
     }
   } catch (error) {
-    notify(`“${file}”: ${error instanceof Error ? error.message : error}`);
+    notify(t("recorder.file_error", { file, error: said(error) }));
   } finally {
     finish(noteId, kept);
   }
@@ -271,18 +273,18 @@ export const findVideos = async () => canFetch.set(await Videos.available());
 export async function transcribeVideo(link: string) {
   if (!ready().length) {
     openSettings("languages");
-    return notify("Pick the language spoken in the video first.");
+    return notify(t("recorder.pick_video_language"));
   }
-  if (session()) return notify(fileName() ? "TinyScribe is transcribing already. Try again once it is done." : "Stop the recording before transcribing a video.");
+  if (session()) return notify(fileName() ? t("recorder.busy") : t("recorder.stop_for_video"));
   const note = createNote();
-  updateNote(note.id, { title: "Video" });
+  updateNote(note.id, { title: t("recorder.video") });
   begin(note.id, link);
   fetching.set(0);
   try {
     const video = await Videos.fetch(link, (done) => fetching.set(done));
     fetching.set(null);
     if (!video) return finish(note.id, false);
-    updateNote(note.id, { title: video.title || "Video" });
+    updateNote(note.id, { title: video.title || t("recorder.video") });
     session.set({ ...session()!, file: video.title || link });
     await recognize(note.id, video.path, video.title || link, link);
   } catch (error) {
